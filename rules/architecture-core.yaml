@@ -1,0 +1,128 @@
+# Built-in rule list of the architecture agent (contract 5.2).
+# Each project gets its own copy at creation (rules/seed.py), so a user can
+# disable a rule in one project without affecting others (R14.5).
+#
+# Fields per rule:
+#   id            unique key, kept across copies
+#   text          the rule in plain English, shown in the rules panel
+#   kind          lookup (code over the element index) or judged (one model request per sheet)
+#   scope         disciplines it applies to; sheets_with keeps only
+#                 sheets that have elements of these types; the agent's scope is used
+#                 when a rule gives no disciplines
+#   plan          the check plan (lookup rules), see apps/api/rules/dsl.py
+#   interpretation what is checked, in plain words (generated when left out)
+#   finding       title/body templates and severity for its findings
+key: arch-core
+name: Architecture core checks
+agent: architecture
+rules:
+  - id: arch-core.tag-has-schedule-row
+    text: Every window and door tag on a plan or elevation has a row in the matching schedule.
+    kind: lookup
+    scope: { disciplines: [architectural] }
+    plan:
+      op: every_has_link
+      select: { type: tag, tag_kind: [window, door] }
+      link: scheduled_by
+    finding:
+      title: "{tag} has no schedule row"
+      body: "Tag {tag} on {sheet} has no row in a {kind} schedule. Schedules checked: {schedule_sheets}."
+      severity: check
+
+  - id: arch-core.schedule-row-has-tag
+    text: Every row of the window and door schedules has a matching tag on a plan or elevation.
+    kind: lookup
+    scope: { disciplines: [architectural] }
+    plan:
+      op: every_row_has_tag
+      schedule_kind: [window, door]
+    finding:
+      title: "{mark} is scheduled but not tagged"
+      body: "The {kind} schedule on {sheet} has a row for {mark}, but no {mark} tag was found on any sheet. Sheets checked: {sheets_checked}."
+      severity: check
+
+  - id: arch-core.reference-resolves
+    text: Every detail or section reference points to a sheet that is in the set.
+    kind: lookup
+    scope: { disciplines: [architectural] }
+    plan:
+      op: reference_resolves
+    finding:
+      title: "Reference {reference} points to a missing sheet"
+      body: "Reference {reference} on {sheet} points to sheet {target_sheet}, which is not in the set. Sheets in the set: {sheets_in_set}."
+      severity: check
+
+  - id: arch-core.width-matches-schedule
+    text: The width given in the window or door schedule agrees with the dimensioned width on the plan, within 10 mm.
+    kind: lookup
+    scope: { disciplines: [architectural] }
+    plan:
+      op: linked_values_equal
+      select: { type: tag, tag_kind: [window, door] }
+      left: { link: dimension_of, direction: in, attribute: value_mm, label: dimension }
+      right: { link: scheduled_by, direction: out, attribute: width_mm, label: scheduled width }
+      tolerance: 10
+    finding:
+      title: "{tag}: schedule says {right_value} mm, dimension says {left_value} mm"
+      body: "The scheduled width of {tag} on {right_sheet} is {right_value} mm; the dimension on {left_sheet} reads {left_value} mm (difference {difference} mm, tolerance {tolerance} mm)."
+      severity: warning
+
+  # Title block fields apply to every sheet in the set, structural included.
+  - id: arch-core.title-sheet-number
+    text: Every sheet's title block has a sheet number.
+    kind: lookup
+    scope: { disciplines: [architectural, structural] }
+    plan: { op: field_present, fields: [sheet_number] }
+    finding:
+      title: "{sheet} title block has no sheet number"
+      body: "No sheet number was found in the title block of {sheet}."
+      severity: check
+
+  - id: arch-core.title-title
+    text: Every sheet's title block has a drawing title.
+    kind: lookup
+    scope: { disciplines: [architectural, structural] }
+    plan: { op: field_present, fields: [title] }
+    finding:
+      title: "{sheet} title block has no drawing title"
+      body: "No drawing title was found in the title block of {sheet}."
+      severity: check
+
+  - id: arch-core.title-revision
+    text: Every sheet's title block has a revision.
+    kind: lookup
+    scope: { disciplines: [architectural, structural] }
+    plan: { op: field_present, fields: [revision] }
+    finding:
+      title: "{sheet} title block has no revision"
+      body: "No revision was found in the title block of {sheet}."
+      severity: check
+
+  - id: arch-core.title-scale
+    text: Every sheet's title block has a scale (NTS counts as a scale).
+    kind: lookup
+    scope: { disciplines: [architectural, structural] }
+    plan: { op: field_present, fields: [scale] }
+    finding:
+      title: "{sheet} title block has no scale"
+      body: "No scale was found in the title block of {sheet}."
+      severity: check
+
+  - id: arch-core.sheet-list-matches
+    text: The sheet list names every sheet in the set, and only those sheets.
+    kind: lookup
+    scope: { disciplines: [architectural] }
+    plan: { op: sheet_list_matches }
+    finding:
+      title: "Sheet list on {sheet} {problem}"
+      body: "The sheet list on {sheet} {problem}."
+      severity: info
+
+  # Judged example: needs a model; recorded as not completed while offline (R22.2).
+  - id: arch-core.wet-areas-waterproofing
+    text: Wet areas carry a waterproofing note.
+    kind: judged
+    scope: { disciplines: [architectural], sheets_with: [note] }
+    interpretation: "Needs judgement: a model reads the notes and tags of each architectural sheet that has notes and must point to evidence. Not completed while the model service is offline."
+    finding:
+      severity: check

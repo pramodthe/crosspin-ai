@@ -1,0 +1,35 @@
+node_modules/
+.next/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+apps/api/.data/
+.env
+.env.*
+!.env.example
+.DS_Store
+.vercel
+test-results/
+playwright-report/
+# Private: agent configs, tooling, spec, docs and Claude's guide stay local only.
+.claude/
+.qoder/
+.agents/
+spec/
+docs/
+CLAUDE.md
+
+# Local tooling and build output.
+.idea/
+.vscode/
+*.log
+dist/
+build/
+coverage/
+.coverage
+
+# Third-party design reference screenshots: local only, never committed.
+.design-references/
+skills-lock.json

@@ -1,0 +1,397 @@
+@import "tailwindcss";
+
+/*
+ * Design Review Canvas tokens (docs/ui-redesign-v3.md section 1; it replaces
+ * the earlier briefs wherever they disagree).
+ *
+ * The look follows the owner's five reference screens: white, airy, large
+ * clear type, thin grey borders, outline icons, and one strong signal for AI
+ * work: a violet-to-blue gradient frame (`.ai-border`) on every card an agent
+ * wrote, with a soft violet and blue glow (`.ai-glow`) blurred behind the
+ * panels that float.
+ *
+ * Colour roles: `ink` text on white; `accent` blue for the primary action,
+ * links, focus and the send button; `ok` green for approve / run review;
+ * `markup` red for clean outlines on drawings. The four agents keep their
+ * identity colours, used for avatars only.
+ *
+ * Type: Inter for everything. 12 meta, 14 secondary, 16 body, 18 card titles,
+ * 22 panel titles, 32 page titles, 56-64 landing headline (700, -0.02em).
+ * Uppercase 12 px section labels inside cards use `.label-caps`.
+ *
+ * Radii: 10 controls, 14 cards, 16 floating panels, full for pills and avatars.
+ *
+ * Every token name from the earlier briefs still works; some now share a value
+ * (`paper` and `surface` are both white).
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* `[data-theme="light"]` also works on any element, so a page can stay light (the landing). */
+:root,
+[data-theme="light"] {
+  --paper: #ffffff; /* page background */
+  --surface: #ffffff; /* panels, cards, the header */
+  --surface-2: #f7f8fa; /* subtle fill: inputs, hover, the takeaways box */
+  --sunken: #f1f3f6;
+  --canvas: #f4f5f7; /* the workspace behind the sheet */
+  --dot: #dadde3; /* dot grid on the canvas */
+  --ink: #111827; /* text: 17.7:1 on white */
+  --muted: #4b5563; /* secondary text: 7.6:1 on white */
+  --faint: #9ca3af; /* placeholders, disabled, decoration; never body text */
+  --rule: #e5e7eb;
+  --rule-strong: #d1d5db;
+  --accent: #2563eb; /* primary action, links, focus, the send button: 5.2:1 on white */
+  --accent-hover: #1d4ed8;
+  --accent-ink: #ffffff;
+  --accent-soft: #eff4ff;
+  --ok: #16a34a; /* approve, Run review */
+  --ok-hover: #15803d;
+  --ok-ink: #ffffff;
+  --ok-soft: #e8f7ee;
+  --markup: #e11d48; /* clean 2px outlines and clouds on drawings */
+  --markup-soft: #fff1f3;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --warn: #a15c00;
+  --warn-soft: #fff4dc;
+  --focus: #2563eb;
+  --ai-from: #a855f7; /* the AI frame and glow: violet to blue */
+  --ai-to: #3b82f6;
+  --ai-soft: #f5f0ff;
+  /* #C4B5FD and #93C5FD; after the falloff and blur they read at about 35% and 30%. */
+  --glow-violet: rgb(196 181 253 / 0.62);
+  --glow-blue: rgb(147 197 253 / 0.5);
+  --people: #f59e0b; /* pins and avatars of people */
+  /*
+   * The agents' identity colours, for avatars only. The API sends the same
+   * values with each agent; these are for things drawn before it answers.
+   */
+  --agent-coordinator: #7c3aed;
+  --agent-architecture: #0891b2;
+  --agent-company: #16a34a;
+  --agent-cross: #db2777;
+  /* The same colours deep enough for text on `surface` (4.5:1). Lighter in dark mode. */
+  --agent-coordinator-text: #6d28d9;
+  --agent-architecture-text: #0e7490;
+  --agent-company-text: #15803d;
+  --agent-cross-text: #be185d;
+  --shadow-float: 0 1px 2px rgb(17 24 39 / 0.05), 0 8px 24px rgb(17 24 39 / 0.07);
+  --shadow-pop: 0 2px 6px rgb(17 24 39 / 0.05), 0 20px 48px -8px rgb(17 24 39 / 0.14);
+  --shadow-sheet: 0 1px 2px rgb(17 24 39 / 0.06), 0 12px 32px rgb(17 24 39 / 0.07);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --paper: #0f1115;
+  --surface: #171a20;
+  --surface-2: #1e222a;
+  --sunken: #13161b;
+  --canvas: #12141a;
+  --dot: #2b3038;
+  --ink: #eceef2;
+  --muted: #a7afbb;
+  --faint: #6b7280;
+  --rule: #2a2f38;
+  --rule-strong: #3b414c;
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-ink: #0b1020;
+  --accent-soft: #172036;
+  --ok: #4ade80;
+  --ok-hover: #86efac;
+  --ok-ink: #052e16;
+  --ok-soft: #10291a;
+  --markup: #fb7185;
+  --markup-soft: #3a1620;
+  --danger: #f87171;
+  --danger-soft: #3a1c1c;
+  --warn: #f0b45a;
+  --warn-soft: #33270f;
+  --focus: #60a5fa;
+  --ai-from: #c084fc;
+  --ai-to: #60a5fa;
+  --ai-soft: #231d3d;
+  --glow-violet: rgb(139 92 246 / 0.22);
+  --glow-blue: rgb(59 130 246 / 0.18);
+  --people: #f59e0b;
+  --agent-coordinator: #7c3aed;
+  --agent-architecture: #0891b2;
+  --agent-company: #16a34a;
+  --agent-cross: #db2777;
+  --agent-coordinator-text: #b79cfb;
+  --agent-architecture-text: #4cc9e4;
+  --agent-company-text: #5ad48a;
+  --agent-cross-text: #f683b8;
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.4);
+  --shadow-pop: 0 2px 6px rgb(0 0 0 / 0.45), 0 20px 48px -8px rgb(0 0 0 / 0.55);
+  --shadow-sheet: 0 1px 2px rgb(0 0 0 / 0.5), 0 12px 32px rgb(0 0 0 / 0.4);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-dot: var(--dot);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-ok-hover: var(--ok-hover);
+  --color-ok-ink: var(--ok-ink);
+  --color-ok-soft: var(--ok-soft);
+  --color-markup: var(--markup);
+  --color-markup-soft: var(--markup-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-ai-from: var(--ai-from);
+  --color-ai-to: var(--ai-to);
+  --color-ai-soft: var(--ai-soft);
+  --color-people: var(--people);
+  --color-agent-coordinator: var(--agent-coordinator);
+  --color-agent-architecture: var(--agent-architecture);
+  --color-agent-company: var(--agent-company);
+  --color-agent-cross: var(--agent-cross);
+  --color-agent-coordinator-text: var(--agent-coordinator-text);
+  --color-agent-architecture-text: var(--agent-architecture-text);
+  --color-agent-company-text: var(--agent-company-text);
+  --color-agent-cross-text: var(--agent-cross-text);
+  --shadow-float: var(--shadow-float);
+  --shadow-pop: var(--shadow-pop);
+  --shadow-sheet: var(--shadow-sheet);
+  /* Radii by role (`rounded-control`, `rounded-card`, `rounded-float`). */
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-float: 16px;
+  /* One family for everything. `font-display` and `font-title` are kept for older code. */
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-title: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /*
+   * The type scale as utilities: `text-meta`, `text-secondary`, `text-body`,
+   * `text-card-title`, `text-panel-title`, `text-page-title`, `text-hero`.
+   */
+  --text-meta: 12px;
+  --text-meta--line-height: 16px;
+  --text-secondary: 14px;
+  --text-secondary--line-height: 20px;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-card-title: 18px;
+  --text-card-title--line-height: 26px;
+  --text-panel-title: 22px;
+  --text-panel-title--line-height: 28px;
+  --text-page-title: 32px;
+  --text-page-title--line-height: 38px;
+  --text-page-title--letter-spacing: -0.02em;
+  --text-hero: clamp(40px, 5.6vw, 64px);
+  --text-hero--line-height: 1.04;
+  --text-hero--letter-spacing: -0.02em;
+  --text-hero--font-weight: 700;
+  /* Display tracking from 32px up (`tracking-display`). */
+  --tracking-display: -0.02em;
+  /* Uppercase section labels (`tracking-caps`). */
+  --tracking-caps: 0.06em;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+@layer components {
+  /* Thin, quiet scrollbars for the panels. */
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule-strong) transparent;
+  }
+
+  /* The canvas workspace: a dot grid, as on a whiteboard. */
+  .dot-grid {
+    background-color: var(--canvas);
+    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  /*
+   * The AI frame: a 2px violet-to-blue gradient border on a white card, radius
+   * 16, lifted. Use it for every card an agent wrote (issues, the agent work
+   * panel, lessons, notices). Radius and shadow can be overridden with
+   * utilities (`rounded-card`, `shadow-none`); keep the background on this
+   * element, since the frame is drawn by its two background layers.
+   */
+  .ai-border {
+    border: 2px solid transparent;
+    border-radius: var(--radius-float);
+    background:
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      linear-gradient(160deg, var(--ai-from) 0%, color-mix(in srgb, var(--ai-from) 55%, var(--ai-to)) 45%, var(--ai-to) 100%) border-box;
+    box-shadow: var(--shadow-pop);
+  }
+
+  /* A thinner frame for cards inside a framed panel (a note inside a checklist row). */
+  .ai-border-thin {
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-card);
+    background:
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      linear-gradient(160deg, color-mix(in srgb, var(--ai-from) 55%, transparent), color-mix(in srgb, var(--ai-to) 70%, transparent)) border-box;
+  }
+
+  /*
+   * The glow: two large blurred blobs, violet and blue, as a decorative layer
+   * behind floating panels. Put it as the first child of a `relative` parent;
+   * it fills the parent and bleeds past it, and never takes clicks. Move the
+   * blobs with `--glow-x1/--glow-y1` (violet) and `--glow-x2/--glow-y2`
+   * (blue), e.g. `style={{ "--glow-x1": "80%" }}`. `.ai-glow-soft` is the
+   * quieter one for the workspace's right panel.
+   */
+  .ai-glow,
+  .ai-glow-soft {
+    position: absolute;
+    inset: -12% -8%;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        var(--glow-r1, 38%) var(--glow-r1y, 46%) at var(--glow-x1, 68%) var(--glow-y1, 46%),
+        var(--glow-violet) 0%,
+        color-mix(in srgb, var(--glow-violet) 60%, transparent) 45%,
+        transparent 100%
+      ),
+      radial-gradient(
+        var(--glow-r2, 34%) var(--glow-r2y, 40%) at var(--glow-x2, 32%) var(--glow-y2, 62%),
+        var(--glow-blue) 0%,
+        color-mix(in srgb, var(--glow-blue) 55%, transparent) 45%,
+        transparent 100%
+      );
+    filter: blur(var(--glow-blur, 40px));
+  }
+  .ai-glow-soft {
+    opacity: 0.5;
+  }
+
+  /* Uppercase section labels inside cards: "SUMMARY", "RECOMMENDED ACTIONS", "LESSONS LEARNED". */
+  .label-caps {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .ai-fill {
+    background: linear-gradient(135deg, var(--ai-from), var(--ai-to));
+    color: #ffffff;
+  }
+
+  .ai-text {
+    background: linear-gradient(135deg, var(--ai-from), var(--ai-to));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@keyframes drc-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.drc-pulse {
+  animation: drc-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes drc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.drc-spin {
+  animation: drc-spin 0.9s linear infinite;
+}
+
+/* A soft sweep across text while an agent is working on a step. */
+@keyframes drc-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+.drc-shimmer {
+  background: linear-gradient(90deg, var(--muted) 35%, var(--ink) 50%, var(--muted) 65%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: drc-shimmer 1.8s linear infinite;
+}
+
+/* Things that appear because of a person's action: popovers, the issue card. */
+@keyframes drc-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.drc-pop-in {
+  animation: drc-pop-in 140ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drc-pulse,
+  .drc-spin,
+  .drc-shimmer,
+  .drc-pop-in {
+    animation: none;
+  }
+  .drc-shimmer {
+    color: var(--muted);
+    background: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

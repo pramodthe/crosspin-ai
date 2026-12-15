@@ -1,0 +1,82 @@
+/*
+ * The app header's layout (docs/ui-redesign-v3.md).
+ *
+ * One 64px row from 1024px up: identity on the left, the page tabs right
+ * after it, the agents and actions on the right. Below 1024px the tabs move
+ * into a second 48px row. The left cell shrinks first, so a long project name
+ * truncates instead of pushing the actions off screen.
+ */
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 64px 48px;
+  grid-template-areas:
+    "left right"
+    "tabs tabs";
+  column-gap: 8px;
+  padding: 0 10px 0 8px;
+}
+
+.header[data-tabs="none"] {
+  grid-template-rows: 64px;
+  grid-template-areas: "left right";
+}
+
+.left {
+  grid-area: left;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.tabs {
+  grid-area: tabs;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  /* With the tabs' own 8px padding, the first tab's text lines up with the mark. */
+  padding-left: 0;
+  /* The active underline sits on the header's bottom rule. */
+  margin-bottom: -1px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.right {
+  grid-area: right;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .header {
+    padding: 0 14px 0 10px;
+    column-gap: 12px;
+  }
+  .right {
+    gap: 10px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .header {
+    grid-template-columns: minmax(0, max-content) max-content minmax(8px, 1fr) max-content;
+    grid-template-rows: 64px;
+    grid-template-areas: "left tabs . right";
+    column-gap: 20px;
+    padding: 0 16px 0 12px;
+  }
+  .header[data-tabs="none"] {
+    grid-template-areas: "left . . right";
+  }
+  .tabs {
+    padding-left: 0;
+    overflow: visible;
+  }
+  .header {
+    column-gap: 12px;
+  }
+}

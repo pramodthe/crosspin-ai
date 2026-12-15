@@ -1,0 +1,45 @@
+# Local Postgres (with pgvector) for Design Review Canvas.
+#
+#   docker compose up -d      start it on port 5433
+#   docker compose down       stop it; the data stays in the "drc-pg" volume
+#   docker compose down -v    stop it and delete the data
+#
+# Point the API at it (in apps/api/.env, or exported in the shell):
+#   DATABASE_URL=postgresql+psycopg://drc:drc@localhost:5433/drc
+# The API creates and updates the tables itself when it starts (migrations).
+#
+# Where the data lives: the database is in the "drc-pg" Docker volume.
+# Uploaded files are not in the database: they are in apps/api/.data/files,
+# or in your bucket with STORAGE_BACKEND=s3. Back up both.
+#
+#   Back up:   docker exec drc-db pg_dump -U drc -Fc drc > drc.dump
+#   Restore:   docker exec -i drc-db pg_restore -U drc --no-owner -d drc < drc.dump
+#              (into an empty database)
+#
+# To run the tests on Postgres, make a database kept for tests (every table in
+# it is emptied before each test) and name it in DATABASE_URL:
+#   docker exec drc-db createdb -U drc drc_test
+#   cd apps/api && DRC_DOTENV=0 EMBEDDING_PROVIDER=hash \
+#     DATABASE_URL=postgresql+psycopg://drc:drc@localhost:5433/drc_test uv run pytest -q
+#
+# The user and password below are for local use only.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: drc-db
+    environment:
+      POSTGRES_USER: drc
+      POSTGRES_PASSWORD: drc
+      POSTGRES_DB: drc
+    ports:
+      - "5433:5432"
+    volumes:
+      - drc-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U drc -d drc"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  drc-pg:

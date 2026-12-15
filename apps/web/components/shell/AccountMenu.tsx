@@ -1,0 +1,127 @@
+"use client";
+/**
+ * The person's avatar at the right of every app bar, and the panel it opens
+ * (docs/ui-redesign-v3.md section 2): who you are and how to change your
+ * display name, the model the agents use right now (written for people, with
+ * what it means for a review), and the colour theme. Everything that used to
+ * crowd the bar lives here.
+ */
+import { API_BASE } from "@/lib/api/client";
+import { useSession } from "@/lib/agui/session-store";
+import { PersonAvatar } from "@/components/agents/AgentAvatar";
+import { Icon } from "@/components/ui/icons";
+import { useHealth, useTheme } from "@/components/ui/notices";
+import { Popover } from "@/components/ui/overlays";
+import { cn, SegmentedControl } from "@/components/ui/primitives";
+import { describeModelStatus } from "./header-model";
+
+const DOT = { ok: "bg-ok", warn: "bg-[#d97706]", danger: "bg-danger" } as const;
+
+/** The model status as a dot and a few words, with what it means and the facts behind it. */
+function ModelBlock() {
+  const health = useHealth();
+  const status = describeModelStatus(health.data, health.isError);
+  if (!status) return <p className="px-4 py-3 text-[14px] text-muted">Checking the model…</p>;
+  return (
+    <div className="px-4 py-3.5">
+      <p className="label-caps">Model</p>
+      <p className="mt-1.5 flex items-center gap-2 text-[15px] font-semibold text-ink">
+        <span aria-hidden className={cn("size-2 shrink-0 rounded-full", DOT[status.tone])} />
+        {status.label}
+      </p>
+      <p className="mt-1 text-[14px] leading-snug text-muted">{status.meaning}</p>
+      {status.facts.length ? (
+        <details className="group mt-2">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-[6px] text-[13px] font-medium text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+            <Icon.ChevronRight size={14} className="transition-transform group-open:rotate-90" />
+            Database, files and search
+          </summary>
+          <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[13px] leading-snug">
+            {status.facts.map((f) => (
+              <div key={f.term} className="contents">
+                <dt className="text-muted">{f.term}</dt>
+                <dd className="text-ink [overflow-wrap:anywhere]">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <a href={`${API_BASE}/docs`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-accent hover:underline">
+            API reference
+            <Icon.External size={13} />
+          </a>
+        </details>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * The avatar button and its panel.
+ *
+ * Args:
+ *     onChangeName: Opens the display-name dialog the page owns.
+ */
+export function AccountMenu({ onChangeName }: { onChangeName: () => void }) {
+  const displayName = useSession((s) => s.displayName) || "Guest";
+  const [theme, setTheme] = useTheme();
+  const health = useHealth();
+  const status = describeModelStatus(health.data, health.isError);
+
+  return (
+    <Popover
+      align="end"
+      label="Your settings"
+      className="w-[min(340px,calc(100vw-16px))]"
+      trigger={(props, open) => (
+        <button
+          {...props}
+          type="button"
+          aria-label={`You are ${displayName}. Settings and model status.`}
+          className={cn("relative flex shrink-0 rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-surface transition-shadow hover:ring-rule-strong", open && "ring-rule-strong")}
+        >
+          <PersonAvatar name={displayName} size={32} labelled={false} />
+          {/* The model's state rides on the avatar as a small dot: green ready, amber offline, red unreachable. */}
+          {status ? <span aria-hidden className={cn("absolute -right-0.5 -bottom-0.5 size-3 rounded-full ring-2 ring-surface", DOT[status.tone])} /> : null}
+        </button>
+      )}
+    >
+      {(close) => (
+        <div>
+          <div className="flex items-center gap-3 px-4 pt-4 pb-3">
+            <PersonAvatar name={displayName} size={32} labelled={false} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[16px] font-semibold text-ink">{displayName}</p>
+              <button
+                type="button"
+                data-autofocus
+                onClick={() => {
+                  close();
+                  onChangeName();
+                }}
+                className="text-[14px] font-medium text-accent hover:underline"
+              >
+                Change display name
+              </button>
+            </div>
+          </div>
+          <div className="border-t border-rule">
+            <ModelBlock />
+          </div>
+          <div className="flex items-center justify-between gap-3 border-t border-rule px-4 py-3">
+            <span className="text-[14px] font-medium text-ink">Theme</span>
+            <SegmentedControl
+              label="Theme"
+              size="sm"
+              className="w-[168px]"
+              value={theme ?? "light"}
+              onChange={setTheme}
+              options={[
+                { value: "light", label: "Light" },
+                { value: "dark", label: "Dark" },
+              ]}
+            />
+          </div>
+        </div>
+      )}
+    </Popover>
+  );
+}

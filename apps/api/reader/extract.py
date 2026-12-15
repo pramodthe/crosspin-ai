@@ -1,0 +1,345 @@
+"""Read one PDF page into element drafts, without touching the database.
+
+`read_page` runs the stages of design.md 4.2 in order and returns a
+`PageReading`: the elements, the title block values, the scale, the layers,
+the warnings and the snap segments. `reader.pipeline` stores the result; the
+reader's golden tests call `read_page` directly.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+from reader.backend import Box, ReaderDocument
+from reader.dimensions import find_dimensions, link_to_tags
+from reader.geometry import box_union, seg_len
+from reader.grids import find_gridlines, grid_elements
+from reader.page import ElementDraft, PageContext, Text, build_context
+from reader.references import find_references
+from reader.scale import is_not_to_scale, parse_scale
+from reader.schedules import canonical_header, find_schedules, schedules_from_tables
+from reader.tags import find_tags
+from reader.titleblock import REQUIRED_FIELDS, TitleBlock, read_title_block
+
+SCALE_MISMATCH_TOLERANCE = 0.02  # R3.4: 2 percent
+MAX_SNAP_SEGMENTS = 60000
+_VIEW_TITLE_SCALE = re.compile(r"^(?:SCALE\s*)?1\s*:\s*\d+(?:\s*@\s*A\d)?$")
+
+
+@dataclass
+class PageReading:
+    """Everything the reader found on one page.
+
+    Attributes:
+        status: "ready" or "unsupported" (no text and no vector content).
+        width_pt: Page width in points.
+        height_pt: Page height in points.
+        elements: Element drafts in stage order.
+        title: The title block (fields and box).
+        scale_denominator: The sheet scale, e.g. 100; None when not set.
+        scale_text: The scale as written, e.g. "1:100 @ A1" or "NTS".
+        layers: Layer names used on the page, sorted.
+        warnings: [{"code", "message", "bbox_pt"}] for the sheet.
+        segments: Line segments for snapping, page points.
+        dimension_links: (dimension index, tag index) pairs into `elements`.
+    """
+
+    status: str
+    width_pt: float
+    height_pt: float
+    elements: list[ElementDraft] = field(default_factory=list)
+    title: TitleBlock | None = None
+    scale_denominator: float | None = None
+    scale_text: str | None = None
+    layers: list[str] = field(default_factory=list)
+    warnings: list[dict] = field(default_factory=list)
+    segments: list[list[float]] = field(default_factory=list)
+    dimension_links: list[tuple[int, int]] = field(default_factory=list)
+
+    def counts(self) -> dict[str, int]:
+        """Return the number of elements of each type."""
+        out: dict[str, int] = {}
+        for e in self.elements:
+            out[e.type] = out.get(e.type, 0) + 1
+        return out
+
+    def of_type(self, kind: str) -> list[ElementDraft]:
+        """Return the elements of one type."""
+        return [e for e in self.elements if e.type == kind]
+
+
+def _notes(ctx: PageContext) -> list[ElementDraft]:
+    """Group the remaining text into notes: blocks of nearby lines, or single labels."""
+    free = sorted(
+        (t for t in ctx.free_texts() if not ctx.in_excluded(t.bbox)),
+        key=lambda t: (round(t.bbox[1], 1), t.bbox[0]),
+    )
+    blocks: list[list[Text]] = []
+    for t in free:
+        placed = False
+        for block in blocks:
+            last = block[-1]
+            if last.direction != t.direction:
+                continue
+            gap = t.bbox[1] - last.bbox[3]
+            aligned = abs(t.bbox[0] - block[0].bbox[0]) <= 12 or abs(t.bbox[0] - last.bbox[0]) <= 12
+            if t.horizontal and -0.5 <= gap <= max(last.size, t.size) * 1.1 and aligned:
+                block.append(t)
+                placed = True
+                break
+        if not placed:
+            blocks.append([t])
+    out = []
+    for block in blocks:
+        text = "\n".join(t.text for t in block)
+        if len(text.strip()) < 2:
+            continue
+        heading = block[0].text if "NOTE" in block[0].upper else None
+        kind = "notes" if heading or len(block) >= 3 else "label"
+        out.append(
+            ElementDraft(
+                type="note",
+                bbox=box_union([t.bbox for t in block]),
+                text=text,
+                attributes={
+                    "text": text,
+                    "kind": kind,
+                    "heading": heading,
+                    "line_count": len(block),
+                },
+                layer=block[0].layer,
+                confidence=0.8 if kind == "notes" else 0.6,
+            )
+        )
+        for t in block:
+            t.used = "note"
+    return out
+
+
+def _view_scale(ctx: PageContext) -> float | None:
+    """Return the scale written in view titles when they all agree ("NORTH ELEVATION 1:100")."""
+    scales = {
+        parse_scale(t.text)
+        for t in ctx.texts
+        if t.used is None and _VIEW_TITLE_SCALE.match(t.upper) and parse_scale(t.text)
+    }
+    return scales.pop() if len(scales) == 1 else None
+
+
+def _snap_segments(ctx: PageContext) -> list[list[float]]:
+    seen = set()
+    out = []
+    order = sorted(range(len(ctx.segs)), key=lambda i: -seg_len(ctx.segs[i]))
+    for i in order:
+        s = ctx.segs[i]
+        if seg_len(s) < 0.5:
+            continue
+        key = tuple(round(v, 1) for v in s)
+        if key in seen or (key[2], key[3], key[0], key[1]) in seen:
+            continue
+        seen.add(key)
+        out.append([round(v, 2) for v in s])
+        if len(out) >= MAX_SNAP_SEGMENTS:
+            break
+    return out
+
+
+def read_page(doc: ReaderDocument, page: int, discipline: str | None = None) -> PageReading:
+    """Read one page of an opened PDF into elements.
+
+    Args:
+        doc: The opened document.
+        page: 0-based page index.
+        discipline: "architectural" or "structural"; chooses the tag letters
+            (W/D or L/B/C/F). None looks for all of them.
+
+    Returns:
+        The page reading. Its status is "unsupported" when the page has no
+        text and no vector content (a scan); then it has no elements.
+    """
+    width, height = doc.page_size(page)
+    texts = doc.text_items(page)
+    paths = doc.paths(page)
+    if not texts and not paths:
+        return PageReading(
+            status="unsupported",
+            width_pt=width,
+            height_pt=height,
+            warnings=[
+                {
+                    "code": "unsupported",
+                    "message": "Not supported: scanned or image-only page. It is shown, but "
+                    "nothing on it can be checked.",
+                    "bbox_pt": None,
+                }
+            ],
+        )
+    ctx = build_context(texts, paths, width, height, discipline)
+    reading = PageReading(status="ready", width_pt=width, height_pt=height)
+    reading.layers = sorted(
+        {t.layer for t in texts if t.layer} | {p.layer for p in paths if p.layer}
+    )
+
+    # 4. title block
+    title = read_title_block(ctx)
+    reading.title = title
+    for name, fv in title.fields.items():
+        reading.elements.append(
+            ElementDraft(
+                type="title_field",
+                bbox=fv.bbox,
+                text=fv.value,
+                attributes={
+                    "field": name,
+                    "value": fv.value,
+                    "missing": fv.value is None,
+                    "label_bbox_pt": [round(v, 2) for v in fv.label_bbox],
+                },
+                confidence=fv.confidence if fv.value else 0.5,
+            )
+        )
+
+    # 5. scale and views
+    scale_text = title.value("scale")
+    scale = parse_scale(scale_text)
+    if scale is None and not is_not_to_scale(scale_text):
+        scale = _view_scale(ctx)
+    reading.scale_denominator = scale
+    reading.scale_text = scale_text
+
+    # 6. gridlines
+    gridlines = find_gridlines(ctx)
+    reading.elements += grid_elements(gridlines)
+
+    # 7. schedules (and sheet lists)
+    schedules = find_schedules(ctx)
+    if not schedules and any(canonical_header(t.text) == ("mark", True) for t in ctx.free_texts()):
+        schedules = schedules_from_tables(ctx, doc.tables(page))
+    for s in schedules:
+        reading.elements += s.elements
+
+    # 9. references (before tags and dimensions, so "5" over "A-301" is not a dimension)
+    reading.elements += find_references(ctx)
+
+    # 8. tags
+    tags = find_tags(ctx)
+    reading.elements += tags
+
+    # 10. dimensions, and 13. links from dimensions to the tags they span
+    dims = find_dimensions(ctx, scale)
+    pairs = link_to_tags(dims, tags, scale)
+    base = len(reading.elements)
+    reading.elements += dims
+    tag_pos = {id(t): k for k, t in enumerate(reading.elements)}
+    reading.dimension_links = [(base + i, tag_pos[id(tags[j])]) for i, j in pairs]
+
+    # 11. notes
+    reading.elements += _notes(ctx)
+
+    # 14. snap geometry
+    reading.segments = _snap_segments(ctx)
+
+    reading.warnings = sheet_warnings(reading, gridlines_found=bool(gridlines), schedules=schedules)
+    return reading
+
+
+def scale_mismatches(reading: PageReading) -> list[ElementDraft]:
+    """Return dimensions whose text differs from their measured length by more than 2 percent."""
+    out = []
+    for d in reading.of_type("dimension"):
+        value = d.attributes.get("value_mm")
+        measured = d.attributes.get("measured_mm")
+        if value and measured and abs(measured - value) / value > SCALE_MISMATCH_TOLERANCE:
+            out.append(d)
+    return out
+
+
+def sheet_warnings(reading: PageReading, gridlines_found: bool, schedules: list) -> list[dict]:
+    """Return the sheet's warnings (contract 3.1): missing fields, scale, grid, schedules.
+
+    `no_gridlines` is given only for sheets drawn at a scale (where overlay
+    by grid would apply), and `no_schedules` only for sheets whose title
+    says they hold a schedule.
+    """
+    warnings: list[dict] = []
+    title = reading.title or TitleBlock(None)
+    if title.bbox is None:
+        warnings.append(
+            {
+                "code": "no_title_block",
+                "bbox_pt": None,
+                "message": (
+                    "No title block found: sheet number, title, revision and scale must be "
+                    "typed in."
+                ),
+            }
+        )
+    missing = [f for f in REQUIRED_FIELDS if not title.value(f)]
+    if missing:
+        names = ", ".join(f.replace("_", " ") for f in missing)
+        warnings.append(
+            {
+                "code": "needs_confirmation",
+                "bbox_pt": list(title.bbox) if title.bbox else None,
+                "message": f"Title block field not found: {names}. Please type the value.",
+            }
+        )
+    if reading.scale_denominator is None:
+        said = reading.scale_text
+        why = f'The scale is "{said}"' if said else "No scale was found"
+        warnings.append(
+            {
+                "code": "scale_not_set",
+                "bbox_pt": None,
+                "message": (
+                    f"{why}, so this sheet has no true size. Measuring is off until you "
+                    "calibrate or type a scale."
+                ),
+            }
+        )
+    else:
+        bad = scale_mismatches(reading)
+        if bad:
+            d = bad[0]
+            warnings.append(
+                {
+                    "code": "scale_mismatch",
+                    "bbox_pt": list(d.bbox),
+                    "message": (
+                        f"{len(bad)} dimension(s) disagree with the measured length by more "
+                        f"than 2 percent (e.g. {d.attributes['value_mm']} written, "
+                        f"{d.attributes['measured_mm']:.0f} mm measured at "
+                        f"1:{reading.scale_denominator:g}). The scale may be wrong."
+                    ),
+                }
+            )
+        if not gridlines_found:
+            warnings.append(
+                {
+                    "code": "no_gridlines",
+                    "bbox_pt": None,
+                    "message": (
+                        "No gridlines found: overlay by grid needs two picked point pairs on "
+                        "this sheet."
+                    ),
+                }
+            )
+    title_text = (title.value("title") or "").upper()
+    if "SCHEDULE" in title_text and not schedules:
+        warnings.append(
+            {
+                "code": "no_schedules",
+                "bbox_pt": None,
+                "message": (
+                    "The title mentions a schedule but no ruled table was found; schedule "
+                    "checks are off for this sheet."
+                ),
+            }
+        )
+    return warnings
+
+
+def bbox_of(elements: list[ElementDraft]) -> Box | None:
+    """Return the box around some elements, or None when there are none."""
+    return box_union([e.bbox for e in elements])
