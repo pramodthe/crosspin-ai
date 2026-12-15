@@ -16,7 +16,7 @@ import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
 import { formatPrice, PLANS, PRICING_CURRENCY, PRICING_FAQ, PRICING_IS_DRAFT, type Plan } from "@/lib/pricing";
 
-export const metadata: Metadata = { title: "Pricing | Design Review Canvas" };
+export const metadata: Metadata = { title: "Pricing | Crosspin AI" };
 
 const GLOW = { "--glow-x1": "58%", "--glow-y1": "42%", "--glow-r1": "30%", "--glow-x2": "40%", "--glow-y2": "70%", "--glow-r2": "30%" } as CSSProperties;
 

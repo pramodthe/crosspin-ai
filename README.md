@@ -1,8 +1,12 @@
-# Design Review Canvas
+# Crosspin AI
+
+**Where your team and AI agents review drawings together.**
+
+Mark up PDF sheets at true scale, overlay disciplines on their gridlines, track every issue to resolution — with AI reviewers checking the whole set alongside you.
 
 A browser tool where a project team and AI agents review PDF drawing sets together, at true scale, and catch a change in one discipline that breaks a drawing in another.
 
-Built for the Fireworks Ultra-fast Buildathon (Startup track). Working name; the product has no final name yet.
+Built for the Fireworks Ultra-fast Buildathon (Startup track). `crosspin.ai`.
 
 > **Every issue needs a person's review.** The tool checks presence and consistency of information on drawings. It does not certify compliance with any code or standard, never edits drawings and never sends messages.
 
@@ -209,7 +213,7 @@ The system as built, with the data model, what is stored where, the life of an u
 ## Limits
 
 - Checks presence and consistency; does not judge compliance.
-- Needs PDFs exported from CAD with real text and, ideally, layers. Scanned sheets display but are not read.
+- Works best on PDFs exported from CAD with real text and, ideally, layers. A scanned or flattened sheet (no text layer, e.g. a Bluebeam "stapled" set) is read by OCR (Tesseract, which must be installed on the server: `brew install tesseract` or `apt-get install tesseract-ocr`), and its title block by the vision model when a model key is set: only a crop of the title block is sent. A value also found in the sheet's recognised text is used as it is; one OCR missed or cut short is filled in and marked for a person to confirm; one of the wrong shape (a paper size as a sheet number, a plot note as a scale) is never used. Each workspace's owner can turn the vision model off (`VISION_READING=0` turns it off for the server). On such sheets tags and schedules are mostly not recovered, so the cross-discipline checks have little to work with; every value read this way carries a "check against the sheet" warning.
 - First version covers architectural and structural sheets; the cross-discipline check runs architectural → structural only.
 - The reader has been tested on **generated sample drawings only**, not yet on real AutoCAD exports or live project drawings.
 - Agents can miss errors and raise false alarms. Every issue needs a person's review.

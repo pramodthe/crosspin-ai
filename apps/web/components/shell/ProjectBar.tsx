@@ -205,7 +205,7 @@ export function ProjectBar({ project, onUpload, onChangeName }: ProjectBarProps)
       <div className="hidden items-center sm:flex">
         <HeaderAgents projectId={p.id} />
       </div>
-      <AccountMenu onChangeName={onChangeName} />
+      <AccountMenu onChangeName={onChangeName} workspaceId={p.workspace_id ?? null} />
       <span className="ml-1 sm:ml-2">
         <RunReviewButton projectId={p.id} onCanvas />
       </span>

@@ -1,7 +1,7 @@
 # Office QA checklist QA-04 (made-up)
 
 Sample Design Studio, a made-up practice. Checks every drawing set must pass before issue.
-This checklist is invented for the Design Review Canvas demo; it is not a real standard.
+This checklist is invented for the Crosspin AI demo; it is not a real standard.
 
 ## Windows and doors
 

@@ -53,9 +53,9 @@ export function MarketingNav() {
   return (
     <header className="sticky top-0 z-40 border-b border-rule/70 bg-white/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-2 px-4 sm:h-[72px] sm:px-8">
-        <Link href="/" className="mr-auto flex items-center gap-2.5 rounded-control" aria-label="Design Review Canvas, home">
+        <Link href="/" className="mr-auto flex items-center gap-2.5 rounded-control" aria-label="Crosspin AI, home">
           <BrandMark size={28} />
-          <span className="hidden text-[17px] font-semibold tracking-[-0.01em] whitespace-nowrap text-ink min-[400px]:inline">Design Review Canvas</span>
+          <span className="hidden text-[17px] font-semibold tracking-[-0.01em] whitespace-nowrap text-ink min-[400px]:inline">Crosspin AI</span>
         </Link>
 
         <nav aria-label="Main" className="mr-4 hidden items-center gap-1 md:flex">

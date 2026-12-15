@@ -6,13 +6,16 @@
  * what it means for a review), and the colour theme. Everything that used to
  * crowd the bar lives here.
  */
-import { API_BASE } from "@/lib/api/client";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { API_BASE, api } from "@/lib/api/client";
+import { qk, useWorkspace } from "@/lib/api/hooks";
 import { useSession } from "@/lib/agui/session-store";
+import { useSession as useAuthSession } from "@/lib/auth/session";
 import { PersonAvatar } from "@/components/agents/AgentAvatar";
 import { Icon } from "@/components/ui/icons";
 import { useHealth, useTheme } from "@/components/ui/notices";
 import { Popover } from "@/components/ui/overlays";
-import { cn, SegmentedControl } from "@/components/ui/primitives";
+import { cn, SegmentedControl, Switch } from "@/components/ui/primitives";
 import { describeModelStatus } from "./header-model";
 
 const DOT = { ok: "bg-ok", warn: "bg-[#d97706]", danger: "bg-danger" } as const;
@@ -55,12 +58,51 @@ function ModelBlock() {
 }
 
 /**
+ * Whether scanned and flattened sheets may be read by the AI model, for the
+ * workspace on screen. The owner gets a switch; a member sees the setting.
+ * Nothing shows outside a workspace.
+ */
+function DrawingReadingBlock({ workspaceId }: { workspaceId: string }) {
+  const workspace = useWorkspace(workspaceId);
+  const { workspaces } = useAuthSession();
+  const queryClient = useQueryClient();
+  const change = useMutation({
+    mutationFn: (on: boolean) => api.patchWorkspaceSettings(workspaceId, { vision_reading: on }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.workspace(workspaceId) }),
+  });
+  const ws = workspace.data?.workspace;
+  if (!ws) return null;
+  const isOwner = workspaces.some((w) => w.id === workspaceId && w.role === "owner");
+  const on = change.isPending ? (change.variables ?? ws.vision_reading) : ws.vision_reading;
+  return (
+    <div className="border-t border-rule px-4 py-3.5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[14px] font-medium text-ink">Read scanned sheets with AI</p>
+        {isOwner ? (
+          <Switch checked={on} onChange={(next) => change.mutate(next)} disabled={change.isPending} label="Read scanned sheets with AI" />
+        ) : (
+          <span className="text-[13px] text-muted">{on ? "On" : "Off"}</span>
+        )}
+      </div>
+      <p className="mt-1 text-[13px] leading-snug text-muted">
+        {on
+          ? "When a sheet has no text layer, a crop of its title block is sent to the AI model. Values are used only if they are found on the sheet."
+          : "Sheets with no text layer are read on our server only. Check their title blocks by hand."}
+        {isOwner ? null : " The workspace owner can change this."}
+      </p>
+      {change.isError ? <p className="mt-1 text-[13px] text-danger">Could not save. Try again.</p> : null}
+    </div>
+  );
+}
+
+/**
  * The avatar button and its panel.
  *
  * Args:
  *     onChangeName: Opens the display-name dialog the page owns.
+ *     workspaceId: The workspace on screen, for its settings; null outside one.
  */
-export function AccountMenu({ onChangeName }: { onChangeName: () => void }) {
+export function AccountMenu({ onChangeName, workspaceId = null }: { onChangeName: () => void; workspaceId?: string | null }) {
   const displayName = useSession((s) => s.displayName) || "Guest";
   const [theme, setTheme] = useTheme();
   const health = useHealth();
@@ -106,6 +148,7 @@ export function AccountMenu({ onChangeName }: { onChangeName: () => void }) {
           <div className="border-t border-rule">
             <ModelBlock />
           </div>
+          {workspaceId ? <DrawingReadingBlock workspaceId={workspaceId} /> : null}
           <div className="flex items-center justify-between gap-3 border-t border-rule px-4 py-3">
             <span className="text-[14px] font-medium text-ink">Theme</span>
             <SegmentedControl

@@ -1,4 +1,4 @@
-"""FastAPI application for Design Review Canvas.
+"""FastAPI application for Crosspin AI.
 
 Start it from `apps/api` with:
 
@@ -75,7 +75,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Design Review Canvas API",
+    title="Crosspin AI API",
     version="0.1.0",
     lifespan=lifespan,
     description=meta.API_DESCRIPTION,

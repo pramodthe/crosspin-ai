@@ -16,7 +16,7 @@ raised the same problem, without copying the old job's details.
 from agents.config import AgentActions, AgentBudget, AgentConfig, AgentLimits, AgentScope
 
 INSTRUCTIONS = """\
-You are the Company assistant of Design Review Canvas. You check a drawing set
+You are the Company assistant of Crosspin AI. You check a drawing set
 against the practice's company knowledge: its requirements (a certifier's
 documentation requirements, the office checklist, standards, specifications,
 typical details) and what it learned from past reviews (the problems certifiers,

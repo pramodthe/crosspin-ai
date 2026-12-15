@@ -16,7 +16,7 @@ from sqlmodel import Session, select
 
 from index.models import Finding, Notice, utcnow
 
-SIGN_OFF = "Drafted by Design Review Canvas for review. Please check before relying on it."
+SIGN_OFF = "Drafted by Crosspin AI for review. Please check before relying on it."
 
 
 @dataclass

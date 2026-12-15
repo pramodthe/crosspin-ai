@@ -27,6 +27,7 @@ Tests replace the client with `set_llm_client(LlmClient(settings, fake))`.
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 import logging
 import re
@@ -241,6 +242,8 @@ class LlmClient:
         schema: type[T],
         run_id: str | None = None,
         timeout_s: float = SMALL_TIMEOUT_S,
+        images: list[bytes] | None = None,
+        model: str | None = None,
     ) -> tuple[T, str | None]:
         """Ask for one JSON object and validate it against a Pydantic model.
 
@@ -251,6 +254,9 @@ class LlmClient:
             schema: The Pydantic model the answer must match.
             run_id: The run the request belongs to, for the run report.
             timeout_s: Seconds before one attempt is abandoned, e.g. 30.
+            images: PNG images sent before the text, e.g. a title block crop;
+                None or empty sends text only. The model must accept images.
+            model: Model id for this request; None uses `LLM_MODEL`.
 
         Returns:
             The validated object and the model that served it (None if the
@@ -264,6 +270,7 @@ class LlmClient:
         if self.offline:
             raise LlmOffline("no model key configured")
         schema_text = json.dumps(schema.model_json_schema())
+        model_id = model or self.settings.llm_model
         if self._uses_anthropic:
             return await self._anthropic_json(
                 purpose=purpose,
@@ -273,14 +280,26 @@ class LlmClient:
                 schema=schema,
                 run_id=run_id,
                 timeout_s=timeout_s,
+                images=images or [],
+                model=model_id,
             )
+        user_content: Any = user
+        if images:
+            # OpenAI-compatible endpoints take images as data URIs before the text.
+            user_content = [
+                {
+                    "type": "image_url",
+                    "image_url": {"url": f"data:image/png;base64,{_b64(png)}"},
+                }
+                for png in images
+            ] + [{"type": "text", "text": user}]
         messages = [
             {
                 "role": "system",
                 "content": f"{system}\n\nReply with one JSON object only, matching this "
                 f"JSON schema:\n{schema_text}",
             },
-            {"role": "user", "content": user},
+            {"role": "user", "content": user_content},
         ]
         last_error: Exception | None = None
         for attempt in range(MAX_RETRIES + 1):
@@ -293,7 +312,7 @@ class LlmClient:
                 async with self.slot():
                     response = await asyncio.wait_for(
                         self._openai().chat.completions.create(
-                            model=self.settings.llm_model,
+                            model=model_id,
                             messages=messages,
                             response_format={"type": "json_object"},
                             temperature=0,
@@ -329,6 +348,8 @@ class LlmClient:
         schema: type[T],
         run_id: str | None,
         timeout_s: float,
+        images: list[bytes],
+        model: str,
     ) -> tuple[T, str | None]:
         # Same contract and retry policy as the OpenAI path in complete_json.
         # Fixed-shape schemas use structured outputs, so the reply is valid JSON
@@ -337,6 +358,16 @@ class LlmClient:
         import anthropic
 
         structured = _structured_outputs_fit(schema)
+        content: Any = user
+        if images:
+            # Images go before the text that asks about them.
+            content = [
+                {
+                    "type": "image",
+                    "source": {"type": "base64", "media_type": "image/png", "data": _b64(png)},
+                }
+                for png in images
+            ] + [{"type": "text", "text": user}]
         last_error: Exception | None = None
         for attempt in range(MAX_RETRIES + 1):
             if attempt:
@@ -346,9 +377,9 @@ class LlmClient:
             usage = None
             try:
                 request: dict[str, Any] = {
-                    "model": self.settings.llm_model,
+                    "model": model,
                     "max_tokens": ANTHROPIC_JSON_MAX_TOKENS,
-                    "messages": [{"role": "user", "content": user}],
+                    "messages": [{"role": "user", "content": content}],
                     "output_config": {"effort": ANTHROPIC_JSON_EFFORT},
                 }
                 messages_api = self._anthropic().messages
@@ -424,6 +455,11 @@ def _structured_outputs_fit(schema: type[BaseModel]) -> bool:
 
 def _ms(started: float) -> int:
     return int((time.monotonic() - started) * 1000)
+
+
+def _b64(data: bytes) -> str:
+    # Standard base64 with no newlines, as both APIs require.
+    return base64.standard_b64encode(data).decode("ascii")
 
 
 _client: LlmClient | None = None

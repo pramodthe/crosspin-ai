@@ -144,6 +144,9 @@ export const api = {
   // workspaces and dashboards (docs/contract-v2.md)
   createWorkspace: (name: string) => request<Workspace>("POST", "/workspaces", { name }),
   workspace: (workspaceId: string) => request<WorkspaceDetail>("GET", `/workspaces/${workspaceId}`),
+  /** Only the workspace's owner may change its settings; a member gets 403. */
+  patchWorkspaceSettings: (workspaceId: string, body: { vision_reading?: boolean }) =>
+    request<Workspace>("PATCH", `/workspaces/${workspaceId}/settings`, body),
   workspaceDashboard: (workspaceId: string, days = 30) =>
     request<Dashboard>("GET", `/workspaces/${workspaceId}/dashboard?days=${days}&tz=${encodeURIComponent(viewerTimeZone())}`),
   projectDashboard: (projectId: string, days = 30) =>

@@ -186,7 +186,8 @@ def test_0004_adds_past_reviews_and_goes_down_and_up_again(scratch):
         _run(c, LEGACY_ROWS)
     command.upgrade(cfg, "0004")
     assert PAST_REVIEW_TABLES <= set(inspect(eng).get_table_names())
-    command.check(cfg)  # the models and the migrations agree
+    # The models and the migrations are compared at head, at the end: a later
+    # migration (0005) changes the models, so 0004 alone no longer matches them.
     with eng.begin() as c:
         _run(
             c,

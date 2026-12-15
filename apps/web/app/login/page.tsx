@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LoginForm } from "./login-form";
 
-export const metadata: Metadata = { title: "Log in | Design Review Canvas" };
+export const metadata: Metadata = { title: "Log in | Crosspin AI" };
 
 export default function LoginPage() {
   return (

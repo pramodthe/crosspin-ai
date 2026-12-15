@@ -57,7 +57,8 @@ def test_create_and_open_a_workspace(client):
     made = client.post("/workspaces", json={"name": "  Demo   Drafter's workspace "})
     assert made.status_code == 200
     ws = made.json()
-    assert set(ws) == {"id", "name", "created_at"}
+    assert set(ws) == {"id", "name", "created_at", "vision_reading"}
+    assert ws["vision_reading"] is True  # on by default; the owner can turn it off
     assert ws["name"] == "Demo Drafter's workspace" and len(ws["id"]) == 32
     assert datetime.fromisoformat(ws["created_at"]).utcoffset() == timedelta(0)
 

@@ -13,7 +13,7 @@ issue that past reviews raised before in those reviewers' voice
 from agents.config import AgentActions, AgentBudget, AgentConfig, AgentLimits, AgentScope
 
 INSTRUCTIONS = """\
-You are the Architecture agent of Design Review Canvas. You review one
+You are the Architecture agent of Crosspin AI. You review one
 architectural drawing set before it is issued and look for missing information
 and contradictions between sheets.
 

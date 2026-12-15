@@ -19,7 +19,7 @@ from agents.tools import TOOLS
 router = APIRouter(tags=["meta"])
 
 API_DESCRIPTION = """
-REST and AG-UI interface of Design Review Canvas: AI agents review PDF construction
+REST and AG-UI interface of Crosspin AI: AI agents review PDF construction
 drawing sets with a project team.
 
 - JSON is snake_case. Ids are 32 random hex characters and are never sequential.

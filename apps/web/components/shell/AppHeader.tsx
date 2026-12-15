@@ -175,7 +175,7 @@ export function AppHeader({ workspaceId, project, active, onChangeName, onKnowle
   }, [loadIdentity]);
 
   const changeName = onChangeName ?? (() => setOwnDialog(true));
-  const workspaceName = workspace.data?.workspace.name ?? (workspaceId ? "Workspace" : "Design Review Canvas");
+  const workspaceName = workspace.data?.workspace.name ?? (workspaceId ? "Workspace" : "Crosspin AI");
   const home = workspaceId ? `/w/${workspaceId}` : "/";
   const tabs = headerTabs(workspaceId, project);
 
@@ -188,7 +188,7 @@ export function AppHeader({ workspaceId, project, active, onChangeName, onKnowle
         <Tooltip label={workspaceId ? "Workspace home" : "Start page"}>
           <Link
             href={home}
-            aria-label={workspaceId ? `${workspaceName}: workspace home` : "Design Review Canvas: start page"}
+            aria-label={workspaceId ? `${workspaceName}: workspace home` : "Crosspin AI: start page"}
             className="flex size-10 shrink-0 items-center justify-center rounded-control transition-colors duration-100 hover:bg-sunken"
           >
             <BrandMark size={26} />
@@ -224,7 +224,7 @@ export function AppHeader({ workspaceId, project, active, onChangeName, onKnowle
 
       <div className={styles.right}>
         {project ? <HeaderAgents projectId={project.id} /> : null}
-        <AccountMenu onChangeName={changeName} />
+        <AccountMenu onChangeName={changeName} workspaceId={workspaceId} />
         {project ? <RunReviewButton projectId={project.id} onCanvas={active === "canvas"} /> : null}
       </div>
 

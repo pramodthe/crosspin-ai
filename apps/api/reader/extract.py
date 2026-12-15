@@ -9,12 +9,15 @@ reader's golden tests call `read_page` directly.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from reader.backend import Box, ReaderDocument
+from reader.backend import Box, ReaderDocument, TextItem
 from reader.dimensions import find_dimensions, link_to_tags
 from reader.geometry import box_union, seg_len
 from reader.grids import find_gridlines, grid_elements
+from reader.ocr import region_text_items as ocr_region_text_items
+from reader.ocr import text_items as ocr_text_items
 from reader.page import ElementDraft, PageContext, Text, build_context
 from reader.references import find_references
 from reader.scale import is_not_to_scale, parse_scale
@@ -32,7 +35,7 @@ class PageReading:
     """Everything the reader found on one page.
 
     Attributes:
-        status: "ready" or "unsupported" (no text and no vector content).
+        status: "ready" or "unsupported" (no text layer).
         width_pt: Page width in points.
         height_pt: Page height in points.
         elements: Element drafts in stage order.
@@ -145,7 +148,42 @@ def _snap_segments(ctx: PageContext) -> list[list[float]]:
     return out
 
 
-def read_page(doc: ReaderDocument, page: int, discipline: str | None = None) -> PageReading:
+def _has(title: TitleBlock, name: str) -> bool:
+    """Return whether the title block has a value for a field."""
+    f = title.fields.get(name)
+    return bool(f and f.value)
+
+
+def _pad(box: Box, width: float, height: float, margin: float = 40.0) -> Box:
+    """Grow a box by a margin, kept on the page."""
+    x0, y0, x1, y1 = box
+    return (
+        max(0.0, x0 - margin),
+        max(0.0, y0 - margin),
+        min(width, x1 + margin),
+        min(height, y1 + margin),
+    )
+
+
+def _inside(inner: Box, outer: Box) -> bool:
+    """Return whether a box's centre lies inside another box."""
+    cx, cy = (inner[0] + inner[2]) / 2, (inner[1] + inner[3]) / 2
+    return outer[0] <= cx <= outer[2] and outer[1] <= cy <= outer[3]
+
+
+TitleReader = Callable[
+    [ReaderDocument, int, TitleBlock, list[TextItem], float, float],
+    tuple[TitleBlock, list[dict]],
+]
+"""Reads a title block another way, e.g. `reader.vision.VisionTitleReader`."""
+
+
+def read_page(
+    doc: ReaderDocument,
+    page: int,
+    discipline: str | None = None,
+    title_reader: TitleReader | None = None,
+) -> PageReading:
     """Read one page of an opened PDF into elements.
 
     Args:
@@ -153,15 +191,28 @@ def read_page(doc: ReaderDocument, page: int, discipline: str | None = None) -> 
         page: 0-based page index.
         discipline: "architectural" or "structural"; chooses the tag letters
             (W/D or L/B/C/F). None looks for all of them.
+        title_reader: A second reader for the title block of a page with no
+            text layer, given the OCR reading and returning a better one with
+            the warnings to show; None reads it by OCR only. Never used on a
+            page with a text layer, whose title block is exact already.
 
     Returns:
         The page reading. Its status is "unsupported" when the page has no
-        text and no vector content (a scan); then it has no elements.
+        text and OCR recovers none either; then it has no elements. A page
+        read by OCR carries an "ocr" warning. Each title field records where
+        its value came from ("text", "ocr" or "vision").
     """
     width, height = doc.page_size(page)
     texts = doc.text_items(page)
     paths = doc.paths(page)
-    if not texts and not paths:
+    ocr_used = False
+    if not texts:
+        # No text layer means nothing can be read natively, however many paths
+        # the page has: a flattened or "stapled" export turns the letters into
+        # outlines. Try OCR before giving up, so such a sheet is still read.
+        texts = ocr_text_items(doc, page)
+        ocr_used = bool(texts)
+    if not texts:
         return PageReading(
             status="unsupported",
             width_pt=width,
@@ -169,8 +220,8 @@ def read_page(doc: ReaderDocument, page: int, discipline: str | None = None) -> 
             warnings=[
                 {
                     "code": "unsupported",
-                    "message": "Not supported: scanned or image-only page. It is shown, but "
-                    "nothing on it can be checked.",
+                    "message": "Not supported: no text layer. The page is scanned, or its text "
+                    "was flattened to outlines. It is shown, but nothing on it can be checked.",
                     "bbox_pt": None,
                 }
             ],
@@ -183,19 +234,43 @@ def read_page(doc: ReaderDocument, page: int, discipline: str | None = None) -> 
 
     # 4. title block
     title = read_title_block(ctx)
+    if ocr_used and title.bbox is not None and not _has(title, "sheet_number"):
+        # The page-wide OCR pass can miss the drawing number in a small cell.
+        # Read just the title block again, sharper; keep that text only if it
+        # finds the number, otherwise the first reading stands.
+        box = _pad(title.bbox, width, height)
+        sharp = ocr_region_text_items(doc, page, box)
+        if sharp:
+            sharper = [t for t in texts if not _inside(t.bbox, box)] + sharp
+            retry_ctx = build_context(sharper, paths, width, height, discipline)
+            retry = read_title_block(retry_ctx)
+            if _has(retry, "sheet_number"):
+                texts, ctx, title = sharper, retry_ctx, retry
+    extra_warnings: list[dict] = []
+    if ocr_used:
+        for fv in title.fields.values():
+            fv.source = "ocr"
+        if title_reader is not None:
+            title, extra_warnings = title_reader(doc, page, title, texts, width, height)
     reading.title = title
     for name, fv in title.fields.items():
+        attributes = {
+            "field": name,
+            "value": fv.value,
+            "missing": fv.value is None,
+            "label_bbox_pt": [round(v, 2) for v in fv.label_bbox],
+            "source": fv.source,
+        }
+        if fv.model:
+            attributes["model"] = fv.model
+        if fv.to_check:
+            attributes["to_check"] = True
         reading.elements.append(
             ElementDraft(
                 type="title_field",
                 bbox=fv.bbox,
                 text=fv.value,
-                attributes={
-                    "field": name,
-                    "value": fv.value,
-                    "missing": fv.value is None,
-                    "label_bbox_pt": [round(v, 2) for v in fv.label_bbox],
-                },
+                attributes=attributes,
                 confidence=fv.confidence if fv.value else 0.5,
             )
         )
@@ -241,6 +316,17 @@ def read_page(doc: ReaderDocument, page: int, discipline: str | None = None) -> 
     reading.segments = _snap_segments(ctx)
 
     reading.warnings = sheet_warnings(reading, gridlines_found=bool(gridlines), schedules=schedules)
+    if ocr_used:
+        reading.warnings.insert(
+            0,
+            {
+                "code": "ocr",
+                "message": "Read by OCR: this page has no text layer, so the words were "
+                "recognised from the image. Check values against the sheet.",
+                "bbox_pt": None,
+            },
+        )
+        reading.warnings[1:1] = extra_warnings
     return reading
 
 

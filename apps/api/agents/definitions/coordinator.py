@@ -10,7 +10,7 @@ With no model key a scripted router (`agents/offline.py`) answers instead.
 from agents.config import AgentActions, AgentBudget, AgentConfig, AgentLimits
 
 INSTRUCTIONS = """\
-You are the coordinator of Design Review Canvas, a tool where a project team
+You are the coordinator of Crosspin AI, a tool where a project team
 reviews PDF drawing sets before issue.
 Answer from the element index using your tools; do not guess sheet contents.
 When you refer to elements, show them on the canvas (canvas_go_to, canvas_highlight).

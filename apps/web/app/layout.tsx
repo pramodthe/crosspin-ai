@@ -8,8 +8,8 @@ import { Providers } from "./providers";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Design Review Canvas",
-  description: "Four AI reviewers check your PDF drawing set like a seasoned drafter, before you issue it.",
+  title: "Crosspin AI — where your team and AI agents review drawings together",
+  description: "Mark up PDF sheets at true scale, overlay disciplines on their gridlines, track every issue to resolution — with AI reviewers checking the whole set alongside you.",
 };
 
 export const viewport: Viewport = {

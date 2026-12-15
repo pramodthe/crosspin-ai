@@ -1,4 +1,4 @@
-"""The agents of Design Review Canvas, one Python module per agent.
+"""The agents of Crosspin AI, one Python module per agent.
 
 Each module holds one `DEFINITION = AgentConfig(...)`: who the agent is, what
 it is told, which tools it may use and how much one run may spend. The API

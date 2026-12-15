@@ -20,9 +20,9 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
   return (
     <div data-theme="light" className="flex min-h-dvh flex-col overflow-x-clip bg-white text-ink [color-scheme:light]">
       <header className="mx-auto flex h-16 w-full max-w-[1200px] items-center px-4 sm:h-[72px] sm:px-8">
-        <Link href="/" className="flex items-center gap-2.5 rounded-control" aria-label="Design Review Canvas, home">
+        <Link href="/" className="flex items-center gap-2.5 rounded-control" aria-label="Crosspin AI, home">
           <BrandMark size={28} />
-          <span className="text-[17px] font-semibold tracking-[-0.01em] text-ink">Design Review Canvas</span>
+          <span className="text-[17px] font-semibold tracking-[-0.01em] text-ink">Crosspin AI</span>
         </Link>
       </header>
       <main className="relative flex flex-1 items-start justify-center px-4 pt-6 pb-16 sm:items-center sm:pt-4">

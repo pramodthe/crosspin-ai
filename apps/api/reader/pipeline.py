@@ -16,12 +16,27 @@ import time
 from sqlmodel import Session, col, delete, select
 
 import storage
-from index.models import Document, Element, Link, SheetRevision, SnapGeometry, View, new_id, utcnow
+from config import get_settings
+from index.models import (
+    Document,
+    Element,
+    Link,
+    Project,
+    Sheet,
+    SheetRevision,
+    SnapGeometry,
+    View,
+    Workspace,
+    new_id,
+    utcnow,
+)
 from index.sheets import attach_revision, element_fingerprint, recompute_world, world_values
 from knowledge.indexing import index_sheet_revision
+from llm.client import LlmClient
 from reader.extract import PageReading, read_page
 from reader.page import ElementDraft
 from reader.pymupdf_backend import PyMuPdfBackend
+from reader.vision import DrawingList, VisionTitleReader
 
 log = logging.getLogger(__name__)
 
@@ -81,7 +96,7 @@ def store_reading(
     rev.ingested_at = utcnow()
     if reading.status == "unsupported":
         rev.status = "unsupported"
-        rev.status_reason = "Not supported: scanned or image-only page."
+        rev.status_reason = "Not supported: no text layer (scanned, or text flattened to outlines)."
         rev.element_counts = {}
         rev.warnings = reading.warnings
         rev.scale_status = "not_set"
@@ -132,8 +147,8 @@ def ingest_sheet_revision(session: Session, sheet_revision_id: str) -> SheetRevi
     Sets the status to "reading" (committed, so others can see it), runs
     every stage in design.md 4.2, attaches the revision to its sheet
     (creating the sheet, or adding a new revision and marking the latest
-    current), and sets the status to "ready", "unsupported" (no text or
-    vectors) or "failed" (with a reason). Running it again replaces the
+    current), and sets the status to "ready", "unsupported" (no text
+    layer) or "failed" (with a reason). Running it again replaces the
     revision's elements. Commits.
 
     Args:
@@ -159,7 +174,9 @@ def ingest_sheet_revision(session: Session, sheet_revision_id: str) -> SheetRevi
         doc = PyMuPdfBackend().open(data)
         try:
             layer_states = {layer.name: layer.on for layer in doc.layers()}
-            reading = read_page(doc, rev.page_index, rev.discipline)
+            reading = read_page(
+                doc, rev.page_index, rev.discipline, title_reader=vision_reader(session, rev)
+            )
         finally:
             doc.close()
         store_reading(session, rev, reading, layer_states)
@@ -185,6 +202,86 @@ def ingest_sheet_revision(session: Session, sheet_revision_id: str) -> SheetRevi
         rev.element_counts,
     )
     return rev
+
+
+def vision_reader(session: Session, rev: SheetRevision) -> VisionTitleReader | None:
+    """Return the vision title block reader for a page, or None when not allowed.
+
+    It is used only when all three allow it: the server (`VISION_READING`),
+    a model key (not offline mode), and the project's workspace
+    (`workspace.vision_reading`). A project outside any workspace follows the
+    server setting. Even then `read_page` uses it only on a page with no text
+    layer.
+
+    Args:
+        session: Open database session.
+        rev: The sheet revision about to be read.
+
+    Returns:
+        A reader that confirms values against the set's drawing list, or None.
+    """
+    settings = get_settings()
+    client = vision_client()
+    if not settings.vision_reading or client.offline:
+        return None
+    project = session.get(Project, rev.project_id)
+    workspace = session.get(Workspace, project.workspace_id) if project else None
+    if workspace is not None and not workspace.vision_reading:
+        return None
+    others = session.exec(
+        select(Sheet.sheet_number).where(
+            Sheet.project_id == rev.project_id, Sheet.id != rev.sheet_id
+        )
+    ).all()
+    return VisionTitleReader(
+        client,
+        settings.vision_model or None,
+        drawing_list(session, rev.project_id),
+        taken={n for n in others if n},
+    )
+
+
+_vision_client: LlmClient | None = None
+
+
+def vision_client() -> LlmClient:
+    """Return the model client for vision reading, separate from the shared one.
+
+    Vision requests run on their own event loop (`reader.vision`); an async
+    HTTP client must stay on one loop, so they get a client of their own and
+    never touch the one the server's other requests use. Created on first use.
+    """
+    global _vision_client
+    if _vision_client is None:
+        _vision_client = LlmClient(get_settings())
+    return _vision_client
+
+
+def drawing_list(session: Session, project_id: str) -> DrawingList:
+    """Return the sheet numbers and titles the project's drawing lists name.
+
+    Args:
+        session: Open database session.
+        project_id: The project.
+
+    Returns:
+        Every listed number and title, upper case; empty when no sheet read
+        so far carries a drawing list.
+    """
+    rows = session.exec(
+        select(Element.attributes)
+        .join(SheetRevision, col(Element.sheet_revision_id) == col(SheetRevision.id))
+        .where(SheetRevision.project_id == project_id, Element.type == "sheet_list_entry")
+    ).all()
+    out = DrawingList()
+    for attributes in rows:
+        number = str((attributes or {}).get("sheet_number") or "").strip().upper()
+        title = " ".join(str((attributes or {}).get("title") or "").split()).upper()
+        if number:
+            out.numbers.add(number)
+        if title:
+            out.titles.add(title)
+    return out
 
 
 def _reason(exc: Exception) -> str:

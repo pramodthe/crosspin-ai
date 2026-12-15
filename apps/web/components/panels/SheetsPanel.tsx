@@ -143,8 +143,9 @@ function TitleBlockForm({
       }}
     >
       <p className="text-[13px] leading-snug text-ink">
-        The reader could not find every title block field. Type the missing
-        values.
+        {Object.values(fields).every((v) => v.trim())
+          ? "Check these values against the title block, then save to confirm them."
+          : "The reader could not find every title block field. Type the missing values."}
       </p>
       <div className="mt-2.5 grid grid-cols-2 gap-2">
         {(
@@ -266,7 +267,7 @@ function RevisionDetails({
             {revision.status_reason ??
               (revision.status === "failed"
                 ? "Reading failed."
-                : "Not supported: scanned or image-only. The sheet is still shown.")}
+                : "Not supported: no text layer. The sheet is still shown.")}
           </p>
           {revision.status === "failed" ? (
             <RetryButton revision={revision} projectId={projectId} />
@@ -333,7 +334,7 @@ function StatusChip({ revision }: { revision: SheetRevisionOut }) {
         <Chip
           tone="warn"
           title={
-            revision.status_reason ?? "Not supported: scanned or image-only"
+            revision.status_reason ?? "Not supported: no text layer"
           }
         >
           Not supported
@@ -621,6 +622,8 @@ export function SheetsPanel({
   );
   const groups = groupSheets(project.sheets);
   const pending = project.unassigned_revisions;
+  // Pages the reader refused are not "being read": say so, or the list looks stuck.
+  const allUnsupported = pending.length > 0 && pending.every((r) => r.status === "unsupported");
   const empty = groups.length === 0 && pending.length === 0;
 
   return (
@@ -653,7 +656,7 @@ export function SheetsPanel({
       {pending.length ? (
         <section className="mt-3">
           <SectionTitle className="px-2">
-            Being read ({pending.length})
+            {allUnsupported ? `Not supported (${pending.length})` : `Being read (${pending.length})`}
           </SectionTitle>
           <ul className={CARD_LIST}>
             {pending.map((r) => (

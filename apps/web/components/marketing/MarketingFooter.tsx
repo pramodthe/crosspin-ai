@@ -15,6 +15,7 @@ export function MarketingFooter() {
       <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-10 px-4 py-14 sm:px-8 md:grid-cols-[minmax(0,1fr)_auto_auto] md:gap-16">
         <div className="col-span-2 max-w-[46ch] md:col-span-1">
           <Wordmark size={26} textClassName="text-[16px]" />
+          <p className="mt-2 text-[14px] leading-[22px] text-muted">Where your team and AI agents review drawings together.</p>
           <p className="mt-4 text-[14px] leading-[22px] text-muted">
             12 Example Street, Sampleton, its practice and its engineer are made up for the demo. The errors in its drawings are planted.
           </p>

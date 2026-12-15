@@ -251,3 +251,24 @@ def test_scanned_page_is_unsupported_and_unassigned(db_session, tmp_path):
     assert "scanned" in revs[0].status_reason
     detail = project_detail(db_session, project)
     assert [r["status"] for r in detail["unassigned_revisions"]] == ["unsupported"]
+
+
+def test_flattened_page_with_outlines_but_no_text_is_unsupported(db_session, tmp_path):
+    """A flattened export has thousands of paths and no text; it must not read as ready."""
+    import pymupdf
+
+    doc = pymupdf.open()
+    page = doc.new_page(width=842, height=595)
+    shape = page.new_shape()
+    for i in range(20):
+        shape.draw_rect(pymupdf.Rect(40 + i * 10, 40, 46 + i * 10, 200))
+    shape.finish(width=0.5)
+    shape.commit()
+    path = tmp_path / "flattened.pdf"
+    doc.save(path)
+    project = Project(name="flattened")
+    db_session.add(project)
+    db_session.commit()
+    _, revs = ingest_file(db_session, project.id, path, "architectural")
+    assert revs[0].status == "unsupported" and revs[0].sheet_id is None
+    assert "text layer" in revs[0].status_reason

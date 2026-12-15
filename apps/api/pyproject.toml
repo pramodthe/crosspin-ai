@@ -1,7 +1,7 @@
 [project]
-name = "design-review-canvas-api"
+name = "crosspin-api"
 version = "0.1.0"
-description = "API, drawing reader and agent service for Design Review Canvas."
+description = "API, drawing reader and agent service for Crosspin AI."
 requires-python = ">=3.12"
 license = "Apache-2.0"
 dependencies = [

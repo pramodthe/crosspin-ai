@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import case, func
 from sqlmodel import Session, col, select
 
-from auth.access import UserDep, require_workspace
+from auth.access import UserDep, require_workspace, workspaces_of
 from auth.accounts import add_workspace
 from db import get_session
 from index.models import (
@@ -50,6 +50,20 @@ class WorkspaceOut(BaseModel):
     id: str = Field(description="32 random hex characters.")
     name: str
     created_at: str = Field(description="When it was created, ISO 8601 in UTC.")
+    vision_reading: bool = Field(
+        description="True: the title block of a scanned or flattened page may be sent to the "
+        "vision model to be read. False: such pages are read by OCR on the server only."
+    )
+
+
+class WorkspaceSettingsIn(BaseModel):
+    """Body of PATCH /workspaces/{id}/settings; leave a field out to keep it."""
+
+    vision_reading: bool | None = Field(
+        default=None,
+        description="Allow sending title block crops of scanned or flattened pages to the "
+        "vision model. Only the workspace's owner may change it.",
+    )
 
 
 class ProjectSummary(BaseModel):
@@ -100,11 +114,12 @@ def get_workspace_or_404(session: Session, workspace_id: str) -> Workspace:
 
 
 def workspace_out(workspace: Workspace) -> dict:
-    """Return a workspace as `Workspace`: id, name, created_at."""
+    """Return a workspace as `Workspace`: id, name, created_at, vision_reading."""
     return {
         "id": workspace.id,
         "name": workspace.name,
         "created_at": workspace.created_at.isoformat(),
+        "vision_reading": workspace.vision_reading is not False,
     }
 
 
@@ -239,3 +254,43 @@ def get_workspace(workspace_id: str, session: SessionDep) -> dict:
         "workspace": workspace_out(workspace),
         "projects": project_summaries(session, projects),
     }
+
+
+@router.patch(
+    "/workspaces/{workspace_id}/settings",
+    response_model=WorkspaceOut,
+    dependencies=[Depends(require_workspace)],
+)
+def update_workspace_settings(
+    workspace_id: str, body: WorkspaceSettingsIn, session: SessionDep, user: UserDep
+) -> dict:
+    """Change a workspace's settings; only its owner may.
+
+    `vision_reading` decides whether the reader may send the title block of a
+    scanned or flattened page to the vision model. Turning it off affects pages
+    read from now on; pages already read keep their values.
+
+    Args:
+        workspace_id: The workspace.
+        body: The settings to change; a field left out keeps its value.
+        session: Database session.
+        user: The signed-in person.
+
+    Returns:
+        The updated `Workspace`.
+
+    Raises:
+        HTTPException: 403 if the person is a member but not the owner; 404
+            if the workspace does not exist.
+    """
+    workspace = get_workspace_or_404(session, workspace_id)
+    if user is not None:
+        roles = dict(workspaces_of(session, user.id))
+        if roles.get(workspace.id) != "owner":
+            raise HTTPException(403, detail="Only the workspace's owner can change its settings.")
+    if body.vision_reading is not None:
+        workspace.vision_reading = body.vision_reading
+    session.add(workspace)
+    session.commit()
+    session.refresh(workspace)
+    return workspace_out(workspace)

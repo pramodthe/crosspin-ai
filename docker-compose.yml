@@ -1,4 +1,4 @@
-# Local Postgres (with pgvector) for Design Review Canvas.
+# Local Postgres (with pgvector) for Crosspin AI.
 #
 #   docker compose up -d      start it on port 5433
 #   docker compose down       stop it; the data stays in the "drc-pg" volume

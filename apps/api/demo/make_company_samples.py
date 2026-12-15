@@ -381,7 +381,7 @@ def engineer_markup(path: Path) -> int:
 def _subject(path: Path, subject: str) -> None:
     doc = pymupdf.open(path)
     meta = dict(doc.metadata or {})
-    meta.update({"subject": subject, "author": "Design Review Canvas sample generator",
+    meta.update({"subject": subject, "author": "Crosspin AI sample generator",
                  "creator": "apps/api/demo/make_company_samples.py"})  # fmt: skip
     doc.set_metadata(meta)
     doc.saveIncr()
@@ -606,7 +606,7 @@ def register_xlsx(path: Path) -> int:
         for cell in row:
             cell.number_format = "yyyy-mm-dd"
     workbook.properties.title = "RFI register, past jobs (sample, made-up)"
-    workbook.properties.creator = "Design Review Canvas sample generator"
+    workbook.properties.creator = "Crosspin AI sample generator"
     workbook.save(path)
     return len(REGISTER)
 

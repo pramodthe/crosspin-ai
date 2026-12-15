@@ -147,7 +147,7 @@ def test_mismatch_pinned_on_three_sheets_with_one_notice(engine, fake_compare):
         "1. Window W3: width 1200 -> 1800 (A-501 window schedule; A-101 grid B-C/2)." in n["body"]
     )
     assert "Affects: lintel L3 on S-501, scheduled for a 1200 opening." in n["body"]
-    assert "Drafted by Design Review Canvas for review" in n["body"]
+    assert "Drafted by Crosspin AI for review" in n["body"]
     for text in (f["title"], f["body"], n["subject"], n["body"], result["message"]):
         assert check_wording(text) == [], text
     with Session(engine) as s:

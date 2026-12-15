@@ -87,6 +87,12 @@ class Settings:
             means a random one is kept in `apps/api/.data/secret_key`. Never logged.
         file_url_expires_s: How long a signed link to a local file works, in
             seconds, e.g. 3600.
+        vision_reading: True (default): a page with no text layer (scanned or
+            flattened) has its title block read by the vision model, when a
+            model key is set and the workspace allows it. False turns it off for
+            the whole server; such pages are then read by OCR only.
+        vision_model: Model id for those requests, e.g. "claude-haiku-5-5";
+            empty uses `llm_model`.
     """
 
     database_url: str
@@ -115,6 +121,8 @@ class Settings:
     auth_required: bool = True
     secret_key: str = field(default="", repr=False)
     file_url_expires_s: int = 3600
+    vision_reading: bool = True
+    vision_model: str = ""
 
     @property
     def is_production(self) -> bool:
@@ -206,6 +214,8 @@ def get_settings() -> Settings:
         auth_required=_flag(_env("AUTH_REQUIRED", "1")),
         secret_key=_env("SECRET_KEY", "").strip(),
         file_url_expires_s=max(1, int(_env("FILE_URL_EXPIRES_S", "3600"))),
+        vision_reading=_flag(_env("VISION_READING", "1")),
+        vision_model=_env("VISION_MODEL", "").strip(),
     )
 
 

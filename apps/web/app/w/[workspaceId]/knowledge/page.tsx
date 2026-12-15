@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { KnowledgePage } from "./knowledge";
 import { parseKnowledgeTab } from "./tabs";
 
-export const metadata: Metadata = { title: "Company knowledge | Design Review Canvas" };
+export const metadata: Metadata = { title: "Company knowledge | Crosspin AI" };
 
 type Param = string | string[] | undefined;
 const one = (v: Param) => (typeof v === "string" && v ? v : null);

@@ -270,21 +270,35 @@ def refresh_warnings(session: Session, rev: SheetRevision) -> None:
         if w.get("code") not in ("needs_confirmation", "scale_not_set", "scale_mismatch")
     ]
     missing = []
+    to_check = []
     for name in REQUIRED_FIELDS:
         f = title_field(session, rev.id, name)
-        if not (f and (f.attributes or {}).get("value")):
+        attrs = (f.attributes or {}) if f else {}
+        if not attrs.get("value"):
             missing.append(name)
-    rev.needs_confirmation = bool(missing)
+        elif attrs.get("to_check"):
+            to_check.append(name)
+    rev.needs_confirmation = bool(missing or to_check)
+    if not rev.needs_confirmation:
+        # The AI's "confirm it" and "not used" notes are answered once a person
+        # has confirmed or typed every field.
+        keep = [w for w in keep if w.get("code") not in ("vision_to_check", "vision_unconfirmed")]
     out = []
-    if missing:
-        names = ", ".join(m.replace("_", " ") for m in missing)
-        out.append(
-            {
-                "code": "needs_confirmation",
-                "bbox_pt": None,
-                "message": f"Title block field not found: {names}. Please type the value.",
-            }
-        )
+    if missing or to_check:
+        parts = []
+        if missing:
+            parts.append(
+                "Title block field not found: "
+                + ", ".join(m.replace("_", " ") for m in missing)
+                + ". Please type the value."
+            )
+        if to_check:
+            parts.append(
+                "Read by AI, please confirm: "
+                + ", ".join(m.replace("_", " ") for m in to_check)
+                + "."
+            )
+        out.append({"code": "needs_confirmation", "bbox_pt": None, "message": " ".join(parts)})
     if rev.scale_status == "not_set":
         earlier = next((w for w in (rev.warnings or []) if w.get("code") == "scale_not_set"), None)
         out.append(
@@ -358,7 +372,8 @@ def set_title_field(session: Session, rev: SheetRevision, name: str, value: str 
             attributes={},
         )
     attrs = dict(el.attributes or {})
-    attrs.update({"field": name, "value": value or None, "missing": not value})
+    attrs.update({"field": name, "value": value or None, "missing": not value, "source": "user"})
+    attrs.pop("to_check", None)  # a person typed or confirmed it
     el.attributes = attrs
     el.text = value or None
     el.source = "user"

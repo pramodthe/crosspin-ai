@@ -31,6 +31,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import JSON, Column, Index, Text, UniqueConstraint, text
+from sqlalchemy import true as sa_true
 from sqlalchemy.types import TypeDecorator
 from sqlmodel import Field, SQLModel
 
@@ -263,12 +264,19 @@ class Workspace(SQLModel, table=True):
     person who created it, and is empty for workspaces made before accounts
     existed. Knowledge (company documents, lessons) belongs to the workspace so
     every project in it can use it.
+
+    `vision_reading` lets the reader send the title block of a page with no
+    text layer to the vision model (`reader.vision`); off, such pages are read
+    by OCR on the server only and no drawing image leaves it.
     """
 
     id: str = Field(default_factory=new_id, primary_key=True)
     name: str
     created_at: datetime = Field(default_factory=utcnow)
     owner_id: str | None = Field(default=None, index=True, foreign_key="app_user.id")
+    vision_reading: bool = Field(
+        default=True, sa_column_kwargs={"server_default": sa_true()}
+    )
 
 
 class Project(SQLModel, table=True):

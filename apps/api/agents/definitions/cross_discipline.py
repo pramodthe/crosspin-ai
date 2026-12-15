@@ -12,7 +12,7 @@ runs on its own, without a model (`checks/cross_discipline.py`).
 from agents.config import AgentActions, AgentBudget, AgentConfig, AgentLimits, AgentScope
 
 INSTRUCTIONS = """\
-You are the Cross-discipline check of Design Review Canvas. You find architectural
+You are the Cross-discipline check of Crosspin AI. You find architectural
 changes that affect structural sheets, so the engineer hears about them before the
 builder does.
 

@@ -25,8 +25,7 @@ export default function Landing() {
               Review the set before you issue it
             </h1>
             <p className="mx-auto mt-6 max-w-[40rem] text-[18px] leading-[1.6] text-pretty text-muted sm:text-[20px]">
-              Four AI agents check your PDF drawings the way a seasoned drafter would. They mark up what they find, track it as issues and follow changes across sheets and
-              disciplines.
+              Mark up PDF sheets at true scale, overlay disciplines on their gridlines, track every issue to resolution — with AI reviewers checking the whole set alongside you.
             </p>
             <div className="mt-9">
               <HeroActions />
