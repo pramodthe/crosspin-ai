@@ -227,6 +227,69 @@ def store_finding(
     return StoreResult(finding, created=True, suppressed=False)
 
 
+NO_LONGER_FOUND = "review: no longer found"
+"""`status_by` of an issue a later run of its lookup rule did not find again."""
+REPLACED = "review: replaced by a newer reading"
+"""`status_by` of a judged issue the same rule raised again on the same sheet."""
+
+
+def resolve_no_longer_found(
+    session: Session,
+    *,
+    project_id: str,
+    author_id: str,
+    rule_key: str,
+    checked: set[str],
+    found: set[str],
+    reason: str = NO_LONGER_FOUND,
+) -> int:
+    """Resolve the open issues a lookup rule raised before but did not raise this time.
+
+    A lookup rule is exact code over the element index, so when it runs again
+    over the same sheets and does not find an issue, the issue is gone: the
+    drawing changed, the sheet was read again, or the rule was corrected. Only
+    issues resting wholly on sheets this run checked are resolved; a person's
+    issues, dismissed ones and judged rules' issues are never touched (a model
+    may answer differently from run to run). Resolved, not deleted: the issue
+    stays under "All" with its comments.
+
+    Args:
+        session: Open database session (flushed, not committed).
+        project_id: The project.
+        author_id: The agent that ran the rule, e.g. "architecture".
+        rule_key: The lookup rule, e.g. "arch-core.reference-resolves".
+        checked: Sheet revision ids the rule ran on this time.
+        found: Fingerprints of every issue it found this time, stored or not.
+        reason: Recorded as `status_by`, e.g. `NO_LONGER_FOUND`.
+
+    Returns:
+        How many issues were resolved.
+    """
+    open_issues = session.exec(
+        select(Finding).where(
+            Finding.project_id == project_id,
+            Finding.author_kind == "agent",
+            Finding.author_id == author_id,
+            Finding.rule_key == rule_key,
+            Finding.status == "open",
+        )
+    ).all()
+    resolved = 0
+    for f in open_issues:
+        if f.fingerprint in found:
+            continue
+        sheets = {e.get("sheet_revision_id") for e in (f.evidence or [])}
+        if not sheets or not sheets <= checked:
+            continue  # it rests on a sheet this run did not look at
+        f.status, f.status_by, f.status_at = "resolved", reason, utcnow()
+        f.updated_at = utcnow()
+        session.add(f)
+        resolved += 1
+    if resolved:
+        session.flush()
+    return resolved
+
+
 def next_issue_number(session: Session, project_id: str) -> int:
     """Return the next issue number in a project: 1, 2, 3, ... in order of creation.
 

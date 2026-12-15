@@ -32,6 +32,8 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 from sqlmodel import Session, select
 
 from index.models import Element, Link, Sheet, SheetRevision
+from index.numbers import find_sheet, number_key
+from reader.scale import not_drawn_to_scale
 
 # ---------------------------------------------------------------------------
 # Plan schemas
@@ -745,31 +747,54 @@ def reference_target(el: El) -> tuple[str | None, str | None]:
 def _reference_resolves(
     plan: ReferenceResolves, index: ProjectIndex, scope: list[str]
 ) -> PlanResult:
+    """One flag per missing sheet, pinned on every callout to it, on every sheet.
+
+    A set that leaves out its section sheets has the same callouts to them on
+    every plan; one issue per missing sheet ("A3101 is called up but is not in
+    the set", pinned on each callout) says what is wrong once, where a flag per
+    callout would repeat it dozens of times.
+    """
     result, applicable = PlanResult(), set()
+    missing: dict[str, list[tuple[str, El, str]]] = {}
     for rev in scope:
         for ref in index.of_type(rev, "reference"):
             detail, target = reference_target(ref)
             if not target:
                 continue
             applicable.add(rev)
-            if index.linked(ref.id, "references", "out") or target in index.all_sheet_numbers:
+            if index.linked(ref.id, "references", "out") or find_sheet(
+                target, index.all_sheet_numbers
+            ):
                 continue
             text = f"{detail}/{target}" if detail else target
-            result.flags.append(
-                Flag(
-                    revision_id=rev,
-                    elements=[ref],
-                    labels=[text],
-                    values={
-                        "reference": text,
-                        "detail": detail or "",
-                        "target_sheet": target,
-                        "sheet": index.sheet_number(rev),
-                        "sheets_in_set": ", ".join(sorted(index.all_sheet_numbers)),
-                    },
-                )
+            missing.setdefault(number_key(target), []).append((rev, ref, text))
+    flagged: set[str] = set()
+    for hits in missing.values():
+        revs = list(dict.fromkeys(rev for rev, _, _ in hits))
+        flagged.update(revs)
+        target = reference_target(hits[0][1])[1]
+        callouts = list(dict.fromkeys(text for _, _, text in hits))
+        result.flags.append(
+            Flag(
+                revision_id=revs[0],
+                elements=[ref for _, ref, _ in hits],
+                labels=[f"{text} on {index.sheet_number(rev)}" for rev, _, text in hits],
+                values={
+                    "reference": ", ".join(callouts),
+                    "detail": "",
+                    "target_sheet": target,
+                    "sheet": ", ".join(index.sheet_number(r) for r in revs),
+                    "callout_count": len(hits),
+                    "sheet_count": len(revs),
+                    "sheets_in_set": ", ".join(sorted(index.all_sheet_numbers)),
+                },
+                discriminator=f"missing:{number_key(target)}",
             )
-    return result.finish(scope, applicable)
+        )
+    result.finish(scope, applicable)
+    for rev in flagged:
+        result.statuses[rev] = "flagged"  # every sheet calling it up, not only the first
+    return result
 
 
 def _number(value: Any) -> float | None:
@@ -862,16 +887,8 @@ FIELD_LABELS = {
 }
 
 
-NOT_DRAWN_TO_SCALE = re.compile(
-    r"\b(RENDERS?|RENDERINGS?|PERSPECTIVES?|AXONOMETRICS?|ISOMETRICS?|3D VIEWS?|PHOTOS?|"
-    r"PAL+ET+E?S?|DRAWING (LIST|SCHEDULE|REGISTER|INDEX)|COVER( SHEET)?|TITLE SHEET)\b"
-)
-"""Sheet titles of sheets that are not drawn to scale, so need no scale in the title block."""
-
-
 def _not_drawn_to_scale(index: ProjectIndex, rev: str) -> bool:
-    title = " ".join((index.title_value(rev, "title") or "").upper().split())
-    return bool(title and NOT_DRAWN_TO_SCALE.search(title))
+    return not_drawn_to_scale(index.title_value(rev, "title"))
 
 
 def _field_present(plan: FieldPresent, index: ProjectIndex, scope: list[str]) -> PlanResult:
@@ -909,39 +926,66 @@ def _sheet_list_matches(
             number = str(e.attributes.get("sheet_number") or e.tag or "").strip().upper()
             if number:
                 listed[number] = e
-        for number, entry in listed.items():
-            if number not in index.all_sheet_numbers:
-                result.flags.append(
-                    Flag(
-                        revision_id=rev,
-                        elements=[entry],
-                        labels=[number],
-                        values={
-                            "listed": number,
-                            "sheet": index.sheet_number(rev),
-                            "problem": f"lists {number}, which is not in the set",
-                        },
-                        discriminator=f"listed:{number}",
-                    )
+        # One flag for what the list names that is not in the set, one for what
+        # the set has that the list leaves out: a list of a whole project read
+        # against one package names dozens of other sheets, which is one fact.
+        absent = [
+            (n, e) for n, e in listed.items() if not find_sheet(n, index.all_sheet_numbers)
+        ]
+        if absent:
+            names = [n for n, _ in absent]
+            result.flags.append(
+                Flag(
+                    revision_id=rev,
+                    elements=[e for _, e in absent],
+                    labels=names,
+                    values={
+                        "listed": ", ".join(names),
+                        "sheet": index.sheet_number(rev),
+                        "problem": (
+                            f"lists {names[0]}, which is not in the set"
+                            if len(names) == 1
+                            else f"lists {len(names)} sheets that are not in the set: "
+                            f"{_shortlist(names)}"
+                        ),
+                    },
+                    discriminator="listed-not-in-set",
                 )
+            )
         discipline = index.sheets[rev].discipline
-        for info in index.sheets.values():
-            number = info.sheet_number.strip().upper()
-            if info.discipline == discipline and number not in listed:
-                result.flags.append(
-                    Flag(
-                        revision_id=rev,
-                        region_pt=union_bbox([e.bbox_pt for e in entries]),
-                        labels=[f"Sheet list: {number} missing"],
-                        values={
-                            "listed": number,
-                            "sheet": index.sheet_number(rev),
-                            "problem": f"does not list {number}, which is in the set",
-                        },
-                        discriminator=f"unlisted:{number}",
-                    )
+        unlisted = sorted(
+            info.sheet_number.strip().upper()
+            for info in index.sheets.values()
+            if info.discipline == discipline
+            and not find_sheet(info.sheet_number.strip().upper(), listed)
+        )
+        if unlisted:
+            result.flags.append(
+                Flag(
+                    revision_id=rev,
+                    region_pt=union_bbox([e.bbox_pt for e in entries]),
+                    labels=[f"Sheet list: {n} missing" for n in unlisted],
+                    values={
+                        "listed": ", ".join(unlisted),
+                        "sheet": index.sheet_number(rev),
+                        "problem": (
+                            f"does not list {unlisted[0]}, which is in the set"
+                            if len(unlisted) == 1
+                            else f"does not list {len(unlisted)} sheets that are in the set: "
+                            f"{_shortlist(unlisted)}"
+                        ),
+                    },
+                    discriminator="in-set-not-listed",
                 )
+            )
     return result.finish(scope, applicable)
+
+
+def _shortlist(names: list[str], most: int = 12) -> str:
+    """Name up to `most` items, then say how many more: "A1, A2 and 7 more"."""
+    if len(names) <= most:
+        return ", ".join(names)
+    return f"{', '.join(names[:most])} and {len(names) - most} more"
 
 
 def _note_heading(note: El) -> str:

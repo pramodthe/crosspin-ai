@@ -43,7 +43,7 @@ from knowledge.search import judge_context
 from llm.client import LlmError, LlmOffline, get_llm_client
 from rules.dsl import ProjectIndex
 from rules.executor import FindingDraft, RuleSpec, company_wording
-from rules.findings_store import compute_fingerprint, element_key, evidence_item
+from rules.findings_store import compute_fingerprint, evidence_item
 
 log = logging.getLogger("drc.judge")
 
@@ -359,12 +359,13 @@ def apply_guards(
     body = f"{explanation} (Judged by a model on {sheet}; needs a person's review.)"
     if rule.source_document_id and not rule.pattern_id:
         title, body = company_wording(rule, rule.text, body, sheet)
-    keys = [element_key(e.type, sheet, e.tag, e.attributes, e.bbox_pt) for e in elements]
     draft = FindingDraft(
         title=title[:200],
         body=body,
         evidence=evidence,
-        fingerprint=compute_fingerprint(rule.key, keys, [sheet], "judged"),
+        # One verdict per rule and sheet, so one issue: the notes the model
+        # quotes as evidence vary from run to run and must not make a new issue.
+        fingerprint=compute_fingerprint(rule.key, [], [sheet], "judged"),
         severity=str(rule.finding_template.get("severity") or "check"),
         confidence=confidence,
         model_served=model,

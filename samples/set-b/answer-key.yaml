@@ -1,0 +1,56 @@
+# Made-up sample data written by samples/generate.py. Do not edit by hand.
+- id: b1
+  kind: tag-without-schedule-row
+  sheet: A-110
+  element: D24
+  near_mm:
+  - 34472
+  - 25428
+- id: b2
+  kind: schedule-row-without-tag
+  sheet: A-510
+  element: W15
+- id: b3
+  kind: reference-unresolved
+  sheet: A-210
+  element: 4/A-350
+  near_mm:
+  - 41639
+  - 15115
+- id: b4
+  kind: size-mismatch
+  sheet: A-110
+  element: W13
+  near_mm:
+  - 26072
+  - 26808
+  detail: schedule width 1500, dimension 1800
+- id: b5
+  kind: title-field-missing
+  sheet: S-510
+  element: title
+- id: b6
+  kind: size-mismatch
+  sheet: A-110
+  element: D22
+  near_mm:
+  - 24777
+  - 22333
+  detail: schedule width 870, dimension 820
+- id: b7
+  kind: cross-discipline-mismatch
+  trigger:
+    sheet: A-110
+    from_revision: A
+    to_revision: B
+    element: W12
+    also:
+      sheet: A-510
+      element: W12
+      width_mm:
+      - 1500
+      - 2100
+  affected:
+    sheet: S-510
+    element: L12
+    opening_width_mm: 1500

@@ -20,7 +20,7 @@ from reader.ocr import region_text_items as ocr_region_text_items
 from reader.ocr import text_items as ocr_text_items
 from reader.page import ElementDraft, PageContext, Text, build_context
 from reader.references import find_references
-from reader.scale import is_not_to_scale, parse_scale
+from reader.scale import is_not_to_scale, not_drawn_to_scale, parse_scale
 from reader.schedules import canonical_header, find_schedules, schedules_from_tables
 from reader.tags import find_tags
 from reader.titleblock import REQUIRED_FIELDS, TitleBlock, read_title_block
@@ -148,6 +148,36 @@ def _snap_segments(ctx: PageContext) -> list[list[float]]:
     return out
 
 
+def _drop_grid_labels_read_as_tags(reading: PageReading) -> None:
+    """Remove tags that are a gridline's label on the same page ("D1" for grid "D-1").
+
+    OCR reads a grid bubble's "D-1" as a door tag D1 when it cannot see the
+    bubble is on a gridline; once the gridlines are known, such a tag is a
+    grid label. Links from dimensions to removed tags are dropped with them.
+    """
+    labels = {_key(e.tag) for e in reading.elements if e.type == "gridline" and e.tag}
+    if not labels:
+        return
+    keep = [
+        i
+        for i, e in enumerate(reading.elements)
+        if not (e.type == "tag" and _key(e.tag) in labels)
+    ]
+    if len(keep) == len(reading.elements):
+        return
+    new_index = {old: new for new, old in enumerate(keep)}
+    reading.elements = [reading.elements[i] for i in keep]
+    reading.dimension_links = [
+        (new_index[a], new_index[b])
+        for a, b in reading.dimension_links
+        if a in new_index and b in new_index
+    ]
+
+
+def _key(text: str | None) -> str:
+    return re.sub(r"[^A-Z0-9]", "", (text or "").upper())
+
+
 def _has(title: TitleBlock, name: str) -> bool:
     """Return whether the title block has a value for a field."""
     f = title.fields.get(name)
@@ -177,12 +207,19 @@ TitleReader = Callable[
 ]
 """Reads a title block another way, e.g. `reader.vision.VisionTitleReader`."""
 
+SheetReader = Callable[
+    [ReaderDocument, int, list[TextItem], list, float, float, list[ElementDraft]],
+    tuple[list[ElementDraft], list[dict]],
+]
+"""Reads the drawing another way, e.g. `reader.vision_sheet.VisionSheetReader`."""
+
 
 def read_page(
     doc: ReaderDocument,
     page: int,
     discipline: str | None = None,
     title_reader: TitleReader | None = None,
+    sheet_reader: SheetReader | None = None,
 ) -> PageReading:
     """Read one page of an opened PDF into elements.
 
@@ -195,6 +232,11 @@ def read_page(
             text layer, given the OCR reading and returning a better one with
             the warnings to show; None reads it by OCR only. Never used on a
             page with a text layer, whose title block is exact already.
+        sheet_reader: A second reader for the drawing of a page with no text
+            layer (gridlines, callouts, tags, drawing lists, schedules), given
+            the OCR text, paths and what was found so far, returning more
+            elements and the warnings to show; None reads it by OCR only.
+            Never used on a page with a text layer.
 
     Returns:
         The page reading. Its status is "unsupported" when the page has no
@@ -206,6 +248,10 @@ def read_page(
     texts = doc.text_items(page)
     paths = doc.paths(page)
     ocr_used = False
+    prefetched = None
+    if not texts and sheet_reader is not None and hasattr(sheet_reader, "prefetch"):
+        # The model reads the tiles while the page is OCR'd below.
+        prefetched = sheet_reader.prefetch(doc, page, width, height)
     if not texts:
         # No text layer means nothing can be read natively, however many paths
         # the page has: a flattened or "stapled" export turns the letters into
@@ -312,10 +358,26 @@ def read_page(
     # 11. notes
     reading.elements += _notes(ctx)
 
+    # 12. the drawing read another way, on a page with no text layer
+    if ocr_used and sheet_reader is not None:
+        if prefetched is not None:
+            found, notes = sheet_reader(
+                doc, page, texts, paths, width, height, reading.elements, prefetched=prefetched
+            )
+        else:
+            found, notes = sheet_reader(doc, page, texts, paths, width, height, reading.elements)
+        reading.elements += found
+        extra_warnings += notes
+        _drop_grid_labels_read_as_tags(reading)
+
     # 14. snap geometry
     reading.segments = _snap_segments(ctx)
 
-    reading.warnings = sheet_warnings(reading, gridlines_found=bool(gridlines), schedules=schedules)
+    reading.warnings = sheet_warnings(
+        reading,
+        gridlines_found=bool(gridlines) or bool(reading.of_type("gridline")),
+        schedules=schedules or reading.of_type("schedule"),
+    )
     if ocr_used:
         reading.warnings.insert(
             0,
@@ -361,7 +423,11 @@ def sheet_warnings(reading: PageReading, gridlines_found: bool, schedules: list)
                 ),
             }
         )
-    missing = [f for f in REQUIRED_FIELDS if not title.value(f)]
+    missing = [
+        f
+        for f in REQUIRED_FIELDS
+        if not title.value(f) and not (f == "scale" and not_drawn_to_scale(title.value("title")))
+    ]
     if missing:
         names = ", ".join(f.replace("_", " ") for f in missing)
         warnings.append(

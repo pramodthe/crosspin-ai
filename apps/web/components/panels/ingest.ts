@@ -30,7 +30,7 @@ export interface IngestResult {
  *     visitorId: Sent to finalize so its cross-discipline run is attributed.
  *     api: The two API calls (injected for tests).
  *     onProgress: Called after each page with pages done, total and failed.
- *     concurrency: Pages read at the same time, e.g. 4.
+ *     concurrency: Pages read at the same time, e.g. 8.
  *
  * Returns:
  *     The read pages, how many failed, and the finalize result (or its error
@@ -42,7 +42,7 @@ export async function ingestDocument(
   visitorId: string,
   api: IngestApi,
   onProgress: (done: number, total: number, failed: number) => void,
-  concurrency = 4,
+  concurrency = 8,
 ): Promise<IngestResult> {
   const results: SheetRevisionOut[] = pages.slice();
   let done = 0;

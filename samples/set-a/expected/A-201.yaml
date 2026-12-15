@@ -1,0 +1,19 @@
+# Made-up sample data written by samples/generate.py. Do not edit by hand.
+sheet: A-201
+title_fields:
+  sheet_number: A-201
+  title: ELEVATIONS
+  revision: null
+  scale: 1:100 @ A1
+  date: 12.03.2025
+gridlines: []
+tags:
+- W1
+- W1
+- W2
+- W3
+- W4
+- W6
+references:
+- 5/A-301
+schedule_rows: []

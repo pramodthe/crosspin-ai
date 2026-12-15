@@ -115,3 +115,24 @@ def pt_length_to_mm(length_pt: float, scale: float | None) -> float | None:
 def mm_length_to_pt(length_mm: float, scale: float) -> float:
     """Return a real length (mm) as points on a page drawn at 1 : `scale`."""
     return length_mm / (MM_PER_PT * scale)
+
+
+NOT_DRAWN_TO_SCALE = re.compile(
+    r"\b(RENDERS?|RENDERINGS?|PERSPECTIVES?|AXONOMETRICS?|ISOMETRICS?|3D VIEWS?|PHOTOS?|"
+    r"PAL+ET+E?S?|DRAWING (LIST|SCHEDULE|REGISTER|INDEX)|COVER( SHEET)?|TITLE SHEET)\b"
+)
+"""Titles of sheets that are not drawn to scale: renders, palettes, drawing lists."""
+
+
+def not_drawn_to_scale(title: str | None) -> bool:
+    """Return whether a sheet's title says it is not drawn to scale, so needs no scale.
+
+    Args:
+        title: The drawing title, e.g. "RENDERS PRIMARY SCHOOL" or "LEVEL 1 PLAN".
+
+    Returns:
+        True for renders, perspectives, axonometrics, palettes, drawing lists
+        and cover sheets.
+    """
+    t = " ".join((title or "").upper().split())
+    return bool(t and NOT_DRAWN_TO_SCALE.search(t))

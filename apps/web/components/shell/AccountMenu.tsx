@@ -86,7 +86,7 @@ function DrawingReadingBlock({ workspaceId }: { workspaceId: string }) {
       </div>
       <p className="mt-1 text-[13px] leading-snug text-muted">
         {on
-          ? "When a sheet has no text layer, a crop of its title block is sent to the AI model. Values are used only if they are found on the sheet."
+          ? "When a sheet has no text layer, it is sent to the AI model in pieces to read its title block, gridlines, callouts and tables. What it reads is checked against the sheet; anything unconfirmed is marked."
           : "Sheets with no text layer are read on our server only. Check their title blocks by hand."}
         {isOwner ? null : " The workspace owner can change this."}
       </p>

@@ -1,0 +1,36 @@
+# Made-up sample data written by samples/generate.py. Do not edit by hand.
+sheet: S-510
+title_fields:
+  sheet_number: S-510
+  title: null
+  revision: A
+  scale: NTS
+  date: 21.02.2025
+gridlines: []
+tags: []
+references: []
+schedule_rows:
+- mark: L11
+  size: 125 PFC
+  span_mm: 2100
+  opening_width_mm: 1800
+  location: W11
+  schedule_kind: lintel
+- mark: L12
+  size: 100x100x8 EA
+  span_mm: 1800
+  opening_width_mm: 1500
+  location: W12
+  schedule_kind: lintel
+- mark: L13
+  size: 125 PFC
+  span_mm: 2100
+  opening_width_mm: 1800
+  location: W13
+  schedule_kind: lintel
+- mark: L14
+  size: 90x90x6 EA
+  span_mm: 1200
+  opening_width_mm: 900
+  location: W14
+  schedule_kind: lintel

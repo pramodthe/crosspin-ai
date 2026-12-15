@@ -508,3 +508,23 @@ def test_a_real_correction_inside_the_title_is_kept():
     ocr = FieldValue("title", "BUILDING SEC. LEVEL 1 FLOOR PLAN", box, 0.6, box)
     lines = [TextItem(text="BUILDING SEC. LEVEL 1", bbox=(2000, 1332, 2300, 1354), size=20)]
     assert not spills_over("BUILDING SEC. L - LEVEL 1 FLOOR PLAN", ocr, lines)
+
+
+def test_a_render_sheet_is_not_asked_for_a_scale(db_session, tmp_path):
+    import pymupdf
+
+    doc = pymupdf.open()
+    page = doc.new_page(width=842, height=595)
+    for y, (label, value) in enumerate(
+        [("DWG NO", "A-6605"), ("TITLE", "RENDERS SECONDARY SCHOOL"), ("REV", "A")]
+    ):
+        page.insert_text((600, 520 + y * 15), label, fontsize=8)
+        page.insert_text((680, 520 + y * 15), value, fontsize=8)
+    path = tmp_path / "render.pdf"
+    doc.save(path)
+    project = Project(name="p")
+    db_session.add(project)
+    db_session.commit()
+    _, (rev,) = ingest_file(db_session, project.id, path, "architectural")
+    assert not rev.needs_confirmation, "no scale is needed on a render"
+    assert not [w for w in rev.warnings if w["code"] in ("needs_confirmation", "scale_not_set")]

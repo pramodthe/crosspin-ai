@@ -261,13 +261,24 @@ def flag_to_draft(rule: RuleSpec, flag: Flag, index: ProjectIndex, op: str) -> F
     if rule.source_quote and evidence:
         evidence[0]["quote"] = rule.source_quote
     fingerprint = compute_fingerprint(rule.key, keys, [sheet], flag.discriminator)
+    # An issue resting only on what the vision model read but the sheet's own
+    # text or lines did not confirm is only as sure as those readings; one
+    # confirmed or text-layer reading among them makes it sure.
+    unconfirmed = [
+        el.confidence
+        for el in flag.elements
+        if (el.attributes or {}).get("source") == "vision"
+        and not (el.attributes or {}).get("confirmed")
+    ]
+    if len(unconfirmed) < len(flag.elements):
+        unconfirmed = []
     return FindingDraft(
         title=title,
         body=body,
         evidence=evidence,
         fingerprint=fingerprint,
         severity=str(tpl.get("severity") or "check"),
-        confidence=1.0,
+        confidence=min(unconfirmed) if unconfirmed else 1.0,
         revision_id=flag.revision_id,
         recommendation=recommendation,
     )

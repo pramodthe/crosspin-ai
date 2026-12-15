@@ -287,3 +287,78 @@ def test_a_judged_issue_title_is_short():
         finding_template={"title": "{sheet}: wet area with no waterproofing note"},
     )
     assert judged_title(titled, "A-101") == "A-101: wet area with no waterproofing note"
+
+
+def test_an_issue_on_an_unconfirmed_ai_reading_is_not_fully_sure(engine):
+    from rules.executor import RuleSpec, execute_lookup
+
+    with Session(engine) as s:
+        b = Builder(s)
+        rev = b.sheet("DD-A2010", "architectural")
+        ai = b.el(rev, "reference", [856, 284, 876, 304], text="1/A3101",
+                  detail_number="1", target_sheet="A3101", style="bubble",
+                  source="vision", confirmed=False)
+        ai.confidence = 0.6
+        b.el(rev, "reference", [900, 284, 920, 304], text="2/A9999",
+             detail_number="2", target_sheet="A9999", style="bubble")
+        b.el(rev, "reference", [950, 284, 970, 304], text="3/A2010",
+             detail_number="3", target_sheet="A2010", style="bubble")
+        s.commit()
+        pid = b.pid
+    with Session(engine) as s:
+        idx = ProjectIndex.load(s, pid)
+    rule = RuleSpec(rule_id="r", key="arch-core.reference-resolves", text="t", kind="lookup",
+                    plan={"op": "reference_resolves"},
+                    finding_template={"title": "{reference}", "body": "{sheet}"})
+    _, drafts = execute_lookup(rule, idx, [rev])
+    by_title = {d.title: d.confidence for d in drafts}
+    # "3/A2010" names DD-A2010 through the stage code, so it is not flagged.
+    assert by_title == {"1/A3101": 0.6, "2/A9999": 1.0}
+
+
+def test_callouts_to_one_missing_sheet_are_one_flag_on_every_sheet(engine):
+    with Session(engine) as s:
+        b = Builder(s)
+        k_ground = b.sheet("DD-A2010", "architectural")
+        k_level1 = b.sheet("DD-A2011", "architectural")
+        elevation = b.sheet("DD-A3010", "architectural")
+        for rev in (k_ground, k_level1):
+            b.el(rev, "reference", [10, 10, 30, 30], text="1/A3101",
+                 detail_number="1", target_sheet="A3101", style="bubble")
+            b.el(rev, "reference", [50, 10, 70, 30], text="2/A3101",
+                 detail_number="2", target_sheet="A3101", style="bubble")
+        b.el(k_ground, "reference", [90, 10, 110, 30], text="1/A3010",
+             detail_number="1", target_sheet="A3010", style="bubble")
+        s.commit()
+        pid = b.pid
+    with Session(engine) as s:
+        idx = ProjectIndex.load(s, pid)
+    res = run_plan({"op": "reference_resolves"}, idx, [k_ground, k_level1, elevation])
+    (flag,) = res.flags
+    assert flag.values["target_sheet"] == "A3101"
+    assert flag.values["reference"] == "1/A3101, 2/A3101"
+    assert flag.values["sheet"] == "DD-A2010, DD-A2011" and flag.values["callout_count"] == 4
+    assert len(flag.elements) == 4
+    assert res.statuses == {k_ground: "flagged", k_level1: "flagged", elevation: "not_applicable"}
+
+
+def test_a_drawing_list_read_against_one_package_is_one_issue_not_dozens(engine):
+    with Session(engine) as s:
+        b = Builder(s)
+        cover = b.sheet("DD-A0000", "architectural")
+        b.sheet("DD-A2010", "architectural")
+        b.sheet("DD-A2060", "architectural")  # in the set, not on the list
+        for i, number in enumerate(["A0000", "A2010"] + [f"A30{n:02d}" for n in range(15)]):
+            b.el(cover, "sheet_list_entry", [100, 100 + i * 12, 300, 110 + i * 12],
+                 sheet_number=number)
+        s.commit()
+        pid = b.pid
+    with Session(engine) as s:
+        idx = ProjectIndex.load(s, pid)
+    res = run_plan({"op": "sheet_list_matches"}, idx, [cover])
+    listed, unlisted = sorted(res.flags, key=lambda f: f.discriminator)
+    assert listed.discriminator == "in-set-not-listed"
+    assert listed.values["problem"] == "does not list DD-A2060, which is in the set"
+    assert unlisted.values["problem"].startswith("lists 15 sheets that are not in the set: A3000")
+    assert unlisted.values["problem"].endswith("and 3 more")
+    assert len(unlisted.elements) == 15, "pinned on every row it is about"

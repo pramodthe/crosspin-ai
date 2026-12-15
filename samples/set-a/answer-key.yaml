@@ -1,0 +1,91 @@
+# Made-up sample data written by samples/generate.py. Do not edit by hand.
+- id: e1
+  kind: tag-without-schedule-row
+  sheet: A-101
+  element: D4
+  near_mm:
+  - 33756
+  - 20520
+- id: e2
+  kind: schedule-row-without-tag
+  sheet: A-501
+  element: W5
+- id: e3
+  kind: reference-unresolved
+  sheet: A-201
+  element: 5/A-301
+  near_mm:
+  - 21272
+  - 34871
+- id: e4
+  kind: size-mismatch
+  sheet: A-101
+  element: W2
+  near_mm:
+  - 23756
+  - 16810
+  detail: schedule width 900, dimension 1500
+- id: e5
+  kind: title-field-missing
+  sheet: A-201
+  element: revision
+  near_mm:
+  - 80602
+  - 57408
+- id: e6
+  kind: size-mismatch
+  sheet: A-101
+  element: D2
+  near_mm:
+  - 26256
+  - 20520
+  detail: schedule width 820, dimension 870
+- id: e7
+  kind: tag-without-schedule-row
+  sheet: A-201
+  element: W6
+  near_mm:
+  - 39891
+  - 38311
+- id: e8
+  kind: title-field-missing
+  sheet: S-101
+  element: scale
+  near_mm:
+  - 76102
+  - 55608
+  detail: the title block has no scale (the view title still says 1:100)
+- id: e9
+  kind: schedule-row-without-tag
+  sheet: A-501
+  element: D5
+- id: e10
+  kind: cross-discipline-mismatch
+  trigger:
+    sheet: A-101
+    from_revision: A
+    to_revision: B
+    element: W3
+    also:
+      sheet: A-501
+      element: W3
+      width_mm:
+      - 1200
+      - 1800
+  affected:
+    sheet: S-501
+    element: L3
+    opening_width_mm: 1200
+- id: c1
+  kind: company-checklist
+  sheet: A-501
+  element: date
+  detail: 'checklist: every sheet shows the drawing date in the title block'
+- id: c2
+  kind: company-checklist
+  sheet: A-101
+  element: GENERAL NOTES
+  near_mm:
+  - 66919
+  - 7373
+  detail: 'checklist: general notes include a waterproofing note for wet areas'

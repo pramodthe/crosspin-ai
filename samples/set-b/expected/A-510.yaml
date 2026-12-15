@@ -1,0 +1,52 @@
+# Made-up sample data written by samples/generate.py. Do not edit by hand.
+sheet: A-510
+title_fields:
+  sheet_number: A-510
+  title: WINDOW AND DOOR SCHEDULES
+  revision: A
+  scale: NTS
+  date: 21.02.2025
+gridlines: []
+tags: []
+references: []
+schedule_rows:
+- mark: W11
+  width_mm: 1800
+  height_mm: 1200
+  type: SLIDING
+  schedule_kind: window
+- mark: W12
+  width_mm: 1500
+  height_mm: 1200
+  type: SLIDING
+  schedule_kind: window
+- mark: W13
+  width_mm: 1500
+  height_mm: 1500
+  type: DOUBLE HUNG
+  schedule_kind: window
+- mark: W14
+  width_mm: 900
+  height_mm: 600
+  type: AWNING OBSCURE
+  schedule_kind: window
+- mark: W15
+  width_mm: 600
+  height_mm: 600
+  type: FIXED
+  schedule_kind: window
+- mark: D21
+  width_mm: 920
+  height_mm: 2040
+  type: PIVOT ENTRY
+  schedule_kind: door
+- mark: D22
+  width_mm: 870
+  height_mm: 2040
+  type: HINGED
+  schedule_kind: door
+- mark: D23
+  width_mm: 820
+  height_mm: 2040
+  type: HINGED
+  schedule_kind: door

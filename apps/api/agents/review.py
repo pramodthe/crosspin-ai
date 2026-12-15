@@ -113,6 +113,7 @@ from rules.executor import (
     scope_revisions,
 )
 from rules.findings_store import (
+    REPLACED,
     StoreResult,
     attach_citations,
     cited_on,
@@ -120,6 +121,7 @@ from rules.findings_store import (
     element_key,
     evidence_item,
     findings_out,
+    resolve_no_longer_found,
     store_finding,
 )
 from rules.judge import JudgeOutcome, judge_rule_on_sheet
@@ -828,6 +830,16 @@ def _lookup_check(run: _Run, work: _AgentWork, check: _Check) -> dict | None:
             work.checks_done += len(check.scope)
             return None
         results, note = run.store(session, work, check, drafts)
+        gone = resolve_no_longer_found(
+            session,
+            project_id=run.project_id,
+            author_id=work.cfg.id,
+            rule_key=check.spec.key,
+            checked=set(check.scope),
+            found={d.fingerprint for d in drafts},
+        )
+        if gone:
+            note = "; ".join(x for x in (note, f"{gone} earlier issue(s) no longer found") if x)
         for rev in check.scope:
             status = result.statuses.get(rev, "not_applicable")
             session.add(_cr(run, work, check, rev, status, note))
@@ -957,6 +969,18 @@ def _store_judged(
     work.judged_done.add((check.spec.key, rev))
     with session_scope() as session:
         results, note = run.store(session, work, check, [outcome.draft] if outcome.draft else [])
+        if outcome.draft:
+            # It flagged this sheet again: an older issue of the same rule on the
+            # same sheet (worded or evidenced differently) is the same problem.
+            resolve_no_longer_found(
+                session,
+                project_id=run.project_id,
+                author_id=work.cfg.id,
+                rule_key=check.spec.key,
+                checked={rev},
+                found={outcome.draft.fingerprint},
+                reason=REPLACED,
+            )
         detail = "; ".join(x for x in (outcome.detail, note) if x)
         session.add(_cr(run, work, check, rev, outcome.status, detail))
         session.flush()

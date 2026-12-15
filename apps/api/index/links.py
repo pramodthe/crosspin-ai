@@ -30,6 +30,7 @@ from sqlmodel import Session, col, delete, select
 
 from index.alignment import MISMATCH_WARNING_MM, compute_alignment, transform_point
 from index.models import Element, Link, Sheet, SheetRevision
+from index.numbers import find_sheet
 from index.sheets import element_point, views_of
 from reader.scale import mm_length_to_pt
 from reader.tags import normalise_mark, tag_kind
@@ -144,7 +145,8 @@ def build_project_links(session: Session, project_id: str) -> int:
         }
         for ref in mine["reference"]:
             target = str((ref.attributes or {}).get("target_sheet") or "").upper()
-            target_rev = by_number.get(target)
+            matched = find_sheet(target, by_number)
+            target_rev = by_number.get(matched) if matched else None
             if target_rev and target_rev.id in sheet_number_el:
                 add(
                     ref,

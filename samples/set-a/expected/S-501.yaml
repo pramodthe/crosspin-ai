@@ -1,0 +1,42 @@
+# Made-up sample data written by samples/generate.py. Do not edit by hand.
+sheet: S-501
+title_fields:
+  sheet_number: S-501
+  title: LINTEL SCHEDULE
+  revision: A
+  scale: NTS
+  date: 12.03.2025
+gridlines: []
+tags: []
+references: []
+schedule_rows:
+- mark: L1
+  size: 150 PFC
+  span_mm: 2700
+  opening_width_mm: 2400
+  location: W1
+  schedule_kind: lintel
+- mark: L2
+  size: 100x100x6 EA
+  span_mm: 1200
+  opening_width_mm: 900
+  location: W2
+  schedule_kind: lintel
+- mark: L3
+  size: 100x100x6 EA
+  span_mm: 1500
+  opening_width_mm: 1200
+  location: W3
+  schedule_kind: lintel
+- mark: L4
+  size: 90x90x6 EA
+  span_mm: 900
+  opening_width_mm: 600
+  location: W4
+  schedule_kind: lintel
+- mark: L5
+  size: 100x100x6 EA
+  span_mm: 1220
+  opening_width_mm: 920
+  location: D1
+  schedule_kind: lintel

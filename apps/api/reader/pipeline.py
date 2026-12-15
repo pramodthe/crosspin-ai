@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import time
+from dataclasses import replace
 
 from sqlmodel import Session, col, delete, select
 
@@ -37,6 +38,7 @@ from reader.extract import PageReading, read_page
 from reader.page import ElementDraft
 from reader.pymupdf_backend import PyMuPdfBackend
 from reader.vision import DrawingList, VisionTitleReader
+from reader.vision_sheet import VisionSheetReader
 
 log = logging.getLogger(__name__)
 
@@ -175,7 +177,11 @@ def ingest_sheet_revision(session: Session, sheet_revision_id: str) -> SheetRevi
         try:
             layer_states = {layer.name: layer.on for layer in doc.layers()}
             reading = read_page(
-                doc, rev.page_index, rev.discipline, title_reader=vision_reader(session, rev)
+                doc,
+                rev.page_index,
+                rev.discipline,
+                title_reader=vision_reader(session, rev),
+                sheet_reader=vision_sheet_reader(session, rev),
             )
         finally:
             doc.close()
@@ -220,14 +226,10 @@ def vision_reader(session: Session, rev: SheetRevision) -> VisionTitleReader | N
     Returns:
         A reader that confirms values against the set's drawing list, or None.
     """
+    if not vision_allowed(session, rev):
+        return None
     settings = get_settings()
     client = vision_client()
-    if not settings.vision_reading or client.offline:
-        return None
-    project = session.get(Project, rev.project_id)
-    workspace = session.get(Workspace, project.workspace_id) if project else None
-    if workspace is not None and not workspace.vision_reading:
-        return None
     others = session.exec(
         select(Sheet.sheet_number).where(
             Sheet.project_id == rev.project_id, Sheet.id != rev.sheet_id
@@ -241,7 +243,48 @@ def vision_reader(session: Session, rev: SheetRevision) -> VisionTitleReader | N
     )
 
 
+def vision_sheet_reader(session: Session, rev: SheetRevision) -> VisionSheetReader | None:
+    """Return the vision drawing reader for a page, or None when not allowed.
+
+    The same switches as `vision_reader` apply. It sends the whole sheet, in
+    tiles, and `read_page` uses it only on a page with no text layer.
+
+    Args:
+        session: Open database session.
+        rev: The sheet revision about to be read.
+
+    Returns:
+        A reader of gridlines, callouts, tags, drawing lists and schedules, or None.
+    """
+    if not vision_allowed(session, rev):
+        return None
+    return VisionSheetReader(vision_client(), get_settings().vision_model or None)
+
+
+def vision_allowed(session: Session, rev: SheetRevision) -> bool:
+    """Return whether a page may be sent to the vision model.
+
+    All three must allow it: the server (`VISION_READING`), a model key (not
+    offline mode), and the project's workspace (`workspace.vision_reading`). A
+    project outside any workspace follows the server setting.
+
+    Args:
+        session: Open database session.
+        rev: The sheet revision about to be read.
+
+    Returns:
+        True when vision reading may be used.
+    """
+    if not get_settings().vision_reading or vision_client().offline:
+        return False
+    project = session.get(Project, rev.project_id)
+    workspace = session.get(Workspace, project.workspace_id) if project else None
+    return not (workspace is not None and not workspace.vision_reading)
+
+
 _vision_client: LlmClient | None = None
+VISION_MAX_CONCURRENCY = 24
+"""Vision requests in flight at once, across every sheet being read."""
 
 
 def vision_client() -> LlmClient:
@@ -253,7 +296,16 @@ def vision_client() -> LlmClient:
     """
     global _vision_client
     if _vision_client is None:
-        _vision_client = LlmClient(get_settings())
+        settings = get_settings()
+        # A scanned sheet is about seven requests (title block and tiles), and
+        # the browser reads several sheets at once; the shared limit of 8 in
+        # flight would queue them, so vision requests get a wider one.
+        _vision_client = LlmClient(
+            replace(
+                settings,
+                llm_max_concurrency=max(settings.llm_max_concurrency, VISION_MAX_CONCURRENCY),
+            )
+        )
     return _vision_client
 
 

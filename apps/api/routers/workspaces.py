@@ -51,8 +51,9 @@ class WorkspaceOut(BaseModel):
     name: str
     created_at: str = Field(description="When it was created, ISO 8601 in UTC.")
     vision_reading: bool = Field(
-        description="True: the title block of a scanned or flattened page may be sent to the "
-        "vision model to be read. False: such pages are read by OCR on the server only."
+        description="True: a scanned or flattened page may be sent to the vision model, in "
+        "tiles, to read its title block, gridlines, callouts, tags and tables. False: such "
+        "pages are read by OCR on the server only."
     )
 
 
@@ -61,8 +62,8 @@ class WorkspaceSettingsIn(BaseModel):
 
     vision_reading: bool | None = Field(
         default=None,
-        description="Allow sending title block crops of scanned or flattened pages to the "
-        "vision model. Only the workspace's owner may change it.",
+        description="Allow sending scanned or flattened pages to the vision model, in tiles. "
+        "Only the workspace's owner may change it.",
     )
 
 

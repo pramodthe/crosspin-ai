@@ -112,7 +112,7 @@ async def test_an_offline_review_cites_requirements_and_past_comments(engine, de
     assert all("revision" in c["text"].lower() for c in _comments(revision))
     scale = _by_title(outcome.findings, "S-101 title block has no scale")
     assert _comments(scale) and all("scale" in c["text"].lower() for c in _comments(scale))
-    reference = _by_title(outcome.findings, "Reference 5/A-301 points to a missing sheet")
+    reference = _by_title(outcome.findings, "A-301 is called up but is not in the set")
     assert _comments(reference)[0]["text"].startswith("Detail 4/A-302 referenced")
 
     # FindingOut carries them apart from the evidence; the stored evidence keeps them.

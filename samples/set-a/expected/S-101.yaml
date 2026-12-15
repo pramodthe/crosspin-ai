@@ -1,0 +1,33 @@
+# Made-up sample data written by samples/generate.py. Do not edit by hand.
+sheet: S-101
+title_fields:
+  sheet_number: S-101
+  title: STRUCTURAL PLAN
+  revision: A
+  scale: null
+  date: 12.03.2025
+gridlines:
+- '1'
+- '2'
+- '3'
+- '4'
+- A
+- B
+- C
+tags:
+- B1
+- B2
+- B3
+- C1
+- C2
+- C3
+- C4
+- L1
+- L1
+- L1
+- L2
+- L3
+- L4
+- L5
+references: []
+schedule_rows: []

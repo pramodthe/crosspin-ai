@@ -265,9 +265,9 @@ class Workspace(SQLModel, table=True):
     existed. Knowledge (company documents, lessons) belongs to the workspace so
     every project in it can use it.
 
-    `vision_reading` lets the reader send the title block of a page with no
-    text layer to the vision model (`reader.vision`); off, such pages are read
-    by OCR on the server only and no drawing image leaves it.
+    `vision_reading` lets the reader send a page with no text layer to the
+    vision model, in tiles (`reader.vision`, `reader.vision_sheet`); off, such
+    pages are read by OCR on the server only and no drawing image leaves it.
     """
 
     id: str = Field(default_factory=new_id, primary_key=True)

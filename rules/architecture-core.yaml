@@ -48,8 +48,8 @@ rules:
     plan:
       op: reference_resolves
     finding:
-      title: "Reference {reference} points to a missing sheet"
-      body: "Reference {reference} on {sheet} points to sheet {target_sheet}, which is not in the set. Sheets in the set: {sheets_in_set}."
+      title: "{target_sheet} is called up but is not in the set"
+      body: "{callout_count} callout(s) ({reference}) on {sheet} point to sheet {target_sheet}, which is not in the set."
       severity: check
 
   - id: arch-core.width-matches-schedule

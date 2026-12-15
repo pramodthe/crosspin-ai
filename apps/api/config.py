@@ -88,9 +88,11 @@ class Settings:
         file_url_expires_s: How long a signed link to a local file works, in
             seconds, e.g. 3600.
         vision_reading: True (default): a page with no text layer (scanned or
-            flattened) has its title block read by the vision model, when a
-            model key is set and the workspace allows it. False turns it off for
-            the whole server; such pages are then read by OCR only.
+            flattened) is sent to the vision model in tiles, which reads its
+            title block, gridlines, callouts, tags, drawing lists and
+            schedules, when a model key is set and the workspace allows it.
+            False turns it off for the whole server; such pages are then read
+            by OCR only.
         vision_model: Model id for those requests, e.g. "claude-haiku-5-5";
             empty uses `llm_model`.
     """

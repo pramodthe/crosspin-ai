@@ -29,6 +29,8 @@ import { SheetRenderer, type RendererStatus, type SheetSource } from "@/lib/pdf/
 import { SNAP_RADIUS_PX, SnapIndex, type SnapCandidate } from "@/lib/snap/snap-index";
 import { useCanvasStore, type AlignPick, type Tool, type Viewport } from "@/lib/store/canvas-store";
 import { PEOPLE_COLOUR } from "@/lib/agents/identity";
+import { useSession } from "@/lib/agui/session-store";
+import { UploadJobs } from "@/components/panels/UploadDrawings";
 import AgentCursors from "./AgentCursors";
 import { CanvasScene, type SceneBox, type SceneMarkup, type SceneTool } from "./canvas-scene";
 import { PAPER_PX_PER_PT, ReadoutPill, SheetChip, TOOL_DEFS, ToolPill, ZoomPill, toolForKey } from "./CanvasChrome";
@@ -1130,6 +1132,10 @@ export default function CanvasWorkspace({ project, issueCard, chrome = "floating
   const scaleWarning = displayRev?.warnings.find((w) => w.code === "scale_mismatch");
   const scaleWarningKey = scaleWarning && displayRev ? `${displayRev.id}:scale` : null;
   const noSheets = project.sheets.length === 0;
+  // Pages still being read: shown in the middle of an empty canvas, so a
+  // set that takes a minute to read never looks like a failed upload.
+  const pending = project.unassigned_revisions.filter((r) => r.status === "waiting" || r.status === "reading").length;
+  const busyUpload = useSession((s) => s.uploads.some((u) => u.stage !== "done" && u.stage !== "failed"));
   const toolDef = TOOL_DEFS.find((t) => t.tool === tool);
   const cardColour = cardMarkupId ? (markups.find((m) => m.id === cardMarkupId)?.colour ?? selectedFinding?.colour ?? PEOPLE_COLOUR) : PEOPLE_COLOUR;
 
@@ -1296,7 +1302,25 @@ export default function CanvasWorkspace({ project, issueCard, chrome = "floating
         </div>
       ) : null}
 
-      {!displayRev ? (
+      {!displayRev && !activeId && (busyUpload || pending > 0) ? (
+        <div className="absolute inset-0 flex items-center justify-center p-6">
+          <div className="w-[min(380px,100%)] rounded-card border border-rule bg-surface p-4 shadow-float">
+            <p className="text-[14px] font-semibold text-ink">Reading the drawing set</p>
+            <p className="mt-1 text-[13px] leading-snug text-muted">
+              Each sheet takes a few seconds; a scanned or flattened sheet takes longer, as the AI reads it in pieces. Sheets appear as they are read.
+            </p>
+            <div className="mt-3">
+              {busyUpload ? (
+                <UploadJobs />
+              ) : (
+                <p className="text-[13px] text-ink">
+                  {pending} {pending === 1 ? "sheet" : "sheets"} still to read.
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : !displayRev ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center text-[13.5px] text-muted">
           {activeId ? "Opening the sheet…" : noSheets ? "Upload a drawing set to start. Sheets appear here once they are read." : "Choose a sheet from the Sheets list."}
         </div>

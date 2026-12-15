@@ -1,0 +1,33 @@
+# Made-up sample data written by samples/generate.py. Do not edit by hand.
+sheet: A-110
+title_fields:
+  sheet_number: A-110
+  title: FLOOR PLAN
+  revision: A
+  scale: 1:100 @ A1
+  date: 21.02.2025
+gridlines:
+- '1'
+- '2'
+- '3'
+- '4'
+- '5'
+- A
+- B
+- C
+- D
+tags:
+- D21
+- D22
+- D23
+- D24
+- W11
+- W11
+- W12
+- W13
+- W14
+references:
+- 1/A-210
+- 2/A-210
+- A-510
+schedule_rows: []

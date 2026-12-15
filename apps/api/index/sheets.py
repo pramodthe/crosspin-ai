@@ -18,7 +18,13 @@ import re
 from sqlmodel import Session, select
 
 from index.models import Element, Sheet, SheetRevision, View, new_id
-from reader.scale import MM_PER_PT, box_to_world, parse_scale, sheet_to_world
+from reader.scale import (
+    MM_PER_PT,
+    box_to_world,
+    not_drawn_to_scale,
+    parse_scale,
+    sheet_to_world,
+)
 from reader.titleblock import REQUIRED_FIELDS
 
 SCALE_MISMATCH_TOLERANCE = 0.02
@@ -271,10 +277,14 @@ def refresh_warnings(session: Session, rev: SheetRevision) -> None:
     ]
     missing = []
     to_check = []
+    title_el = title_field(session, rev.id, "title")
+    sheet_title = ((title_el.attributes or {}).get("value") if title_el else None) or None
     for name in REQUIRED_FIELDS:
         f = title_field(session, rev.id, name)
         attrs = (f.attributes or {}) if f else {}
         if not attrs.get("value"):
+            if name == "scale" and not_drawn_to_scale(sheet_title):
+                continue  # a render, palette or drawing list has no scale to give
             missing.append(name)
         elif attrs.get("to_check"):
             to_check.append(name)
@@ -299,7 +309,7 @@ def refresh_warnings(session: Session, rev: SheetRevision) -> None:
                 + "."
             )
         out.append({"code": "needs_confirmation", "bbox_pt": None, "message": " ".join(parts)})
-    if rev.scale_status == "not_set":
+    if rev.scale_status == "not_set" and not not_drawn_to_scale(sheet_title):
         earlier = next((w for w in (rev.warnings or []) if w.get("code") == "scale_not_set"), None)
         out.append(
             earlier

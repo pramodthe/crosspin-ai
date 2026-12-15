@@ -182,7 +182,7 @@ async def test_an_offline_review_cites_past_comments_on_the_issues_they_raised_b
     scale = _by_title(outcome.findings, "S-101 title block has no scale")
     assert _comments(scale) == [] and "Raised before" not in scale["body"]
     # The category and the target: a reference to a missing sheet.
-    reference = _by_title(outcome.findings, "Reference 5/A-301 points to a missing sheet")
+    reference = _by_title(outcome.findings, "A-301 is called up but is not in the set")
     assert _texts(reference) == ["Detail 4/A-302 referenced but sheet not provided."]
     # A width that disagrees with the schedule is another check: nothing to cite.
     width = _by_title(outcome.findings, "W2: schedule says")

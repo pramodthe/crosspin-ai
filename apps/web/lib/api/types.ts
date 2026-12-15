@@ -515,7 +515,7 @@ export interface Workspace {
   id: string;
   name: string;
   created_at: string;
-  /** True: the title block of a scanned or flattened sheet may be sent to the vision model. */
+  /** True: a scanned or flattened sheet may be sent to the vision model, in tiles, to be read. */
   vision_reading: boolean;
 }
 

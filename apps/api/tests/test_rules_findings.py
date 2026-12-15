@@ -236,3 +236,71 @@ async def test_cancelled_review_is_marked_stopped(engine):
     with Session(engine) as s:
         run = s.exec(select(Run)).one()
         assert run.status == "stopped"
+
+
+def test_a_lookup_issue_not_found_again_is_resolved(engine):
+    from sqlmodel import Session
+
+    from index.models import Finding, Project
+    from rules.findings_store import NO_LONGER_FOUND, resolve_no_longer_found
+
+    with Session(engine) as s:
+        project = Project(name="p")
+        s.add(project)
+        s.commit()
+        pid = project.id
+
+    def issue(s, fp, sheets, **kw):
+        f = Finding(project_id=pid, author_kind=kw.pop("author_kind", "agent"),
+                    author_id=kw.pop("author_id", "architecture"),
+                    rule_key=kw.pop("rule_key", "arch-core.reference-resolves"), title=fp, body="",
+                    fingerprint=fp, evidence=[{"sheet_revision_id": r} for r in sheets], **kw)
+        s.add(f)
+        return f
+
+    with Session(engine) as s:
+        gone = issue(s, "old-per-callout", ["r1"])
+        still = issue(s, "grouped", ["r1", "r2"])
+        elsewhere = issue(s, "on-r9", ["r9"])
+        dismissed = issue(s, "dismissed", ["r1"], status="dismissed")
+        person = issue(s, "person", ["r1"], author_kind="user")
+        judged = issue(s, "judged", ["r1"], rule_key="arch-core.wet-areas-waterproofing")
+        s.commit()
+        n = resolve_no_longer_found(s, project_id=pid, author_id="architecture",
+                                    rule_key="arch-core.reference-resolves",
+                                    checked={"r1", "r2"}, found={"grouped"})
+        s.commit()
+        assert n == 1
+        assert (gone.status, gone.status_by) == ("resolved", NO_LONGER_FOUND)
+        assert still.status == "open", "found again"
+        assert elsewhere.status == "open", "on a sheet this run did not check"
+        assert dismissed.status == "dismissed" and person.status == "open"
+        assert judged.status == "open", "another rule's issues are not touched"
+
+
+def test_a_judged_rule_flagging_a_sheet_again_replaces_its_older_issue(engine):
+    from sqlmodel import Session
+
+    from index.models import Finding, Project
+    from rules.findings_store import REPLACED, resolve_no_longer_found
+
+    with Session(engine) as s:
+        project = Project(name="p")
+        s.add(project)
+        s.commit()
+        key = "arch-core.wet-areas-waterproofing"
+        older = Finding(project_id=project.id, author_kind="agent", author_id="architecture",
+                        rule_key=key, title="No waterproofing note where WC rooms are shown",
+                        body="", fingerprint="evidence-a",
+                        evidence=[{"sheet_revision_id": "r1"}])
+        other_sheet = Finding(project_id=project.id, author_kind="agent",
+                              author_id="architecture", rule_key=key, title="t", body="",
+                              fingerprint="on-r2", evidence=[{"sheet_revision_id": "r2"}])
+        s.add_all([older, other_sheet])
+        s.commit()
+        resolve_no_longer_found(s, project_id=project.id, author_id="architecture",
+                                rule_key=key, checked={"r1"}, found={"rule-and-sheet"},
+                                reason=REPLACED)
+        s.commit()
+        assert (older.status, older.status_by) == ("resolved", REPLACED)
+        assert other_sheet.status == "open"
