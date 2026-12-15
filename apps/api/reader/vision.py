@@ -328,15 +328,20 @@ def _cut_short(ocr_value: str, ai_value: str) -> bool:
 
 
 def crop_box(title: TitleBlock, width: float, height: float) -> Box:
-    """Return the region to send: the title block with a margin, else the bottom strip.
+    """Return the region to send: the title block out to the sheet's edge, else the bottom strip.
 
-    Most title blocks sit along the bottom or right edge; when OCR found no
-    title block, the bottom quarter of the sheet holds it on most layouts.
+    The box OCR found covers only the labels it recognised, so a column whose
+    label it missed (often the narrow revision or issue column at the far
+    right) would be cut off. Title blocks sit against the bottom or right
+    edge, so the region runs on to that edge. When OCR found no title block,
+    the bottom quarter of the sheet holds it on most layouts.
     """
     if title.bbox is not None:
         x0, y0, x1, y1 = title.bbox
         m = 30.0
-        return (max(0.0, x0 - m), max(0.0, y0 - m), min(width, x1 + m), min(height, y1 + m))
+        x1 = width if x1 > width * 0.5 else min(width, x1 + m)
+        y1 = height if y1 > height * 0.5 else min(height, y1 + m)
+        return (max(0.0, x0 - m), max(0.0, y0 - m), x1, y1)
     return (0.0, height * 0.75, width, height)
 
 

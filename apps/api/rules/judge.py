@@ -186,6 +186,28 @@ async def _context_for(rule: RuleSpec, index: ProjectIndex) -> dict:
     return await asyncio.shield(pending)
 
 
+def judged_title(rule: RuleSpec, sheet: str) -> str:
+    """Return the title of an issue a judged rule raised on one sheet.
+
+    The rule's own title template wins, with `{sheet}` filled in, e.g.
+    "A-101: wet area with no waterproofing note". Without one, the title is
+    the sheet and the rule's first sentence, so a rule that explains itself
+    at length still gives a short title.
+
+    Args:
+        rule: The judged rule.
+        sheet: The sheet number, e.g. "A-101".
+
+    Returns:
+        The title, e.g. "A-101: Wet areas carry a waterproofing note".
+    """
+    template = rule.finding_template.get("title")
+    if isinstance(template, str) and template.strip():
+        return template.replace("{sheet}", sheet)
+    first = re.split(r"(?<=[.!?])\s+", rule.text.strip(), maxsplit=1)[0].rstrip(".")
+    return f"{sheet}: {first}"
+
+
 def build_prompt(
     rule: RuleSpec,
     index: ProjectIndex,
@@ -333,7 +355,7 @@ def apply_guards(
         f'Flagged by model judgement for the rule "{rule.text}" on {sheet}; check the evidence.'
     )
     explanation = make_honest(verdict.explanation.strip() or fallback, fallback=fallback)
-    title = f"{sheet}: {rule.text}"
+    title = judged_title(rule, sheet)
     body = f"{explanation} (Judged by a model on {sheet}; needs a person's review.)"
     if rule.source_document_id and not rule.pattern_id:
         title, body = company_wording(rule, rule.text, body, sheet)

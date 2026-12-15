@@ -120,9 +120,15 @@ rules:
 
   # Judged example: needs a model; recorded as not completed while offline (R22.2).
   - id: arch-core.wet-areas-waterproofing
-    text: Wet areas carry a waterproofing note.
+    text: >-
+      Wet areas carry a waterproofing note. Wet areas are bathrooms, ensuites,
+      showers, toilets and sanitary compartments, and laundries (as in AS 3740);
+      kitchens, cleaners' and prep rooms, stores and handwash basins on their own
+      are not. Checked on floor plans only; on elevations, sections, schedules,
+      palettes and renders the rule does not apply.
     kind: judged
     scope: { disciplines: [architectural], sheets_with: [note] }
     interpretation: "Needs judgement: a model reads the notes and tags of each architectural sheet that has notes and must point to evidence. Not completed while the model service is offline."
     finding:
+      title: "{sheet}: wet area with no waterproofing note"
       severity: check

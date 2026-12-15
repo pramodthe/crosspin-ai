@@ -224,3 +224,66 @@ def test_rule_file_with_bad_plan_is_refused(tmp_path):
     )
     with pytest.raises(RuleFileError, match="rules/bad.yaml"):
         load_rule_files(tmp_path)
+
+
+def test_tags_are_not_flagged_when_the_set_has_no_schedule_of_their_kind(engine):
+    """A scanned or design-stage set with no door schedule: nothing to check against."""
+    with Session(engine) as s:
+        b = Builder(s)
+        plan_rev = b.sheet("A-101", "architectural")
+        b.el(plan_rev, "tag", [100, 100, 120, 120], tag="D1", tag_kind="door")
+        b.el(plan_rev, "tag", [200, 100, 220, 120], tag="D2", tag_kind="door")
+        s.commit()
+        pid = b.pid
+    with Session(engine) as s:
+        idx = ProjectIndex.load(s, pid)
+    plan = {
+        "op": "every_has_link",
+        "select": {"type": "tag", "tag_kind": ["window", "door"]},
+        "link": "scheduled_by",
+    }
+    res = run_plan(plan, idx, [plan_rev])
+    assert res.flags == []
+    assert res.statuses[plan_rev] == "not_applicable"
+    assert "no schedule anywhere in the set" in describe_plan(parse_plan(plan))
+
+
+def test_sheets_not_drawn_to_scale_need_no_scale(engine):
+    with Session(engine) as s:
+        b = Builder(s)
+        revs = {}
+        for number, title in [
+            ("A-6600", "AXONOMETRIC - BUILDING SEC. J"),
+            ("A-6604", "RENDERS PRIMARY SCHOOL"),
+            ("A-8301", "EXTERNAL FINISHES PALLETTE"),
+            ("A-0000", "DRAWING SCHEDULE"),
+            ("A-2000", "GROUND FLOOR PLAN"),
+        ]:
+            revs[number] = b.sheet(number, "architectural", scale=None)
+            b.title(revs[number], sheet_number=number, title=title, scale=None)
+        s.commit()
+        pid = b.pid
+    with Session(engine) as s:
+        idx = ProjectIndex.load(s, pid)
+    res = run_plan({"op": "field_present", "fields": ["scale"]}, idx, list(revs.values()))
+    assert [idx.sheet_number(f.revision_id) for f in res.flags] == ["A-2000"]
+
+
+def test_a_judged_issue_title_is_short():
+    from rules.executor import RuleSpec
+    from rules.judge import judged_title
+
+    long_text = (
+        "Wet areas carry a waterproofing note. Wet areas are bathrooms, ensuites, "
+        "showers, toilets and laundries."
+    )
+    plain = RuleSpec(rule_id="r", key="k", text=long_text, kind="judged", finding_template={})
+    assert judged_title(plain, "A-101") == "A-101: Wet areas carry a waterproofing note"
+    titled = RuleSpec(
+        rule_id="r",
+        key="k",
+        text=long_text,
+        kind="judged",
+        finding_template={"title": "{sheet}: wet area with no waterproofing note"},
+    )
+    assert judged_title(titled, "A-101") == "A-101: wet area with no waterproofing note"

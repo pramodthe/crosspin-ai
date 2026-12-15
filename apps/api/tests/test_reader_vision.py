@@ -215,6 +215,8 @@ def test_an_unconfirmed_number_another_sheet_has_is_never_used():
 
 def test_the_crop_is_the_title_block_or_the_bottom_strip():
     assert crop_box(TitleBlock((100, 100, 200, 150)), 1000, 800) == (70, 70, 230, 180)
+    # A title block in the bottom right runs on to the sheet edge, past labels OCR missed.
+    assert crop_box(TitleBlock((700, 650, 960, 780)), 1000, 800) == (670, 620, 1000, 800)
     assert crop_box(TitleBlock(None), 1000, 800) == (0.0, 600.0, 1000, 800)
     assert 100 <= render_dpi((0, 0, 2384, 1684)) <= 300
 

@@ -665,6 +665,13 @@ def _every_has_link(plan: EveryHasLink, index: ProjectIndex, scope: list[str]) -
         groups: dict[str, list[El]] = defaultdict(list)
         for el in index.by_revision.get(rev, []):
             if _matches(index, el, plan.select):
+                if plan.link == "scheduled_by" and not index.schedule_sheets(
+                    index.tag_kind_of(el) or plan.select.type
+                ):
+                    # The set has no schedule of this kind at all (none drawn yet, or
+                    # none read from a scanned set): there is nothing to check the tag
+                    # against, and flagging every tag would only repeat that.
+                    continue
                 applicable.add(rev)
                 if not index.linked(el.id, plan.link, plan.direction):
                     groups[el.mark or el.id].append(el)
@@ -855,12 +862,26 @@ FIELD_LABELS = {
 }
 
 
+NOT_DRAWN_TO_SCALE = re.compile(
+    r"\b(RENDERS?|RENDERINGS?|PERSPECTIVES?|AXONOMETRICS?|ISOMETRICS?|3D VIEWS?|PHOTOS?|"
+    r"PAL+ET+E?S?|DRAWING (LIST|SCHEDULE|REGISTER|INDEX)|COVER( SHEET)?|TITLE SHEET)\b"
+)
+"""Sheet titles of sheets that are not drawn to scale, so need no scale in the title block."""
+
+
+def _not_drawn_to_scale(index: ProjectIndex, rev: str) -> bool:
+    title = " ".join((index.title_value(rev, "title") or "").upper().split())
+    return bool(title and NOT_DRAWN_TO_SCALE.search(title))
+
+
 def _field_present(plan: FieldPresent, index: ProjectIndex, scope: list[str]) -> PlanResult:
     result = PlanResult()
     for rev in scope:
         for name in plan.fields:
             if index.title_value(rev, name):
                 continue
+            if name == "scale" and _not_drawn_to_scale(index, rev):
+                continue  # a render, axonometric, palette or drawing list has no scale
             label = FIELD_LABELS.get(name, name.replace("_", " "))
             result.flags.append(
                 Flag(
@@ -1011,6 +1032,11 @@ def describe_plan(plan: dict | BaseModel) -> str:
         target = (
             "a row in the matching schedule" if p.link == "scheduled_by" else f"a '{p.link}' link"
         )
+        if p.link == "scheduled_by":
+            return (
+                f"Checks that every {kinds} {p.select.type} has {target} (skipped for a kind "
+                "with no schedule anywhere in the set)."
+            )
         return f"Checks that every {kinds} {p.select.type} has {target}."
     if isinstance(p, EveryRowHasTag):
         kinds = " and ".join(p.schedule_kind or ["schedule"])
@@ -1026,7 +1052,13 @@ def describe_plan(plan: dict | BaseModel) -> str:
         labels = [FIELD_LABELS.get(f, f.replace("_", " ")) for f in p.fields]
         joined = labels[0] if len(labels) == 1 else ", ".join(labels[:-1]) + " and " + labels[-1]
         article = "an" if joined[:1] in "aeiou" else "a"
-        return f"Checks that every sheet's title block has {article} {joined}."
+        text = f"Checks that every sheet's title block has {article} {joined}."
+        if "scale" in p.fields:
+            text = text[:-1] + (
+                " (renders, perspectives, axonometrics, palettes, drawing lists and cover "
+                "sheets need no scale)."
+            )
+        return text
     if isinstance(p, SheetListMatches):
         return (
             "Checks that the sheet list and the sheets in the set are the same "
