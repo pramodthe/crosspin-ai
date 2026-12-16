@@ -21,6 +21,7 @@ import { Tooltip } from "@/components/ui/overlays";
 import { cn } from "@/components/ui/primitives";
 import { ChangesView, useAllChanges } from "./ChangesView";
 import { ChecklistView } from "./ChecklistView";
+import { InspectorsView } from "./InspectorsView";
 import { IssuesView } from "./IssuesView";
 import { KnowledgeView } from "./KnowledgeView";
 import { RIGHT_MAX, RIGHT_MIN, useLayout, type RightView } from "./layout-store";
@@ -30,6 +31,7 @@ export const VIEWS: { view: RightView; label: string; icon: ReactNode }[] = [
   { view: "review", label: "Review", icon: <Icon.Review /> },
   { view: "issues", label: "Feedback", icon: <Icon.Issues /> },
   { view: "checklist", label: "Checklist", icon: <Icon.Checklist /> },
+  { view: "inspectors", label: "Inspectors", icon: <Icon.Inspectors /> },
   { view: "knowledge", label: "Knowledge", icon: <Icon.Guidelines /> },
   { view: "changes", label: "Changes", icon: <Icon.Changes /> },
 ];
@@ -132,6 +134,7 @@ export function RightPanel({ project, className }: { project: ProjectDetail; cla
           {view === "review" ? <ReviewView project={project} /> : null}
           {view === "issues" ? <IssuesView project={project} /> : null}
           {view === "checklist" ? <ChecklistView project={project} /> : null}
+          {view === "inspectors" ? <InspectorsView project={project} /> : null}
           {view === "knowledge" ? <KnowledgeView project={project} /> : null}
           {view === "changes" ? <ChangesView project={project} /> : null}
         </aside>

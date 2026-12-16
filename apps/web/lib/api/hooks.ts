@@ -4,7 +4,8 @@
  */
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import { libraryPollInterval } from "../../components/company/library-model";
 import { api } from "./client";
 
@@ -49,6 +50,8 @@ export const qk = {
   reviewPatterns: (workspaceId: string) => ["company", workspaceId, "reviewPatterns"] as const,
   reviewComment: (commentId: string) => ["reviewComment", commentId] as const,
   projectCompanySources: (projectId: string) => ["projectCompanySources", projectId] as const,
+  inspectorDocuments: (projectId: string) => ["inspectorDocuments", projectId] as const,
+  inspectorRun: (projectId: string) => ["inspectorRun", projectId] as const,
 };
 
 export function useProject(projectId: string) {
@@ -281,4 +284,36 @@ export function useProjectCompanySources(projectId: string) {
     queryFn: () => api.projectCompanySources(projectId),
     refetchInterval: (q) => libraryPollInterval(q.state.data),
   });
+}
+
+/** The project's uploaded documents that give inspectors, with their topics. */
+export function useInspectorDocuments(projectId: string) {
+  return useQuery({
+    queryKey: qk.inspectorDocuments(projectId),
+    queryFn: () => api.inspectorDocuments(projectId),
+    staleTime: 15_000,
+  });
+}
+
+/**
+ * The project's latest inspector run, polled every second while it runs.
+ * Each new finding refreshes the project's issues so its pin appears on the
+ * canvas as soon as the inspector's sheet is done.
+ */
+export function useInspectorRun(projectId: string, enabled: boolean) {
+  const queryClient = useQueryClient();
+  const query = useQuery({
+    queryKey: qk.inspectorRun(projectId),
+    queryFn: () => api.inspectorRun(projectId),
+    enabled,
+    refetchInterval: (q) => (q.state.data?.status === "running" ? 1000 : false),
+  });
+  const count = query.data?.findings.length ?? 0;
+  const last = useRef(-1);
+  useEffect(() => {
+    if (count === last.current) return;
+    last.current = count;
+    if (count > 0) void queryClient.invalidateQueries({ queryKey: qk.findings(projectId) });
+  }, [count, projectId, queryClient]);
+  return query;
 }

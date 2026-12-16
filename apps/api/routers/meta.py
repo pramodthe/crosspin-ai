@@ -54,6 +54,10 @@ API_TAGS = [
     {"name": "findings", "description": "Issues raised by agents or pinned by people."},
     {"name": "rules", "description": "Rule lists and plain-English rules agents check."},
     {"name": "company", "description": "A practice's own documents, turned into rules."},
+    {
+        "name": "inspectors",
+        "description": "Inspectors from an uploaded document, run over a project's sheets.",
+    },
     {"name": "knowledge", "description": "Search across drawings, documents, issues and lessons."},
     {"name": "lessons", "description": "Lessons learned, drawn from past issues."},
     {"name": "agents", "description": "The agents, what each may do, and the chat endpoint."},

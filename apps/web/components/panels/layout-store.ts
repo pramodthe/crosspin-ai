@@ -10,9 +10,9 @@
 import { create } from "zustand";
 import { readStorage, writeStorage } from "@/lib/agui/session-store";
 
-export type RightView = "review" | "issues" | "checklist" | "knowledge" | "changes";
+export type RightView = "review" | "issues" | "checklist" | "inspectors" | "knowledge" | "changes";
 /** Every right-panel view, for checking a view named in an address. */
-export const RIGHT_VIEWS: RightView[] = ["review", "issues", "checklist", "knowledge", "changes"];
+export const RIGHT_VIEWS: RightView[] = ["review", "issues", "checklist", "inspectors", "knowledge", "changes"];
 /** The one column shown on a narrow screen: the drawing or the panel. */
 export type Column = "canvas" | "panel";
 

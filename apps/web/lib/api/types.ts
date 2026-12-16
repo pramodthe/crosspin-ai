@@ -926,3 +926,57 @@ export interface PastReviewLearnedDetail {
 }
 
 export type CompanyDocumentLearned = RequirementsLearnedDetail | PastReviewLearnedDetail;
+
+// ---------------------------------------------------------------------------
+// Inspectors: checks from a document the practice uploaded (inspectors.runs)
+// ---------------------------------------------------------------------------
+
+/** One topic of an uploaded document: the passages an inspector checks. */
+export interface InspectorTopic {
+  key: string;
+  title: string;
+  passages: number;
+}
+
+/** An uploaded document that gives inspectors, with its topics. */
+export interface InspectorDocument {
+  document_id: string;
+  file_name: string;
+  kind: string;
+  inspectors: InspectorTopic[];
+}
+
+/** One inspector's progress in a run. */
+export interface InspectorStatus {
+  key: string;
+  title: string;
+  /** Hex colour of the inspector's dot and bar, e.g. "#e11d48". */
+  colour: string;
+  status: "waiting" | "scanning" | "done" | "stopped" | "failed";
+  /** The sheet it is reading now, e.g. "A-101"; null while waiting or done. */
+  current_sheet: string | null;
+  sheets_total: number;
+  sheets_done: number;
+  findings: number;
+  rejected: number;
+  seconds: number;
+  summary: string;
+}
+
+/** `GET /projects/{id}/inspectors/run`: one run of a document's inspectors. */
+export interface InspectorRun {
+  id: string;
+  project_id: string;
+  document_id: string;
+  document_name: string;
+  status: "running" | "finished" | "failed";
+  /** Why nothing ran or why it failed; empty otherwise. */
+  reason: string;
+  sheets: string[];
+  inspectors: InspectorStatus[];
+  /** Issues stored so far, in `FindingOut` shape. */
+  findings: FindingOut[];
+  rejected: number;
+  started_at: string;
+  finished_at: string | null;
+}

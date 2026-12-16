@@ -395,12 +395,46 @@ def findings_out(session: Session, findings: list[Finding]) -> list[dict]:
         if doc_ids
         else {}
     )
-    return [
+    out = [
         _one(
             f, counts.get(f.id, 0), rules.get(f.rule_id or ""), docs.get(f.source_document_id or "")
         )
         for f in findings
     ]
+    authors = _inspector_authors(session, findings)
+    for item in out:
+        if item["author_id"] in authors:
+            item["author_name"], item["colour"] = authors[item["author_id"]]
+    return out
+
+
+def _inspector_authors(session: Session, findings: list[Finding]) -> dict[str, tuple[str, str]]:
+    """Return {inspector key: (title, colour)} for the inspector authors of findings.
+
+    An inspector's author id is its key, "inspector.<document id>.<n>"; its
+    name is the topic title of the document it came from and its colour is
+    the one the Inspectors panel shows, so its issues read and pin like any
+    agent's.
+    """
+    from inspectors.specs import COLOURS, derive_inspectors
+
+    keys = {
+        f.author_id
+        for f in findings
+        if f.author_kind == "agent" and (f.author_id or "").startswith("inspector.")
+    }
+    doc_ids = {k.split(".")[1] for k in keys if len(k.split(".")) > 1}
+    if not doc_ids:
+        return {}
+    docs = session.exec(
+        select(CompanyDocument).where(CompanyDocument.id.in_(list(doc_ids)))  # type: ignore[attr-defined]
+    ).all()
+    out: dict[str, tuple[str, str]] = {}
+    for doc in docs:
+        specs = derive_inspectors(doc.text_pages or [], doc.id, doc.file_name)
+        for i, spec in enumerate(specs):
+            out[spec.key] = (spec.title, COLOURS[i % len(COLOURS)])
+    return out
 
 
 def finding_out(session: Session, finding: Finding) -> dict:

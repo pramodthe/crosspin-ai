@@ -38,6 +38,8 @@ import type {
   KnowledgeSourceKind,
   KnowledgeStats,
   LessonOut,
+  InspectorDocument,
+  InspectorRun,
   Workspace,
   WorkspaceDetail,
   GuestResult,
@@ -178,6 +180,13 @@ export const api = {
     request<LessonOut>("PATCH", `/lessons/${id}`, body),
   lessonToRule: (id: string) => request<RuleOut>("POST", `/lessons/${id}/rule`),
   getProject: (projectId: string) => request<ProjectDetail>("GET", `/projects/${projectId}`),
+
+  // inspectors: checks from an uploaded document (a code, a standard)
+  inspectorDocuments: (projectId: string) => request<InspectorDocument[]>("GET", `/projects/${projectId}/inspector-documents`),
+  startInspectorRun: (projectId: string, body: { document_id: string; disciplines?: Discipline[] | null }) =>
+    request<InspectorRun>("POST", `/projects/${projectId}/inspectors/run`, body),
+  /** The project's latest run, or null when none has been started in this API process. */
+  inspectorRun: (projectId: string) => request<InspectorRun | null>("GET", `/projects/${projectId}/inspectors/run`),
 
   // files and documents
   upload: (file: File) => {
