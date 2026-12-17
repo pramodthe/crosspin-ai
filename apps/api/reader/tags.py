@@ -4,6 +4,15 @@ A tag is a whole text line matching a pattern for the sheet's discipline
 (window `W3`, door `D4`, lintel `L3`, beam `B1`, column `C2`, footing `F1`).
 Text inside a schedule or the title block is excluded. A small enclosing
 rectangle, circle or polygon raises confidence.
+
+Many practices mark doors and windows with callouts instead: a short mark
+(a letter or a number, e.g. `A` or `1`) inside a small bubble — a circle, a
+hexagon or a rounded box — that matches a row of the door or window
+schedule. Those bubbles are read after the typed tags as tags with no kind
+of their own (`tag_kind` None); the mark links them to their schedule row,
+whose kind then says whether it is a door or a window. Only small bubbles
+count (up to `CALLOUT_MAX_PT` across), so grid bubbles and detail callouts
+are left to the stages that read them.
 """
 
 from __future__ import annotations
@@ -26,6 +35,9 @@ DISCIPLINE_PREFIXES = {
     "structural": "LBCF",
 }
 TAG_RE = re.compile(r"^([A-Z])\s?-?(\d{1,3}[A-Z]?)$")
+CALLOUT_RE = re.compile(r"^[A-Z0-9]{1,2}$")
+CALLOUT_MIN_PT = 5.0
+CALLOUT_MAX_PT = 18.0
 
 
 def normalise_mark(mark: str | None) -> str:
@@ -62,8 +74,57 @@ def _enclosing(ctx: PageContext, t: Text) -> Shape | None:
     return best
 
 
+def find_callouts(ctx: PageContext) -> list[ElementDraft]:
+    """Find callout bubbles: a one- or two-character mark inside a small circle or polygon.
+
+    Args:
+        ctx: The page, after the typed tags, references and dimensions have
+            taken what they recognise.
+
+    Returns:
+        One tag element per bubble, in reading order, with `tag_kind` None and
+        `callout` True in its attributes. Empty when none.
+    """
+    out: list[ElementDraft] = []
+    for t in sorted(ctx.free_texts(), key=lambda t: (round(t.bbox[1]), t.bbox[0])):
+        mark = t.upper.strip()
+        if not CALLOUT_RE.match(mark):
+            continue
+        if ctx.in_excluded(t.bbox):
+            continue
+        shape = _enclosing(ctx, t)
+        if shape is None or shape.kind not in ("circle", "polygon", "rect"):
+            continue
+        w = shape.bbox[2] - shape.bbox[0]
+        h = shape.bbox[3] - shape.bbox[1]
+        if not (CALLOUT_MIN_PT <= w <= CALLOUT_MAX_PT and CALLOUT_MIN_PT <= h <= CALLOUT_MAX_PT):
+            continue
+        out.append(
+            ElementDraft(
+                type="tag",
+                bbox=shape.bbox,
+                tag=mark,
+                tag_kind=None,
+                text=mark,
+                attributes={
+                    "tag_kind": None,
+                    "callout": True,
+                    "enclosing_shape": shape.kind,
+                    "text_bbox_pt": [round(v, 2) for v in t.bbox],
+                },
+                layer=t.layer,
+                confidence=0.7,
+            )
+        )
+        t.used = "tag"
+    return out
+
+
 def find_tags(ctx: PageContext) -> list[ElementDraft]:
     """Find tags in text not used by earlier stages and mark them as used.
+
+    Typed marks (W3, D4, ...) first; then callout bubbles (a mark in a small
+    circle or polygon) as tags with no kind, see `find_callouts`.
 
     Args:
         ctx: The page; `ctx.discipline` chooses the tag letters.
@@ -99,4 +160,5 @@ def find_tags(ctx: PageContext) -> list[ElementDraft]:
             )
         )
         t.used = "tag"
+    out += find_callouts(ctx)
     return out

@@ -19,7 +19,7 @@ a TITLE column) becomes `sheet_list_entry` elements instead.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from reader.backend import Box, TableItem
 from reader.page import ElementDraft, PageContext, Text
@@ -89,6 +89,24 @@ def normalise_header(text: str) -> str:
     return " ".join(s.split())
 
 
+def merged_header_split(text: str) -> tuple[str, str] | None:
+    """Return (left, right) when a header line joins two known headers, e.g. "MARKSIZE".
+
+    Args:
+        text: One header text as read, e.g. "MARKITEM".
+
+    Returns:
+        ("MARK", "SIZE") for "MARKSIZE"; None when the text is not two known
+        headers printed so close that the reader joined them.
+    """
+    n = normalise_header(text)
+    for i in range(2, len(n)):
+        left, right = n[:i].strip(), n[i:].strip()
+        if left in _SYNONYM_LOOKUP and right in _SYNONYM_LOOKUP:
+            return left, right
+    return None
+
+
 def canonical_header(text: str) -> tuple[str, bool]:
     """Return (attribute name, known) for a header text.
 
@@ -101,6 +119,11 @@ def canonical_header(text: str) -> tuple[str, bool]:
         return _SYNONYM_LOOKUP[n], True
     if n.endswith(" MM") and n[:-3] in _SYNONYM_LOOKUP:
         return _SYNONYM_LOOKUP[n[:-3]], True
+    # Two headers printed so close that the reader joined them into one line,
+    # e.g. "MARK" and "ITEM" as "MARKITEM": the left one names the column.
+    split = merged_header_split(text)
+    if split is not None:
+        return _SYNONYM_LOOKUP[split[0]], True
     slug = re.sub(r"[^a-z0-9]+", "_", n.lower()).strip("_")
     return slug or "column", False
 
@@ -232,11 +255,160 @@ def _table_for_header(ctx: PageContext, t: Text) -> tuple[float, float, list[Ban
     return x0, x1, bands, header_index
 
 
+def _text_table_for_header(
+    ctx: PageContext, t: Text
+) -> tuple[float, float, list[Band], int] | None:
+    """Build row bands for a text-aligned table: header labels over, rows lined up in columns.
+
+    CAD schedules are often drawn without rules between rows: a header row
+    with a rule under it, and rows of text lined up under the labels. The
+    rule under the header gives the table's extent; the labels' positions
+    give the column edges (the midpoint between two labels); rows are the
+    lines of text below the rule, down to the table's bottom rule or a wide
+    gap. Values may sit a little left or right of their label (centred in a
+    column), so a text belongs to the column whose edges hold its centre.
+    """
+    rules = sorted(
+        (
+            h
+            for h in ctx.hlines
+            if t.bbox[3] - 1 <= h[0] <= t.bbox[3] + 30
+            and h[1] <= t.bbox[0] + 2
+            and h[2] >= t.bbox[2] - 2
+        ),
+        key=lambda h: h[0],
+    )
+    if not rules:
+        return None
+    rule_y, x0, x1 = rules[0][0], rules[0][1], rules[0][2]
+    if x1 - x0 < 30:
+        return None
+    header = sorted(
+        (
+            x
+            for x in ctx.texts
+            if x.used is None
+            and x.horizontal
+            and x0 - 2 <= x.bbox[0]
+            and x.bbox[2] <= x1 + 2
+            and abs(x.centre[1] - t.centre[1]) <= max(x.size, t.size) * 0.7
+        ),
+        key=lambda x: x.bbox[0],
+    )
+    if len(header) < 2 or t.i not in {x.i for x in header}:
+        return None
+    # A header line may hold two labels printed so close that the reader joined
+    # them ("MARKSIZE"): split it into two columns, at the width of its halves.
+    pieces: list[tuple[float, float, str, Text]] = []
+    for x in header:
+        split = merged_header_split(x.text)
+        if split is None:
+            pieces.append((x.bbox[0], x.bbox[2], x.text, x))
+            continue
+        left, right = split
+        xm = x.bbox[0] + (x.bbox[2] - x.bbox[0]) * len(left) / (len(left) + len(right))
+        gap = 0.3 * x.size
+        pieces.append((x.bbox[0], xm, left, x))
+        pieces.append((xm + gap, x.bbox[2], right, x))
+    # Column edges sit between one header's right edge and the next one's left
+    # edge: a value is centred or left-aligned under its own header, so it
+    # falls on its own side of that gap.
+    edges = (
+        [x0]
+        + [(pieces[k][1] + pieces[k + 1][0]) / 2 for k in range(len(pieces) - 1)]
+        + [x1]
+    )
+
+    def column(text: Text) -> int:
+        for k in range(len(edges) - 1):
+            if edges[k] <= text.centre[0] < edges[k + 1]:
+                return k
+        return len(edges) - 2
+
+    bottoms = sorted(
+        h[0]
+        for h in ctx.hlines
+        if h[0] > rule_y + 1
+        and h[1] <= x0 + 2
+        and h[2] >= x1 - 2
+        and h[2] - h[1] <= (x1 - x0) * 1.15 + 4
+    )
+    bottom_rule = bottoms[0] if bottoms else None
+    below = sorted(
+        (
+            x
+            for x in ctx.texts
+            if x.used is None
+            and x.horizontal
+            and x.bbox[0] >= x0 - 2
+            and x.centre[0] <= x1
+            and x.centre[1] > rule_y + 0.5
+            and (bottom_rule is None or x.centre[1] < bottom_rule - 1)
+        ),
+        key=lambda x: (x.centre[1], x.bbox[0]),
+    )
+    rows: list[list[Text]] = []
+    for x in below:
+        if rows and abs(x.centre[1] - rows[-1][0].centre[1]) <= max(x.size, rows[-1][0].size) * 0.6:
+            rows[-1].append(x)
+        else:
+            rows.append([x])
+    kept: list[list[Text]] = []
+    pitch: float | None = None
+    for row in rows:
+        y = row[0].centre[1]
+        if kept:
+            gap = y - kept[-1][0].centre[1]
+            if pitch is None:
+                pitch = gap
+            if gap > max(2.5 * pitch, 24):
+                break
+        elif y - rule_y > 40:
+            return None
+        kept.append(row)
+    if not kept:
+        return None
+
+    head_top = min(t.bbox[1] for t in header) - 2
+    bands: list[Band] = []
+    head_cells: list[tuple[float, float, list[Text]]] = [
+        (edges[k], edges[k + 1], []) for k in range(len(edges) - 1)
+    ]
+    for start, end, raw, x in pieces:
+        piece = replace(x, text=raw, bbox=(start, x.bbox[1], end, x.bbox[3]))
+        head_cells[column(piece)][2].append(piece)
+    bands.append(Band(head_top, rule_y, head_cells))
+    for row in kept:
+        cells: list[tuple[float, float, list[Text]]] = [
+            (edges[k], edges[k + 1], []) for k in range(len(edges) - 1)
+        ]
+        for x in row:
+            cells[column(x)][2].append(x)
+        bands.append(Band(min(x.bbox[1] for x in row) - 1, max(x.bbox[3] for x in row) + 1, cells))
+    return x0, x1, bands, 0
+
+
+_NOT_TAG_SCHEDULES = (
+    "FINISH",
+    "MATERIAL",
+    "EQUIPMENT",
+    "FIXTURE",
+    "ROOM",
+    "ABBREVIATION",
+    "LEGEND",
+    "SYMBOL",
+)
+
+
 def _kind_from(name: str, marks: list[str]) -> str | None:
     up = name.upper()
     for word, kind in _SCHEDULE_KINDS:
         if word in up:
             return kind
+    # A finishes, equipment or room schedule is not a tag schedule, whatever
+    # its marks happen to start with (F-00 is a finish code, not a footing).
+    if any(w in up for w in _NOT_TAG_SCHEDULES):
+        return None
     kinds = [tag_kind(m) for m in marks if tag_kind(m)]
     if kinds and kinds.count(max(set(kinds), key=kinds.count)) >= 0.6 * len(marks):
         return max(set(kinds), key=kinds.count)
@@ -269,6 +441,13 @@ def _build(
             continue
         name, is_known = canonical_header(raw)
         known += is_known
+        # Two columns can map to the same name (MARK and ITEM both mean mark):
+        # the first keeps it, the next gets a numbered name so neither is lost.
+        if any(c[2] == name for c in columns):
+            n = 2
+            while any(c[2] == f"{name}_{n}" for c in columns):
+                n += 1
+            name = f"{name}_{n}"
         columns.append((c0, c1, name, raw))
     names = [c[2] for c in columns]
     if "mark" not in names or len(columns) < 2 or known < 2:
@@ -394,9 +573,11 @@ def find_schedules(ctx: PageContext) -> list[Schedule]:
         ):
             continue
         table = _table_for_header(ctx, t)
-        if table is None:
-            continue
-        sched = _build(ctx, *table)
+        sched = _build(ctx, *table) if table is not None else None
+        if sched is None:
+            # No usable ruled table: the table may be text aligned under its header.
+            table = _text_table_for_header(ctx, t)
+            sched = _build(ctx, *table) if table is not None else None
         if sched is None:
             continue
         found.append(sched)
