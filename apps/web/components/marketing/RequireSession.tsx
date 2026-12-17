@@ -35,15 +35,15 @@ export function RequireSession({ children }: { children: ReactNode }) {
       <BrandMark size={40} />
       {view === "retry" ? (
         <div role="alert" className="max-w-[36ch]">
-          <p className="text-[18px] font-semibold">Could not reach the server</p>
-          <p className="mt-1.5 text-[15px] leading-[22px] text-muted">Check that the API is running and your connection is on, then try again.</p>
+          <p className="text-card-title font-semibold">Could not reach the server</p>
+          <p className="mt-1.5 text-secondary text-muted">Check that the API is running and your connection is on, then try again.</p>
           <button type="button" onClick={session.refresh} className={marketingButton("secondary", "md", "mt-5")}>
             <RotateCw size={18} strokeWidth={1.75} aria-hidden="true" />
             Try again
           </button>
         </div>
       ) : (
-        <p role="status" className="flex items-center gap-2 text-[15px] text-muted">
+        <p role="status" className="flex items-center gap-2 text-secondary text-muted">
           <LoaderCircle size={18} strokeWidth={2} className="drc-spin" aria-hidden="true" />
           {session.status === "signed-out" ? "Taking you to log in…" : "Opening your workspace…"}
         </p>

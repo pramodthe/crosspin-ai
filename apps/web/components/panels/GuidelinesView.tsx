@@ -53,9 +53,9 @@ function RuleItem({ rule, projectId, showQuote }: { rule: RuleOut; projectId: st
     <li className="border-t border-rule py-2.5 first:border-t-0">
       <div className="flex items-start gap-2.5">
         <div className="min-w-0 flex-1">
-          <p className={cn("text-[15px] leading-[22px]", rule.confirmed && !rule.enabled ? "text-muted" : "text-ink")}>{rule.text}</p>
+          <p className={cn("text-secondary", rule.confirmed && !rule.enabled ? "text-muted" : "text-ink")}>{rule.text}</p>
           {showQuote && rule.source_quote ? (
-            <p className="mt-1 flex gap-1.5 text-[14px] leading-snug text-muted">
+            <p className="mt-1 flex gap-1.5 text-secondary text-muted">
               <Icon.Quote size={15} className="mt-0.5 shrink-0 text-faint" />
               <span>
                 {rule.source_quote}
@@ -64,11 +64,11 @@ function RuleItem({ rule, projectId, showQuote }: { rule: RuleOut; projectId: st
             </p>
           ) : null}
           <p className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            <Chip className="h-5 px-1.5 text-[13px]" title={rule.kind === "lookup" ? "Checked by an exact lookup in the element index, no model" : "Checked by model judgement on each sheet, with evidence required"}>
+            <Chip className="h-5 px-1.5 text-compact" title={rule.kind === "lookup" ? "Checked by an exact lookup in the element index, no model" : "Checked by model judgement on each sheet, with evidence required"}>
               {rule.kind === "lookup" ? "Lookup" : "Judged"}
             </Chip>
             {!rule.confirmed ? (
-              <Chip tone="warn" className="h-5 px-1.5 text-[13px]">
+              <Chip tone="warn" className="h-5 px-1.5 text-compact">
                 To confirm
               </Chip>
             ) : null}
@@ -86,7 +86,7 @@ function RuleItem({ rule, projectId, showQuote }: { rule: RuleOut; projectId: st
         </div>
       ) : addedByPerson(rule) ? (
         <div className="mt-1.5 flex items-center justify-between gap-2">
-          <p className="min-w-0 text-[13px] leading-snug text-muted">{rule.interpretation}</p>
+          <p className="min-w-0 text-compact text-muted">{rule.interpretation}</p>
           <Button size="xs" variant="ghost" busy={actions.remove.isPending} onClick={() => actions.remove.mutate()}>
             Remove
           </Button>
@@ -113,15 +113,15 @@ function DocumentCard({ doc, list, projectId }: { doc: CompanyDocumentOut; list:
           <Icon.File />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[16px] font-semibold" title={doc.file_name}>
+          <p className="truncate text-body font-semibold" title={doc.file_name}>
             {doc.file_name}
           </p>
-          <p className="text-[13px] text-muted">
+          <p className="text-compact text-muted">
             Added {formatDay(doc.created_at)}, {ruleCount(rules.length)}
           </p>
         </div>
         {doc.file_url ? (
-          <a href={doc.file_url} target="_blank" rel="noreferrer" className="inline-flex h-7 shrink-0 items-center gap-1 rounded-control px-2 text-[14px] font-medium text-accent transition-colors hover:bg-accent-soft">
+          <a href={doc.file_url} target="_blank" rel="noreferrer" className="inline-flex h-7 shrink-0 items-center gap-1 rounded-control px-2 text-secondary font-medium text-accent transition-colors hover:bg-accent-soft">
             Open
             <Icon.External size={14} />
           </a>
@@ -130,7 +130,7 @@ function DocumentCard({ doc, list, projectId }: { doc: CompanyDocumentOut; list:
       {rules.length ? (
         <div className="border-t border-rule px-4">
           <div className="flex min-h-9 items-center justify-between gap-2">
-            <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="-ml-1 inline-flex h-7 items-center gap-1 rounded-control px-1 text-[14px] font-medium text-muted transition-colors hover:bg-surface-2 hover:text-ink">
+            <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="-ml-1 inline-flex h-7 items-center gap-1 rounded-control px-1 text-secondary font-medium text-muted transition-colors hover:bg-surface-2 hover:text-ink">
               <Icon.ChevronRight size={16} className={cn("transition-transform", open && "rotate-90")} />
               Rules from this document
             </button>
@@ -150,7 +150,7 @@ function DocumentCard({ doc, list, projectId }: { doc: CompanyDocumentOut; list:
           ) : null}
         </div>
       ) : (
-        <p className="border-t border-rule px-4 py-3 text-[14px] text-muted">No rules were proposed from this document.</p>
+        <p className="border-t border-rule px-4 py-3 text-secondary text-muted">No rules were proposed from this document.</p>
       )}
     </li>
   );
@@ -190,8 +190,8 @@ function UploadDocument({ projectId, first }: { projectId: string; first: boolea
 
   return (
     <div className="rounded-card bg-surface-2 p-4">
-      <p className="text-[16px] font-semibold">{first ? "A document for this project only" : "Add another project document"}</p>
-      <p className="mt-1 text-[14px] leading-snug text-muted">For what only this job uses, such as the client&rsquo;s brief (PDF, Word or text). The Company assistant proposes rules from it, each quoting its line. Office standards belong in the company library, so every project uses them.</p>
+      <p className="text-body font-semibold">{first ? "A document for this project only" : "Add another project document"}</p>
+      <p className="mt-1 text-secondary text-muted">For what only this job uses, such as the client&rsquo;s brief (PDF, Word or text). The Company assistant proposes rules from it, each quoting its line. Office standards belong in the company library, so every project uses them.</p>
       <div className="mt-3">
         <Checkbox checked={accepted} onChange={setAccepted} label={RESPONSIBILITY_STATEMENT} />
       </div>
@@ -215,8 +215,8 @@ function UploadDocument({ projectId, first }: { projectId: string; first: boolea
         {upload.isPending ? null : <Icon.Upload size={16} />}
         Upload a document
       </Button>
-      {upload.isPending ? <p className="mt-2 text-[14px] text-muted">Reading the document and proposing rules. This can take a minute.</p> : null}
-      {result ? <p className="mt-2 text-[14px] leading-snug text-ok">{result}</p> : null}
+      {upload.isPending ? <p className="mt-2 text-secondary text-muted">Reading the document and proposing rules. This can take a minute.</p> : null}
+      {result ? <p className="mt-2 text-secondary text-ok">{result}</p> : null}
       <ErrorText className="mt-2">{upload.error ? errorMessage(upload.error) : null}</ErrorText>
     </div>
   );
@@ -258,13 +258,13 @@ function AddRule({ lists, agents, projectId }: { lists: RuleListOut[]; agents: A
         </div>
       ) : null}
       <div className="mt-2 flex items-center justify-between gap-3">
-        <p className="min-w-0 text-[13px] leading-snug text-muted">You see how it will be checked, and how many issues it would raise now, before it is used.</p>
+        <p className="min-w-0 text-compact text-muted">You see how it will be checked, and how many issues it would raise now, before it is used.</p>
         <Button type="submit" size="sm" busy={add.isPending} disabled={!text.trim()}>
           Add rule
         </Button>
       </div>
       {add.isSuccess && add.data ? (
-        <p className="mt-2 text-[14px] leading-snug text-ok">
+        <p className="mt-2 text-secondary text-ok">
           Added to {target.name}. Confirm it under Rules you added, below.
         </p>
       ) : null}
@@ -299,7 +299,7 @@ export function GuidelinesSections({ project }: { project: ProjectDetail }) {
       ) : null}
 
       {lists.isPending ? (
-        <LoadingLine className="py-4">Loading rules</LoadingLine>
+        <LoadingLine className="py-2.5">Loading rules</LoadingLine>
       ) : lists.isError ? (
         <ErrorText>{errorMessage(lists.error)}</ErrorText>
       ) : (
@@ -324,14 +324,14 @@ export function GuidelinesSections({ project }: { project: ProjectDetail }) {
               <SectionTitle>Built in</SectionTitle>
               <ul className="mt-1 space-y-1">
                 {builtIn.map((l) => (
-                  <li key={l.id} className="flex min-h-9 items-center gap-2.5 text-[14px]">
+                  <li key={l.id} className="flex min-h-9 items-center gap-2.5 text-secondary">
                     <AgentAvatar id={l.agent_id} name={agents.data?.find((a) => a.id === l.agent_id)?.name} colour={agents.data?.find((a) => a.id === l.agent_id)?.colour} size={20} />
                     <span className="min-w-0 flex-1 truncate">{l.name}</span>
-                    <span className="shrink-0 text-[14px] text-muted tabular-nums">{ruleCount(l.rules.filter((r) => !addedByPerson(r)).length)}</span>
+                    <span className="shrink-0 text-secondary text-muted tabular-nums">{ruleCount(l.rules.filter((r) => !addedByPerson(r)).length)}</span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-1 text-[13px] leading-snug text-muted">Built-in rules come with the app. Switch them on or off in the Checklist.</p>
+              <p className="mt-1 text-compact text-muted">Built-in rules come with the app. Switch them on or off in the Checklist.</p>
             </section>
           ) : null}
         </>

@@ -33,14 +33,14 @@ export function HeroComposite() {
 
         <div className="ai-border relative mx-3 -mt-12 p-5 sm:mx-10 sm:-mt-20 sm:p-7 lg:absolute lg:top-0 lg:right-0 lg:m-0 lg:w-[46%] lg:max-w-[520px]">
           <div className="flex items-baseline justify-between gap-4">
-            <p className="text-[20px] leading-7 font-semibold text-ink sm:text-[22px]">Pre-issue review</p>
-            <p className="shrink-0 text-[15px] text-muted">4 agents</p>
+            <p className="text-card-title font-semibold text-ink sm:text-panel-title">Pre-issue review</p>
+            <p className="shrink-0 text-secondary text-muted">4 agents</p>
           </div>
-          <p className="mt-2 flex items-center gap-2 text-[16px] text-ink sm:text-[17px]">
+          <p className="mt-2 flex items-center gap-2 text-body text-ink">
             <ClipboardCheck size={20} strokeWidth={1.75} className="text-muted" />
             12 Example Street, revision B
           </p>
-          <p className="mt-5 mb-4 flex items-center gap-1.5 text-[19px] text-muted sm:text-[20px]">
+          <p className="mt-5 mb-4 flex items-center gap-1.5 text-card-title text-muted">
             Thinking…
             <ChevronDown size={18} strokeWidth={1.75} />
           </p>

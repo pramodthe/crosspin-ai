@@ -180,9 +180,9 @@ export function Tooltip({ label, shortcut, side = "bottom", children }: { label:
       {child}
       {open && typeof document !== "undefined"
         ? createPortal(
-            <div ref={tipRef} id={id} role="tooltip" style={style} className="pointer-events-none z-[70] flex max-w-[260px] items-center gap-2 rounded-[8px] bg-ink px-2.5 py-1.5 text-[13px] leading-snug font-medium text-surface shadow-float">
+            <div ref={tipRef} id={id} role="tooltip" style={style} className="pointer-events-none z-[70] flex max-w-[260px] items-center gap-2 rounded-[8px] bg-ink px-2.5 py-1.5 text-compact font-medium text-surface shadow-float">
               <span>{label}</span>
-              {shortcut ? <kbd className="rounded-[4px] bg-surface/20 px-1 font-sans text-[11px]">{shortcut}</kbd> : null}
+              {shortcut ? <kbd className="rounded-[4px] bg-surface/20 px-1 font-sans text-meta">{shortcut}</kbd> : null}
             </div>,
             document.body,
           )
@@ -211,7 +211,7 @@ const ICON_BUTTON_SIZE = { 28: "size-7", 32: "size-8", 36: "size-9", 40: "size-1
 
 /** A square button holding one icon, with a tooltip saying what it does. */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { label, size = 36, active, tooltipSide = "bottom", tooltip = true, className, children, type = "button", ...rest },
+  { label, size = 32, active, tooltipSide = "bottom", tooltip = true, className, children, type = "button", ...rest },
   ref,
 ) {
   const button = (
@@ -453,14 +453,14 @@ export function MenuItem({ children, onSelect, description, icon, checked, tone 
         onSelect?.();
       }}
       className={cn(
-        "flex min-h-10 w-full items-start gap-3 rounded-[8px] px-2.5 py-2 text-left text-[15px] outline-none transition-colors duration-75 focus-visible:bg-sunken disabled:cursor-not-allowed disabled:opacity-45",
+        "flex min-h-10 w-full items-start gap-3 rounded-[8px] px-2.5 py-2 text-left text-secondary outline-none transition-colors duration-75 focus-visible:bg-sunken disabled:cursor-not-allowed disabled:opacity-45",
         tone === "danger" ? "text-danger hover:bg-danger-soft focus-visible:bg-danger-soft" : "text-ink hover:bg-sunken",
       )}
     >
       {icon ? <span className="flex size-5 shrink-0 items-center justify-center text-muted [&>svg]:size-[18px]">{icon}</span> : null}
       <span className="min-w-0 flex-1">
         <span className="block leading-5">{children}</span>
-        {description ? <span className="mt-0.5 block text-[13px] leading-snug text-muted">{description}</span> : null}
+        {description ? <span className="mt-0.5 block text-compact text-muted">{description}</span> : null}
       </span>
       {checked ? <Icon.Check size={16} className="mt-0.5 shrink-0 text-accent" /> : null}
     </button>

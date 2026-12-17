@@ -53,14 +53,14 @@ function InspectorRow({ inspector }: { inspector: InspectorStatus }) {
         <span aria-hidden className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ background: inspector.colour }} />
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <p className="min-w-0 text-[14px] leading-snug font-medium text-ink">{inspector.title}</p>
+            <p className="min-w-0 text-secondary font-medium text-ink">{inspector.title}</p>
             {inspector.findings > 0 ? (
               <Chip tone="neutral" className="shrink-0">
                 {inspector.findings} {inspector.findings === 1 ? "finding" : "findings"}
               </Chip>
             ) : null}
           </div>
-          <p className={cn("mt-0.5 flex items-center gap-1.5 text-[13px]", scanning ? "text-accent" : "text-muted")}>
+          <p className={cn("mt-0.5 flex items-center gap-1.5 text-compact", scanning ? "text-accent" : "text-muted")}>
             {scanning ? <Spinner className="size-3 text-accent" /> : null}
             <span>{line}</span>
             {inspector.rejected > 0 ? <span className="text-muted">· {inspector.rejected} rejected</span> : null}
@@ -87,10 +87,10 @@ function FindingRow({ finding, project }: { finding: FindingOut; project: Projec
         className="w-full rounded-card border border-rule bg-surface px-3 py-2.5 text-left transition-colors hover:bg-sunken"
       >
         <div className="flex items-start gap-2">
-          <span className="mt-0.5 flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-markup px-1 text-[11px] font-semibold text-white tabular-nums">{finding.number ?? "•"}</span>
+          <span className="mt-0.5 flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-markup px-1 text-meta font-semibold text-white tabular-nums">{finding.number ?? "•"}</span>
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] leading-snug font-medium text-ink">{finding.title}</p>
-            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12px] text-muted">
+            <p className="text-secondary font-medium text-ink">{finding.title}</p>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-meta text-muted">
               {sheet ? <span>{sheet}</span> : null}
               <span>confidence {Math.round(finding.confidence * 100)}%</span>
               {finding.low_confidence ? <Chip tone="warn">Low confidence</Chip> : null}
@@ -144,7 +144,7 @@ export function InspectorsView({ project }: { project: ProjectDetail }) {
         count={running ? <Spinner className="size-3.5 text-accent" /> : null}
         description="Checks from a document you uploaded. Each topic in the document is one inspector; every finding cites the passage it came from."
       />
-      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-2.5">
         {docs.isPending ? null : documents.length === 0 ? (
           <EmptyState icon={<Icon.Inspectors />} title="No document to inspect against">
             Upload a code, a standard or a checklist in{" "}
@@ -166,7 +166,7 @@ export function InspectorsView({ project }: { project: ProjectDetail }) {
               ))}
             </Select>
             {selectedDoc ? (
-              <p className="text-[13px] leading-snug text-muted">
+              <p className="text-compact text-muted">
                 {selectedDoc.inspectors.map((i) => i.title).join(" · ")}
               </p>
             ) : null}
@@ -181,20 +181,20 @@ export function InspectorsView({ project }: { project: ProjectDetail }) {
         {run ? (
           <>
             <section className="space-y-2">
-              <SectionTitle actions={<span className="text-[12px] text-muted">{run.document_name}</span>}>Inspectors</SectionTitle>
+              <SectionTitle actions={<span className="text-meta text-muted">{run.document_name}</span>}>Inspectors</SectionTitle>
               <ul className="space-y-2">
                 {run.inspectors.map((i) => (
                   <InspectorRow key={i.key} inspector={i} />
                 ))}
               </ul>
               {finished ? (
-                <p className="text-[13px] leading-snug text-muted">
+                <p className="text-compact text-muted">
                   {run.status === "failed"
                     ? run.reason || "The run failed."
                     : `Finished${took != null ? ` in ${took.toFixed(0)} s` : ""}: ${run.inspectors.length} ${run.inspectors.length === 1 ? "inspector" : "inspectors"} over ${run.sheets.length} ${run.sheets.length === 1 ? "sheet" : "sheets"}. ${totalFindings} ${totalFindings === 1 ? "issue" : "issues"} stored, ${run.rejected} rejected by the referee.`}
                 </p>
               ) : (
-                <p className="text-[13px] leading-snug text-muted">
+                <p className="text-compact text-muted">
                   Reading the sheets with the vision model; each finding is checked against the document before it is stored.
                 </p>
               )}
@@ -209,7 +209,7 @@ export function InspectorsView({ project }: { project: ProjectDetail }) {
                   ))}
                 </ul>
               ) : (
-                <p className="text-[13px] text-muted">{running ? "None so far." : "Nothing found on these sheets."}</p>
+                <p className="text-compact text-muted">{running ? "None so far." : "Nothing found on these sheets."}</p>
               )}
             </section>
           </>

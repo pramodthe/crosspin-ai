@@ -89,7 +89,7 @@ export function HeaderAgents({ projectId }: { projectId: string }) {
             {...props}
             type="button"
             aria-label={`${lines.length} agents${anyWorking ? ", working" : ""}. Show them.`}
-            className="relative flex h-8 items-center gap-1.5 rounded-full border border-rule pr-2.5 pl-2 text-[13px] font-semibold tabular-nums transition-colors hover:bg-surface-2 sm:hidden"
+            className="relative flex h-8 items-center gap-1.5 rounded-full border border-rule pr-2.5 pl-2 text-compact font-semibold tabular-nums transition-colors hover:bg-surface-2 sm:hidden"
           >
             <span aria-hidden className="flex">
               {lines.map((l, i) => (
@@ -114,8 +114,8 @@ export function HeaderAgents({ projectId }: { projectId: string }) {
                 >
                   <AgentAvatar id={l.agent.id} name={l.agent.name} colour={l.agent.colour} size={28} live={l.working} muted={!l.included} labelled={false} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px] leading-5 font-medium text-ink">{l.agent.name}</span>
-                    <span className="block truncate text-[12px] leading-4 text-muted">{l.status}</span>
+                    <span className="block truncate text-secondary leading-5 font-medium text-ink">{l.agent.name}</span>
+                    <span className="block truncate text-meta leading-4 text-muted">{l.status}</span>
                   </span>
                 </button>
               </li>

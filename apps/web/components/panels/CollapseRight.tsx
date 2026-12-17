@@ -11,9 +11,9 @@ import { useLayout } from "./layout-store";
 export function CollapseRight() {
   const setRightOpen = useLayout((s) => s.setRightOpen);
   return (
-    <span className="-ml-2 hidden lg:inline-flex">
-      <IconButton label="Fold the panel away" onClick={() => setRightOpen(false)}>
-        <Icon.PanelRight />
+    <span className="-ml-1.5 hidden lg:inline-flex">
+      <IconButton label="Fold the panel away" size={28} onClick={() => setRightOpen(false)}>
+        <Icon.PanelRight size={16} />
       </IconButton>
     </span>
   );

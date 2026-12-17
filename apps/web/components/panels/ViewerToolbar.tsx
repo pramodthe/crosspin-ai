@@ -1,10 +1,10 @@
 "use client";
 /**
- * The tool row at the top of the workspace's viewer card (docs/ui-redesign-v3.md
- * section 2; references 2 and 4): the canvas tools as outline icons, the
- * snap switch, and Layers, which opens the layer toggles and the overlay
- * picker in a popover. The tools are the canvas's own (`TOOL_DEFS`): picking
- * one here is the same as pressing its key on the canvas.
+ * The tool pill that floats over the top left corner of the canvas: the
+ * canvas tools as outline icons, the snap switch, and Layers, which opens the
+ * layer toggles and the overlay picker in a popover. The tools are the
+ * canvas's own (`TOOL_DEFS`): picking one here is the same as pressing its
+ * key on the canvas.
  */
 import type { ReactNode } from "react";
 import type { ProjectDetail } from "@/lib/api/types";
@@ -25,7 +25,7 @@ const TOOL_ICON: Partial<Record<Tool, ReactNode>> = {
 };
 
 const BUTTON =
-  "relative inline-flex size-10 shrink-0 items-center justify-center rounded-control transition-colors duration-100 disabled:cursor-not-allowed disabled:opacity-35";
+  "relative inline-flex size-8 shrink-0 items-center justify-center rounded-[6px] transition-colors duration-100 disabled:cursor-not-allowed disabled:opacity-35 [&_svg]:size-[18px]";
 
 function pick(tool: Tool) {
   const s = useCanvasStore.getState();
@@ -40,7 +40,7 @@ export function ViewerToolbar({ project }: { project: ProjectDetail }) {
   const overlay = useCanvasStore((s) => s.overlay);
 
   return (
-    <div role="toolbar" aria-label="Canvas tools" className="scroll-thin flex h-14 shrink-0 items-center gap-1 overflow-x-auto border-b border-rule px-3">
+    <div role="toolbar" aria-label="Canvas tools" className="scroll-thin pointer-events-auto flex h-10 shrink-0 items-center gap-0.5 overflow-x-auto rounded-card border border-rule bg-surface px-1 shadow-float">
       {TOOL_DEFS.map((t) => {
         const on = tool === t.tool;
         return (
@@ -59,7 +59,7 @@ export function ViewerToolbar({ project }: { project: ProjectDetail }) {
           </Tooltip>
         );
       })}
-      <span aria-hidden className="mx-1.5 h-6 w-px shrink-0 bg-rule" />
+      <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-rule" />
       <Tooltip label={snap ? "Snap to lines: on" : "Snap to lines: off"}>
         <button type="button" aria-label="Snap to lines" aria-pressed={snap} onClick={() => useCanvasStore.getState().setSnapEnabled(!snap)} className={cn(BUTTON, snap ? "bg-accent-soft text-accent" : "text-ink hover:bg-sunken")}>
           <Icon.Snap />
@@ -69,8 +69,8 @@ export function ViewerToolbar({ project }: { project: ProjectDetail }) {
         label="Layers"
         className="w-[min(340px,calc(100vw-16px))]"
         trigger={(props, open) => (
-          <button {...props} type="button" className={cn("inline-flex h-10 shrink-0 items-center gap-2 rounded-control px-2.5 text-[15px] font-medium transition-colors", open || overlay ? "bg-accent-soft text-accent" : "text-ink hover:bg-sunken")}>
-            <Icon.Layers />
+          <button {...props} type="button" className={cn("inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[6px] px-2 text-secondary font-medium transition-colors", open || overlay ? "bg-accent-soft text-accent" : "text-ink hover:bg-sunken")}>
+            <Icon.Layers size={18} />
             Layers
             {overlay ? <span role="img" aria-label="An overlay is on" className="size-2 rounded-full bg-accent" /> : null}
           </button>

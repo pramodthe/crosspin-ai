@@ -51,8 +51,8 @@ function TriageMenu({ finding, canStopRule, act, busy }: { finding: FindingOut; 
       label="Triage"
       className="w-[280px]"
       trigger={(props) => (
-        <Button {...props} variant="secondary" size="sm" busy={busy} className="gap-2 rounded-control px-3.5">
-          {busy ? null : <Icon.Triage size={18} className="text-[#ea580c]" />}
+        <Button {...props} variant="secondary" size="sm" busy={busy} className="gap-1.5 rounded-control px-3">
+          {busy ? null : <Icon.Triage size={16} className="text-muted" />}
           Triage
         </Button>
       )}
@@ -111,7 +111,7 @@ function AssignOther({ act }: { act: (a: TriageAction) => void }) {
         close();
       }}
     >
-      <Input aria-label="Assign to someone else" placeholder="Someone else" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} className="h-9 text-[14px]" />
+      <Input aria-label="Assign to someone else" placeholder="Someone else" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} className="h-9 text-secondary" />
       <Button type="submit" size="sm" disabled={!name.trim()}>
         Assign
       </Button>
@@ -137,7 +137,7 @@ function Comments({ finding, projectId }: { finding: FindingOut; projectId: stri
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} aria-expanded={false} className="flex h-10 w-full items-center gap-2 rounded-control px-2 text-left text-[15px] text-muted transition-colors hover:bg-surface-2 hover:text-ink">
+      <button type="button" onClick={() => setOpen(true)} aria-expanded={false} className="flex h-8 w-full items-center gap-2 rounded-control px-2 text-left text-meta text-muted transition-colors hover:bg-surface-2 hover:text-ink">
         <Icon.Comment size={18} />
         {count ? `${count} ${count === 1 ? "comment" : "comments"}` : "Add a comment"}
       </button>
@@ -145,14 +145,14 @@ function Comments({ finding, projectId }: { finding: FindingOut; projectId: stri
   }
   return (
     <div>
-      <button type="button" onClick={() => setOpen(false)} aria-expanded className="flex h-10 w-full items-center gap-2 rounded-control px-2 text-left text-[15px] font-medium text-ink transition-colors hover:bg-surface-2">
+      <button type="button" onClick={() => setOpen(false)} aria-expanded className="flex h-8 w-full items-center gap-2 rounded-control px-2 text-left text-meta font-medium text-ink transition-colors hover:bg-surface-2">
         <Icon.Comment size={18} />
         Comments
         <Icon.ChevronUp size={16} className="ml-auto text-muted" />
       </button>
       <div className="px-2 pb-1">
         {comments.isPending ? (
-          <p className="flex items-center gap-2 py-2 text-[13px] text-muted">
+          <p className="flex items-center gap-2 py-2 text-compact text-muted">
             <Spinner className="size-3" /> Loading comments
           </p>
         ) : comments.isError ? (
@@ -163,11 +163,11 @@ function Comments({ finding, projectId }: { finding: FindingOut; projectId: stri
               <li key={c.id} className="flex gap-2">
                 <PersonAvatar name={c.author_name} size={24} labelled={false} className="mt-px" />
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-baseline gap-2 text-[14px]">
+                  <p className="flex items-baseline gap-2 text-secondary">
                     <span className="truncate font-semibold text-ink">{c.author_name}</span>
-                    <span className="shrink-0 text-[13px] text-muted">{formatWhen(c.created_at)}</span>
+                    <span className="shrink-0 text-compact text-muted">{formatWhen(c.created_at)}</span>
                   </p>
-                  <p className="mt-0.5 text-[15px] leading-snug whitespace-pre-wrap text-ink">{c.body}</p>
+                  <p className="mt-0.5 text-secondary whitespace-pre-wrap text-ink">{c.body}</p>
                 </div>
               </li>
             ))}
@@ -189,7 +189,7 @@ function Comments({ finding, projectId }: { finding: FindingOut; projectId: stri
             onKeyDown={(e) => {
               if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && body.trim()) add.mutate(body.trim());
             }}
-            className="resize-none text-[15px]"
+            className="resize-none text-secondary"
           />
           <div className="mt-1.5 flex justify-end">
             <Button type="submit" size="xs" variant="primary" busy={add.isPending} disabled={!body.trim()}>
@@ -273,52 +273,50 @@ export function IssueCard({ finding, project, variant = "inline", evidenceIndex,
         "flex w-full flex-col overflow-hidden text-ink",
         isAgent ? "ai-border" : "border border-rule bg-surface",
         // Short enough to fit the drawing's viewer below the bar and tool row, so the footer stays in sight.
-        floating ? "max-h-[min(calc(100dvh-280px),640px)] min-h-[260px] rounded-float shadow-pop" : "rounded-card shadow-none",
+        floating ? "max-h-[min(calc(100dvh-200px),520px)] min-h-[200px] rounded-float shadow-pop" : "rounded-card shadow-none",
         className,
       )}
     >
-      <header className="flex shrink-0 items-center gap-3 px-5 pt-5 pb-3">
-        <AuthorAvatar finding={finding} size={32} />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[16px] leading-6 font-medium" title={finding.author_name}>
-            {finding.author_name}
-          </p>
-          <p className="truncate text-[14px] leading-5 text-muted">{formatDay(finding.created_at) || formatWhen(finding.created_at)}</p>
-        </div>
-        <span className="shrink-0 text-[13px] font-medium text-muted tabular-nums">{issueNumber(finding)}</span>
+      <header className="flex shrink-0 items-center gap-2 px-3.5 pt-3 pb-2">
+        <AuthorAvatar finding={finding} size={20} />
+        <p className="min-w-0 flex-1 truncate text-meta text-muted" title={finding.author_name}>
+          <span className="font-medium text-ink">{finding.author_name}</span>
+          <span className="tabular-nums">{` \u00b7 ${formatDay(finding.created_at) || formatWhen(finding.created_at)}`}</span>
+        </p>
+        <span className="shrink-0 text-meta text-muted tabular-nums">{issueNumber(finding)}</span>
         {onClose && floating ? (
-          <IconButton label="Close" size={32} className="-mr-2" onClick={onClose}>
-            <Icon.Close size={18} />
+          <IconButton label="Close" size={28} className="-mr-1.5" onClick={onClose}>
+            <Icon.Close size={16} />
           </IconButton>
         ) : null}
       </header>
 
-      <div className={cn("scroll-thin min-h-0 flex-1 px-5 pb-2", floating && "overflow-y-auto")}>
-        <h3 className="text-[18px] leading-[26px] font-semibold text-balance [overflow-wrap:anywhere]">{finding.title}</h3>
+      <div className={cn("scroll-thin min-h-0 flex-1 px-3.5 pb-2", floating && "overflow-y-auto")}>
+        <h3 className="text-secondary font-semibold text-balance [overflow-wrap:anywhere]">{finding.title}</h3>
         {closed ? (
-          <p className="mt-1.5 flex items-center gap-1.5 text-[14px] text-muted">
+          <p className="mt-1.5 flex items-center gap-1.5 text-secondary text-muted">
             <Chip tone={finding.status === "resolved" ? "ok" : "neutral"}>{STATUS_LABEL[finding.status]}</Chip>
             {finding.status_by ? `by ${finding.status_by}${finding.status_at ? `, ${formatWhen(finding.status_at)}` : ""}` : null}
           </p>
         ) : null}
 
         {finding.body ? (
-          <section className="mt-4">
+          <section className="mt-3">
             <h4 className="label-caps">Summary</h4>
-            <p className="mt-1.5 text-[16px] leading-[24px] whitespace-pre-wrap [overflow-wrap:anywhere]">{finding.body}</p>
+            <p className="mt-1 text-body whitespace-pre-wrap [overflow-wrap:anywhere]">{finding.body}</p>
           </section>
         ) : null}
         {finding.recommendation ? (
-          <section className="mt-4">
+          <section className="mt-3">
             <h4 className="label-caps">Recommended actions</h4>
-            <p className="mt-1.5 text-[16px] leading-[24px] whitespace-pre-wrap [overflow-wrap:anywhere]">{finding.recommendation}</p>
+            <p className="mt-1 text-body whitespace-pre-wrap [overflow-wrap:anywhere]">{finding.recommendation}</p>
           </section>
         ) : null}
 
-        {citations.length ? <CompanyCitationSections citations={citations} max={2} className="mt-4" /> : null}
+        {citations.length ? <CompanyCitationSections citations={citations} max={2} className="mt-3" /> : null}
 
         {finding.source_document_name || ruleText ? (
-          <div className="mt-4 space-y-1.5 text-[15px] leading-snug">
+          <div className="mt-3 space-y-1 text-meta">
             {finding.source_document_name ? (
               <Popover
                 side="top"
@@ -330,17 +328,17 @@ export function IssueCard({ finding, project, variant = "inline", evidenceIndex,
                       {finding.source_document_name}
                       {finding.source_page != null ? `, page ${finding.source_page}` : ""}
                     </span>
-                    <span aria-hidden className="shrink-0 rounded-[4px] bg-danger-soft px-1 text-[10px] leading-4 font-bold text-danger">
+                    <span aria-hidden className="shrink-0 rounded-[4px] bg-danger-soft px-1 text-meta leading-4 font-bold text-danger">
                       PDF
                     </span>
                   </button>
                 )}
               >
-                <p className="text-[13px] text-muted">
+                <p className="text-meta text-muted">
                   From {finding.source_document_name}
                   {finding.source_page != null ? `, page ${finding.source_page}` : ""}
                 </p>
-                <blockquote className="mt-2 border-l-2 border-accent pl-3 text-[15px] leading-snug text-ink">
+                <blockquote className="mt-2 border-l-2 border-accent pl-3 text-secondary text-ink">
                   {finding.source_quote ? `“${finding.source_quote}”` : "The passage was not recorded for this issue."}
                 </blockquote>
                 <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -348,13 +346,13 @@ export function IssueCard({ finding, project, variant = "inline", evidenceIndex,
                     <button
                       type="button"
                       onClick={() => setSource({ documentId: finding.source_document_id!, page: finding.source_page, quote: finding.source_quote, fileName: finding.source_document_name })}
-                      className="inline-flex items-center gap-1.5 text-[14px] font-medium text-accent hover:underline"
+                      className="inline-flex items-center gap-1.5 text-secondary font-medium text-accent hover:underline"
                     >
                       Read it in the source
                     </button>
                   ) : null}
                   {doc?.file_url ? (
-                    <a href={doc.file_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[14px] font-medium text-accent hover:underline">
+                    <a href={doc.file_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-secondary font-medium text-accent hover:underline">
                       Open the file
                       <Icon.External size={14} />
                     </a>
@@ -366,7 +364,7 @@ export function IssueCard({ finding, project, variant = "inline", evidenceIndex,
               <p className="text-muted [overflow-wrap:anywhere]">
                 <span className="font-medium text-ink">Rule:</span> {ruleText}{" "}
                 {rule ? (
-                  <span className="text-[13px] whitespace-nowrap text-muted" title={rule.kind === "lookup" ? "Checked by an exact lookup in the element index, no model" : "Checked by model judgement on each sheet, with evidence required"}>
+                  <span className="text-compact whitespace-nowrap text-muted" title={rule.kind === "lookup" ? "Checked by an exact lookup in the element index, no model" : "Checked by model judgement on each sheet, with evidence required"}>
                     ({rule.kind === "lookup" ? "lookup" : "judged"})
                   </span>
                 ) : null}
@@ -376,31 +374,31 @@ export function IssueCard({ finding, project, variant = "inline", evidenceIndex,
         ) : null}
 
         {total ? (
-          <div className="mt-4 flex min-h-11 items-center gap-1 rounded-control bg-surface-2 pr-1 pl-3">
-            <button type="button" onClick={() => showIssue(finding, step)} title="Show on the drawing" className="flex min-w-0 flex-1 items-center gap-2 py-2 text-left text-[15px]">
-              <Icon.Target size={18} className="shrink-0 text-muted" />
+          <div className="mt-3 flex min-h-8 items-center gap-1 rounded-control bg-surface-2 pr-0.5 pl-2.5">
+            <button type="button" onClick={() => showIssue(finding, step)} title="Show on the drawing" className="flex min-w-0 flex-1 items-center gap-1.5 py-1.5 text-left text-meta">
+              <Icon.Target size={14} className="shrink-0 text-muted" />
               <span className="shrink-0 font-semibold tabular-nums">{labelFor(index.get(ev.sheet_revision_id)) ?? "Sheet"}</span>
               {ev.label ? <span className="truncate text-muted">{ev.label}</span> : null}
             </button>
             {total > 1 ? (
               <span className="flex shrink-0 items-center">
-                <span className="px-1 text-[14px] whitespace-nowrap text-muted tabular-nums">
+                <span className="px-1 text-meta whitespace-nowrap text-muted tabular-nums">
                   {step + 1} of {total}
                 </span>
-                <IconButton label="Previous evidence" size={32} disabled={step === 0} onClick={() => showIssue(finding, step - 1)}>
-                  <Icon.ChevronLeft size={18} />
+                <IconButton label="Previous evidence" size={28} disabled={step === 0} onClick={() => showIssue(finding, step - 1)}>
+                  <Icon.ChevronLeft size={16} />
                 </IconButton>
-                <IconButton label="Next evidence" size={32} disabled={step >= total - 1} onClick={() => showIssue(finding, step + 1)}>
-                  <Icon.ChevronRight size={18} />
+                <IconButton label="Next evidence" size={28} disabled={step >= total - 1} onClick={() => showIssue(finding, step + 1)}>
+                  <Icon.ChevronRight size={16} />
                 </IconButton>
               </span>
             ) : null}
           </div>
         ) : null}
-        {ev?.quote ? <p className="mt-2 text-[14px] leading-snug text-muted">“{ev.quote}”</p> : null}
+        {ev?.quote ? <p className="mt-1.5 text-meta text-muted">“{ev.quote}”</p> : null}
 
         {finding.assignee || finding.notice_status || finding.low_confidence ? (
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
             {finding.assignee ? (
               <Chip>
                 <Icon.User size={14} />
@@ -416,13 +414,13 @@ export function IssueCard({ finding, project, variant = "inline", evidenceIndex,
           </div>
         ) : null}
 
-        <div className="-mx-2 mt-3">
+        <div className="-mx-1.5 mt-2">
           <Comments finding={finding} projectId={projectId} />
         </div>
         <ErrorText className="mt-2">{error}</ErrorText>
       </div>
 
-      <footer className="flex shrink-0 items-center gap-1 px-4 pt-2 pb-4">
+      <footer className="flex shrink-0 items-center gap-0.5 border-t border-rule px-2.5 py-2 [&_svg]:size-4">
         <IconButton label={finding.feedback === "up" ? "Useful (press again to clear)" : "This was useful"} tooltipSide="top" active={finding.feedback === "up"} aria-pressed={finding.feedback === "up"} onClick={() => act({ type: "feedback", value: "up" })}>
           <Icon.ThumbUp />
         </IconButton>

@@ -142,7 +142,7 @@ function TitleBlockForm({
         save.mutate();
       }}
     >
-      <p className="text-[13px] leading-snug text-ink">
+      <p className="text-compact text-ink">
         {Object.values(fields).every((v) => v.trim())
           ? "Check these values against the title block, then save to confirm them."
           : "The reader could not find every title block field. Type the missing values."}
@@ -157,7 +157,7 @@ function TitleBlockForm({
           ] as const
         ).map(([k, label, ph]) => (
           <div key={k} className={k === "title" ? "col-span-2" : undefined}>
-            <Label htmlFor={id(k)} className="mb-1 text-[12px]">
+            <Label htmlFor={id(k)} className="mb-1 text-meta">
               {label}
             </Label>
             <Input
@@ -167,12 +167,12 @@ function TitleBlockForm({
               onChange={(e) =>
                 setFields((f) => ({ ...f, [k]: e.target.value }))
               }
-              className="h-8 text-[13px]"
+              className="h-8 text-compact"
             />
           </div>
         ))}
       </div>
-      <p className="mt-2 text-[12px] text-muted">
+      <p className="mt-2 text-meta text-muted">
         A scale like 1:100 also sets true scale.
       </p>
       <Button
@@ -217,7 +217,7 @@ function ConflictConfirm({
   });
   return (
     <div className="rounded-control bg-warn-soft p-2.5">
-      <p className="text-[13px] leading-snug">
+      <p className="text-compact">
         This upload is revision{" "}
         <strong className="font-semibold">
           {revision.revision ?? "(none)"}
@@ -256,7 +256,7 @@ function RevisionDetails({
     (w) => w.code !== "needs_confirmation",
   );
   return (
-    <div className="space-y-2 text-[13px] leading-snug">
+    <div className="space-y-2 text-compact">
       {revision.status === "failed" || revision.status === "unsupported" ? (
         <div className="space-y-2">
           <p
@@ -403,7 +403,7 @@ function SheetCard({
               <CountBadge
                 count={issues}
                 colour="var(--markup)"
-                className="h-5 min-w-5 px-1.5 text-[12px]"
+                className="h-5 min-w-5 px-1.5 text-meta"
                 label={`${issues} open ${issues === 1 ? "issue" : "issues"}`}
               />
             </span>
@@ -419,14 +419,14 @@ function SheetCard({
             >
               <span
                 className={cn(
-                  "text-[15px] leading-5 font-semibold tabular-nums",
+                  "text-secondary leading-5 font-semibold tabular-nums",
                   isActive ? "text-accent" : "text-ink",
                 )}
               >
                 {sheet.sheet_number}
               </span>
               <span
-                className="line-clamp-2 text-[14px] leading-5 text-muted [overflow-wrap:anywhere]"
+                className="line-clamp-2 text-secondary leading-5 text-muted [overflow-wrap:anywhere]"
                 title={title}
               >
                 {title}
@@ -463,7 +463,7 @@ function SheetCard({
                   <button
                     {...props}
                     type="button"
-                    className="inline-flex h-6 items-center gap-1 rounded-full bg-sunken pr-1.5 pl-2 text-[12px] font-medium whitespace-nowrap text-ink tabular-nums transition-colors hover:bg-rule"
+                    className="inline-flex h-6 items-center gap-1 rounded-full bg-sunken pr-1.5 pl-2 text-meta font-medium whitespace-nowrap text-ink tabular-nums transition-colors hover:bg-rule"
                   >
                     Rev {shown.revision ?? "–"}
                     <Icon.ChevronDown size={11} className="text-muted" />
@@ -488,7 +488,7 @@ function SheetCard({
                 ))}
               </Menu>
             ) : (
-              <span className="text-[12px] text-muted tabular-nums">
+              <span className="text-meta text-muted tabular-nums">
                 {shown.revision ? `Rev ${shown.revision}` : "No revision"}
               </span>
             )}
@@ -501,7 +501,7 @@ function SheetCard({
                 type="button"
                 aria-expanded={open}
                 onClick={() => setOpen((o) => !o)}
-                className="inline-flex h-6 items-center gap-1 rounded-full bg-warn-soft pr-1.5 pl-2 text-[12px] font-medium whitespace-nowrap text-warn transition-[filter] hover:brightness-95"
+                className="inline-flex h-6 items-center gap-1 rounded-full bg-warn-soft pr-1.5 pl-2 text-meta font-medium whitespace-nowrap text-warn transition-[filter] hover:brightness-95"
               >
                 Needs confirmation
                 <Icon.ChevronDown
@@ -530,7 +530,7 @@ function SheetCard({
             )
             .map((r) => (
               <div key={r.id} className="mt-2 border-t border-rule pt-2">
-                <p className="mb-1.5 text-[12px] font-medium text-muted">
+                <p className="mb-1.5 text-meta font-medium text-muted">
                   Rev {r.revision ?? "–"}
                 </p>
                 <RevisionDetails
@@ -576,11 +576,11 @@ function PendingCard({
           />
         </button>
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] leading-5 font-semibold text-ink">
+          <p className="text-secondary leading-5 font-semibold text-ink">
             Page {revision.page_index + 1}
           </p>
           <p
-            className="truncate text-[13px] leading-[18px] text-muted"
+            className="truncate text-compact text-muted"
             title={doc?.file_name}
           >
             {doc?.file_name ?? "An uploaded file"}
@@ -629,7 +629,7 @@ export function SheetsPanel({
   return (
     <div className="px-2 pt-2 pb-3">
       <div className="flex items-center justify-between gap-3 px-2 pt-1 pb-2">
-        <p className="text-[14px] text-muted">
+        <p className="text-secondary text-muted">
           {project.sheets.length} {project.sheets.length === 1 ? "sheet" : "sheets"}. Drop a PDF on the drawing to add more.
         </p>
         <Button variant="secondary" size="sm" onClick={onUpload}>

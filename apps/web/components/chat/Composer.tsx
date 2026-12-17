@@ -38,7 +38,7 @@ export function Composer({ running, onSend, onStop }: { running: boolean; onSend
 
   return (
     <form
-      className="flex items-end gap-2 rounded-card border border-rule bg-surface py-3 pr-3 pl-4 shadow-[0_1px_2px_rgb(17_24_39/0.04)] transition-[border-color,box-shadow] focus-within:border-accent/50 focus-within:shadow-[0_0_0_4px_rgb(37_99_235/0.08)]"
+      className="flex items-end gap-1.5 rounded-card border border-rule-strong bg-surface py-2 pr-2 pl-3 shadow-[0_1px_2px_rgb(17_24_39/0.04)] transition-[border-color,box-shadow] focus-within:border-accent/50 focus-within:shadow-[0_0_0_4px_rgb(37_99_235/0.08)]"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
@@ -52,17 +52,17 @@ export function Composer({ running, onSend, onStop }: { running: boolean; onSend
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={onKey}
-        className="scroll-thin min-h-[52px] min-w-0 flex-1 resize-none bg-transparent py-0.5 text-[17px] leading-[26px] text-ink outline-none placeholder:text-faint"
+        className="scroll-thin min-h-[44px] min-w-0 flex-1 resize-none bg-transparent py-1 text-secondary text-ink outline-none placeholder:text-faint"
       />
       <Tooltip label="The Coordinator reads what you have selected on the sheet, so “this window” means the one you picked. Agents find and flag; a person decides." side="top">
-        <span tabIndex={0} aria-label="How the agents read your request" className="mb-2 flex size-6 shrink-0 cursor-help items-center justify-center rounded-full text-faint transition-colors hover:text-muted">
-          <Icon.Info size={20} />
+        <span tabIndex={0} aria-label="How the agents read your request" className="mb-1 flex size-6 shrink-0 cursor-help items-center justify-center rounded-full text-faint transition-colors hover:text-muted">
+          <Icon.Info size={16} />
         </span>
       </Tooltip>
       {running ? (
         <Tooltip label="Stop" side="top">
-          <button type="button" aria-label="Stop the agents" onClick={onStop} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink text-surface transition-colors hover:bg-ink/85">
-            <Icon.Stop size={14} />
+          <button type="button" aria-label="Stop the agents" onClick={onStop} className="flex size-8 shrink-0 items-center justify-center rounded-control bg-ink text-surface transition-colors hover:bg-ink/85">
+            <Icon.Stop size={12} />
           </button>
         </Tooltip>
       ) : (
@@ -71,9 +71,9 @@ export function Composer({ running, onSend, onStop }: { running: boolean; onSend
             type="submit"
             aria-label="Send"
             disabled={!draft.trim()}
-            className={cn("flex size-10 shrink-0 items-center justify-center rounded-full transition-colors", draft.trim() ? "bg-accent text-white hover:bg-accent-hover" : "cursor-not-allowed bg-accent/35 text-white")}
+            className={cn("flex size-8 shrink-0 items-center justify-center rounded-control transition-colors", draft.trim() ? "bg-accent text-white hover:bg-accent-hover" : "cursor-not-allowed bg-sunken text-faint")}
           >
-            <Icon.ArrowUp size={20} strokeWidth={2.25} />
+            <Icon.ArrowUp size={16} strokeWidth={2.25} />
           </button>
         </Tooltip>
       )}

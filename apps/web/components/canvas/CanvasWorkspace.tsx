@@ -1186,7 +1186,7 @@ export default function CanvasWorkspace({ project, issueCard, chrome = "floating
       </div>
 
       {/* Hints, results and messages, top centre (under the sheet chip's row unless the canvas is wide) */}
-      <div className="pointer-events-none absolute flex flex-col items-center gap-2" style={chrome === "external" ? { top: 12, left: 12, right: overlayActive ? 312 : 12 } : { top: wide ? 12 : 64, left: wide ? 440 : 12, right: wide ? 440 : overlayActive ? 312 : 12 }}>
+      <div className="pointer-events-none absolute flex flex-col items-center gap-2" style={chrome === "external" ? { top: 60, left: 12, right: overlayActive ? 312 : 12 } : { top: wide ? 12 : 64, left: wide ? 440 : 12, right: wide ? 440 : overlayActive ? 312 : 12 }}>
         {alignPick ? (
           <Banner tone={alignError ? "error" : "info"} onClose={() => useCanvasStore.getState().setAlignPick(null)}>
             {aligning ? (
@@ -1295,7 +1295,7 @@ export default function CanvasWorkspace({ project, issueCard, chrome = "floating
       {hoverTip ? (
         <div
           role="tooltip"
-          className="pointer-events-none absolute z-40 max-w-[320px] rounded-control bg-ink px-2.5 py-1.5 text-[11.5px] font-medium leading-snug text-surface shadow-float"
+          className="pointer-events-none absolute z-40 max-w-[320px] rounded-control bg-ink px-2.5 py-1.5 text-meta font-medium leading-snug text-surface shadow-float"
           style={{ left: Math.max(8, Math.min(hoverTip.screen[0] + 14, canvasW - 328)), top: Math.min(hoverTip.screen[1] + 18, Math.max(8, canvasH - 56)) }}
         >
           {hoverTip.text}
@@ -1305,15 +1305,15 @@ export default function CanvasWorkspace({ project, issueCard, chrome = "floating
       {!displayRev && !activeId && (busyUpload || pending > 0) ? (
         <div className="absolute inset-0 flex items-center justify-center p-6">
           <div className="w-[min(380px,100%)] rounded-card border border-rule bg-surface p-4 shadow-float">
-            <p className="text-[14px] font-semibold text-ink">Reading the drawing set</p>
-            <p className="mt-1 text-[13px] leading-snug text-muted">
+            <p className="text-secondary font-semibold text-ink">Reading the drawing set</p>
+            <p className="mt-1 text-compact text-muted">
               Each sheet takes a few seconds; a scanned or flattened sheet takes longer, as the AI reads it in pieces. Sheets appear as they are read.
             </p>
             <div className="mt-3">
               {busyUpload ? (
                 <UploadJobs />
               ) : (
-                <p className="text-[13px] text-ink">
+                <p className="text-compact text-ink">
                   {pending} {pending === 1 ? "sheet" : "sheets"} still to read.
                 </p>
               )}
@@ -1321,7 +1321,7 @@ export default function CanvasWorkspace({ project, issueCard, chrome = "floating
           </div>
         </div>
       ) : !displayRev ? (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center text-[13.5px] text-muted">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center text-secondary text-muted">
           {activeId ? "Opening the sheet…" : noSheets ? "Upload a drawing set to start. Sheets appear here once they are read." : "Choose a sheet from the Sheets list."}
         </div>
       ) : null}

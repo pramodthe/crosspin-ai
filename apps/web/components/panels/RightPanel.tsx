@@ -1,11 +1,11 @@
 "use client";
 /**
- * The right panel (docs/ui-redesign-v3.md section 2; references 4 and 5): one
- * 400 px card that floats on a soft violet and blue glow, showing one of five
- * views chosen from the 56 px icon rail at the window's right edge: Review
- * (the prompt box and the agents' work), Feedback (the issues), Checklist,
- * Knowledge and Changes. The card is resizable from its left edge; choosing
- * the active icon again folds it away, leaving the rail.
+ * The right panel: a 360 px column docked to the window's right edge, beside
+ * the canvas, showing one of six views chosen from the 48 px icon rail:
+ * Review (the prompt box and the agents' work), Feedback (the issues),
+ * Checklist, Inspectors, Knowledge and Changes. The column is resizable from
+ * its left edge; choosing the active icon again folds it away, leaving the
+ * rail.
  *
  * On a narrow screen the rail turns into a row of tabs above the view, and
  * the panel fills the screen when it is in view.
@@ -52,17 +52,19 @@ function Rail({ project }: { project: ProjectDetail }) {
   const toConfirm = useMemo(() => (lists.data ?? []).reduce((n, l) => n + l.rules.filter((r) => !r.confirmed && !isCompanyRule(r, l)).length, 0), [lists.data]);
   const changeCount = changes.reduce((n, c) => n + c.element_changes.length + c.regions.length, 0);
 
+  // Red is for open issues only; every other count is a quiet grey.
+  const QUIET = "bg-sunken text-muted";
   const badge = (v: RightView): { text: string; label: string; tone: string } | null => {
     if (v === "issues" && openIssues) return { text: openIssues > 99 ? "99+" : String(openIssues), label: `${openIssues} open`, tone: "bg-markup text-white" };
-    if (v === "knowledge" && toConfirm) return { text: String(toConfirm), label: `${toConfirm} to confirm`, tone: "bg-warn text-white" };
-    if (v === "changes" && changeCount) return { text: String(changeCount), label: `${changeCount} changes`, tone: "bg-ink text-surface" };
+    if (v === "knowledge" && toConfirm) return { text: String(toConfirm), label: `${toConfirm} to confirm`, tone: QUIET };
+    if (v === "changes" && changeCount) return { text: changeCount > 99 ? "99+" : String(changeCount), label: `${changeCount} changes`, tone: QUIET };
     return null;
   };
 
   return (
     <nav
       aria-label="Panel views"
-      className="order-first flex h-14 shrink-0 items-center justify-around gap-1 border-b border-rule bg-surface px-2 lg:order-none lg:h-auto lg:w-14 lg:flex-col lg:justify-start lg:gap-2 lg:border-b-0 lg:border-l lg:px-0 lg:py-3"
+      className="order-first flex h-12 shrink-0 items-center justify-around gap-1 border-b border-rule bg-surface px-2 lg:order-none lg:h-auto lg:w-12 lg:flex-col lg:justify-start lg:gap-1 lg:border-b-0 lg:border-l lg:px-0 lg:py-2"
     >
       {VIEWS.map((v) => {
         const active = open && view === v.view;
@@ -74,10 +76,10 @@ function Rail({ project }: { project: ProjectDetail }) {
               aria-label={b ? `${v.label}, ${b.label}` : v.label}
               aria-pressed={active}
               onClick={() => toggleRight(v.view)}
-              className={cn("relative flex size-10 items-center justify-center rounded-control transition-colors duration-100", active ? "bg-accent-soft text-accent" : "text-muted hover:bg-sunken hover:text-ink")}
+              className={cn("relative flex size-9 items-center justify-center rounded-control transition-colors duration-100 [&_svg]:size-[18px]", active ? "bg-accent-soft text-accent" : "text-muted hover:bg-sunken hover:text-ink")}
             >
               {v.icon}
-              {b ? <span aria-hidden className={cn("absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] leading-none font-semibold tabular-nums ring-2 ring-surface", b.tone)}>{b.text}</span> : null}
+              {b ? <span aria-hidden className={cn("absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-semibold tabular-nums ring-2 ring-surface", b.tone)}>{b.text}</span> : null}
               {/* The agents are at work: a small pulsing dot on Review. */}
               {v.view === "review" && running ? <span aria-hidden className="drc-pulse absolute top-1 right-1 size-2 rounded-full bg-ok ring-2 ring-surface" /> : null}
             </button>
@@ -112,9 +114,7 @@ export function RightPanel({ project, className }: { project: ProjectDetail; cla
 
   return (
     <div className={cn("min-h-0 w-full shrink-0 flex-col lg:w-auto lg:flex-row", className)}>
-      <div className={cn("relative min-h-0 min-w-0 flex-1 lg:w-[var(--right-w)] lg:flex-none lg:py-3 lg:pr-3 lg:pl-1", open ? "flex" : "flex lg:hidden")} style={{ ["--right-w" as string]: `${width}px` }}>
-        {/* The soft glow the panel floats on (wide screens only). */}
-        <div aria-hidden className="ai-glow hidden lg:block" style={{ ["--glow-x1" as string]: "85%", ["--glow-y1" as string]: "88%", ["--glow-x2" as string]: "20%", ["--glow-y2" as string]: "8%", ["--glow-blur" as string]: "40px" }} />
+      <div className={cn("relative min-h-0 min-w-0 flex-1 lg:w-[var(--right-w)] lg:flex-none", open ? "flex" : "flex lg:hidden")} style={{ ["--right-w" as string]: `${width}px` }}>
         <div
           role="separator"
           aria-orientation="vertical"
@@ -128,9 +128,9 @@ export function RightPanel({ project, className }: { project: ProjectDetail; cla
             if (e.key === "ArrowLeft") setRightWidth(width + 16, true);
             if (e.key === "ArrowRight") setRightWidth(width - 16, true);
           }}
-          className="absolute top-3 bottom-3 -left-1 z-10 hidden w-2 cursor-col-resize rounded-full transition-colors hover:bg-accent/25 focus-visible:bg-accent/30 focus-visible:outline-none lg:block"
+          className="absolute inset-y-0 -left-1 z-10 hidden w-2 cursor-col-resize transition-colors hover:bg-accent/25 focus-visible:bg-accent/30 focus-visible:outline-none lg:block"
         />
-        <aside aria-label={VIEWS.find((v) => v.view === view)?.label} className="relative z-[1] flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface lg:rounded-float lg:border lg:border-rule lg:shadow-float">
+        <aside aria-label={VIEWS.find((v) => v.view === view)?.label} className="relative z-[1] flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface lg:border-l lg:border-rule">
           {view === "review" ? <ReviewView project={project} /> : null}
           {view === "issues" ? <IssuesView project={project} /> : null}
           {view === "checklist" ? <ChecklistView project={project} /> : null}

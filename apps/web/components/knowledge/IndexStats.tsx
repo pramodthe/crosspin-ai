@@ -33,8 +33,8 @@ const PROVIDER_LABEL: Record<string, string> = {
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-1.5">
-      <dt className="shrink-0 text-[14px] text-muted">{label}</dt>
-      <dd className="min-w-0 text-right text-[14px] font-medium text-ink [overflow-wrap:anywhere]">{value}</dd>
+      <dt className="shrink-0 text-secondary text-muted">{label}</dt>
+      <dd className="min-w-0 text-right text-secondary font-medium text-ink [overflow-wrap:anywhere]">{value}</dd>
     </div>
   );
 }
@@ -76,7 +76,7 @@ export function IndexStats({ scope, className }: { scope: KnowledgeScope; classN
       ) : (
         <>
           {data.fallback ? (
-            <p role="status" className="mb-3 flex gap-2 rounded-control bg-warn-soft px-2.5 py-2 text-[13px] leading-snug text-warn">
+            <p role="status" className="mb-3 flex gap-2 rounded-control bg-warn-soft px-2.5 py-2 text-compact text-warn">
               <Icon.Warning size={14} className="mt-px shrink-0" />
               <span>The embedding model could not be loaded, so the index is using word hashes instead. Matching by meaning is rough until the model is available; tags, sheet numbers and exact words still match.</span>
             </p>
@@ -91,12 +91,12 @@ export function IndexStats({ scope, className }: { scope: KnowledgeScope; classN
                   <span className="flex size-7 shrink-0 items-center justify-center rounded-[6px] border border-rule bg-surface text-muted">
                     <SourceIcon kind={row.kind} size={14} />
                   </span>
-                  <span className="w-[120px] shrink-0 truncate text-[14px] text-ink">{row.label}</span>
+                  <span className="w-[120px] shrink-0 truncate text-secondary text-ink">{row.label}</span>
                   {/* One neutral bar per kind: the length is the message, so it stays slate. */}
                   <span className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-sunken">
                     <span className="block h-full rounded-full bg-ink/70" style={{ width: n ? `${Math.max(3, (n / largest) * 100)}%` : 0 }} />
                   </span>
-                  <span className={n ? "w-12 shrink-0 text-right text-[14px] font-semibold text-ink tabular-nums" : "w-12 shrink-0 text-right text-[14px] text-faint tabular-nums"}>{formatCount(n)}</span>
+                  <span className={n ? "w-12 shrink-0 text-right text-secondary font-semibold text-ink tabular-nums" : "w-12 shrink-0 text-right text-secondary text-faint tabular-nums"}>{formatCount(n)}</span>
                 </li>
               );
             })}
@@ -108,7 +108,7 @@ export function IndexStats({ scope, className }: { scope: KnowledgeScope; classN
             <Fact label="Last indexed" value={formatWhen(data.last_indexed_at) || "Not yet"} />
           </dl>
           {reindex.isSuccess ? (
-            <p className="mt-2 text-[13px] leading-snug text-ok">
+            <p className="mt-2 text-compact text-ok">
               Rebuilt: {plural(reindex.data.indexed, "entry", "entries")} indexed, {formatCount(reindex.data.skipped)} unchanged.
             </p>
           ) : null}

@@ -26,20 +26,20 @@ export function ResultsHeader({ projectId, count, actions }: { projectId: string
 
   return (
     <div className="shrink-0 border-b border-rule">
-      <div className="px-5 pt-4">
-        <div className="flex min-h-9 items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
+      <div className="px-4 pt-2.5">
+        <div className="flex min-h-8 items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-1.5">
             <CollapseRight />
-            <h2 className="truncate text-[22px] leading-7 font-semibold tracking-[-0.01em] text-ink">Review results</h2>
+            <h2 className="truncate text-panel-title font-semibold tracking-[-0.01em] text-ink">Review results</h2>
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            <span className="text-[14px] text-muted tabular-nums">{count}</span>
+            <span className="text-meta text-muted tabular-nums">{count}</span>
             {actions}
           </div>
         </div>
-        {when ? <p className="mt-0.5 text-[14px] text-muted">Latest review {when}. Check each issue before acting on it.</p> : null}
+        {when ? <p className="mt-0.5 text-meta text-muted">Latest review {when}. Check each issue before acting on it.</p> : null}
       </div>
-      <div role="tablist" aria-label="Review results" className="mt-3 grid grid-cols-2">
+      <div role="tablist" aria-label="Review results" className="mt-2 grid grid-cols-2">
         {TABS.map((t) => {
           const on = view === t.view;
           return (
@@ -49,7 +49,7 @@ export function ResultsHeader({ projectId, count, actions }: { projectId: string
               role="tab"
               aria-selected={on}
               onClick={() => showRight(t.view)}
-              className={cn("relative flex h-12 items-center justify-center gap-2 text-[16px] font-medium transition-colors", on ? "text-ink" : "text-muted hover:text-ink")}
+              className={cn("relative flex h-9 items-center justify-center gap-1.5 text-secondary font-medium transition-colors [&_svg]:size-4", on ? "text-ink" : "text-muted hover:text-ink")}
             >
               {t.icon}
               {t.label}

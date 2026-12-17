@@ -54,7 +54,7 @@ export function PathLine({ path, className }: { path: KnowledgePathStep[]; class
   const parts = pathParts(path);
   if (!parts.length) return null;
   return (
-    <p role="img" aria-label={`Path: ${pathText(path)}`} className={cn("flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] leading-6", className)}>
+    <p role="img" aria-label={`Path: ${pathText(path)}`} className={cn("flex flex-wrap items-center gap-x-1.5 gap-y-1 text-compact", className)}>
       {parts.map((part, i) =>
         part.kind === "node" ? (
           <span key={i} className="rounded-[6px] bg-sunken px-2 text-ink [overflow-wrap:anywhere]">
@@ -113,25 +113,25 @@ export function HitCard({ hit, query, onOpen, showProject = true, compact = fals
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-start justify-between gap-3">
-            <span className={cn("min-w-0 font-semibold text-ink [overflow-wrap:anywhere]", compact ? "line-clamp-2 text-[15px] leading-[22px]" : "text-[18px] leading-[26px]")}>{title}</span>
+            <span className={cn("min-w-0 font-semibold text-ink [overflow-wrap:anywhere]", compact ? "line-clamp-2 text-secondary" : "text-card-title")}>{title}</span>
             {target && !compact ? (
-              <span className="mt-1 hidden shrink-0 items-center gap-1 text-[14px] font-medium text-accent opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 sm:inline-flex">
+              <span className="mt-1 hidden shrink-0 items-center gap-1 text-secondary font-medium text-accent opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 sm:inline-flex">
                 {targetVerb(target)}
                 <Icon.ArrowRight size={16} />
               </span>
             ) : null}
           </span>
-          <span className={cn("mt-0.5 block text-muted", compact ? "text-[13px] leading-5" : "text-[14px] leading-5")}>{[SOURCE_LABEL[hit.source_kind], ...where].join(", ")}</span>
+          <span className={cn("mt-0.5 block text-muted", compact ? "text-compact" : "text-secondary leading-5")}>{[SOURCE_LABEL[hit.source_kind], ...where].join(", ")}</span>
           {snippet ? (
             <Snippet
               text={quoted ? `“${snippet.trim()}”` : snippet}
               query={query}
-              className={cn("mt-2 text-ink", quoted && (comment ? "border-l-2 border-markup pl-3" : "border-l-2 border-rule-strong pl-3"), compact ? "line-clamp-3 text-[14px] leading-snug text-muted" : "line-clamp-4 text-[16px] leading-relaxed")}
+              className={cn("mt-2 text-ink", quoted && (comment ? "border-l-2 border-markup pl-3" : "border-l-2 border-rule-strong pl-3"), compact ? "line-clamp-3 text-secondary text-muted" : "line-clamp-4 text-body")}
             />
           ) : null}
           {hit.path.length ? <PathLine path={hit.path} className="mt-2.5" /> : null}
           <Tooltip label={VIA_DETAIL[hit.via]}>
-            <span className="mt-2.5 inline-flex items-center gap-1.5 text-[13px] leading-4 text-muted">
+            <span className="mt-2.5 inline-flex items-center gap-1.5 text-compact text-muted">
               {hit.via === "graph" ? <Icon.Link size={14} /> : <Icon.Search size={14} />}
               {VIA_LABEL[hit.via] ?? "Matched"}
             </span>

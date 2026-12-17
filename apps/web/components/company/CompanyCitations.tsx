@@ -31,7 +31,7 @@ export function raisedBeforeWords(c: RaisedBeforeCitation): { text: string; who:
 
 function MoreButton({ all, extra, onClick }: { all: boolean; extra: number; onClick: () => void }) {
   return (
-    <button type="button" aria-expanded={all} onClick={onClick} className="mt-1 -ml-1 h-8 rounded-control px-1 text-[13px] font-medium text-muted transition-colors hover:text-ink">
+    <button type="button" aria-expanded={all} onClick={onClick} className="mt-1 -ml-1 h-8 rounded-control px-1 text-compact font-medium text-muted transition-colors hover:text-ink">
       {all ? "Show fewer" : `Show ${extra} more`}
     </button>
   );
@@ -72,15 +72,15 @@ export function RequirementList({ citations, onRead, max = 2, className }: { cit
           const open = c.documentId ? () => onRead({ documentId: c.documentId as string, page: c.page, line: c.line, quote: c.quote, fileName: c.fileName }) : undefined;
           return (
             <li key={`${c.documentId}-${c.page}-${c.line}-${i}`}>
-              {c.title ? <p className="text-[14px] leading-5 font-medium text-ink [overflow-wrap:anywhere]">{c.title}</p> : null}
+              {c.title ? <p className="text-secondary leading-5 font-medium text-ink [overflow-wrap:anywhere]">{c.title}</p> : null}
               {c.quote ? (
                 <QuoteBlock quote={c.quote} place={place} fileName={c.fileName} onOpen={open} clamp className={cn("-ml-1 px-1", c.title && "mt-0.5")} />
               ) : open ? (
-                <button type="button" onClick={open} className="text-[14px] font-medium text-accent hover:underline">
+                <button type="button" onClick={open} className="text-secondary font-medium text-accent hover:underline">
                   {place}
                 </button>
               ) : (
-                <p className="text-[14px] text-muted">{place}</p>
+                <p className="text-secondary text-muted">{place}</p>
               )}
             </li>
           );

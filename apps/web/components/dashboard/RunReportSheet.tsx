@@ -26,7 +26,7 @@ export function RunReportSheet({ runId, agents, onClose }: { runId: string | nul
           <ErrorPanel what="The report" error={run.error} onRetry={() => run.refetch()} />
         ) : (
           <>
-            <p className="mb-3 text-[13px] text-muted">Started {formatWhen(run.data.started_at) || "at an unknown time"}</p>
+            <p className="mb-3 text-compact text-muted">Started {formatWhen(run.data.started_at) || "at an unknown time"}</p>
             <ReportCard report={run.data} agents={agents} />
             <StandingNotice className="mt-4" />
           </>

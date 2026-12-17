@@ -44,7 +44,7 @@ function glowAt(x1: string, y1: string, x2: string, y2: string): CSSProperties {
 
 /** A small red number, as on the sheet's markups. */
 function MarkupNo({ n }: { n: number }) {
-  return <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-markup text-[12px] font-bold text-white tabular-nums">{n}</span>;
+  return <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-markup text-meta font-bold text-white tabular-nums">{n}</span>;
 }
 
 // ---------------------------------------------------------------------------
@@ -60,8 +60,8 @@ export function AgentsComposite() {
         <div className="flex items-center gap-3">
           <AgentAvatar agent={arch} size={40} />
           <div className="min-w-0 flex-1">
-            <p className="text-[18px] leading-6 font-semibold text-ink">{arch.name}</p>
-            <p className="text-[14px] text-muted">Finished in 48 seconds</p>
+            <p className="text-card-title font-semibold text-ink">{arch.name}</p>
+            <p className="text-secondary text-muted">Finished in 48 seconds</p>
           </div>
           <ChevronUp size={20} strokeWidth={1.75} className="text-muted" />
         </div>
@@ -83,8 +83,8 @@ export function AgentsComposite() {
           ].map((r) => (
             <li key={r.n} className="flex items-center gap-3 px-3.5 py-3">
               <MarkupNo n={r.n} />
-              <span className="min-w-0 flex-1 truncate text-[15px] text-ink sm:text-[16px]">{r.title}</span>
-              <span className="shrink-0 text-[14px] text-muted tabular-nums">{keepWhole(r.sheet)}</span>
+              <span className="min-w-0 flex-1 truncate text-secondary text-ink sm:text-body">{r.title}</span>
+              <span className="shrink-0 text-secondary text-muted tabular-nums">{keepWhole(r.sheet)}</span>
             </li>
           ))}
         </ul>
@@ -96,7 +96,7 @@ export function AgentsComposite() {
               </span>
             ))}
           </span>
-          <p className="text-[14px] leading-5 text-muted">Three more agents are reviewing the same set.</p>
+          <p className="text-secondary leading-5 text-muted">Three more agents are reviewing the same set.</p>
         </div>
       </div>
     </div>
@@ -170,14 +170,14 @@ function ChecklistRow({ title, detail, children, count }: { title: string; detai
   return (
     <li className="border-b border-rule px-5 py-4 last:border-b-0">
       <div className="flex items-start gap-3">
-        <p className="min-w-0 flex-1 text-[16px] leading-6 font-medium text-ink">{title}</p>
+        <p className="min-w-0 flex-1 text-body font-medium text-ink">{title}</p>
         {count ? (
-          <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-[6px] bg-ai-soft px-1.5 text-[13px] font-semibold text-agent-coordinator-text">{count}</span>
+          <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-[6px] bg-ai-soft px-1.5 text-compact font-semibold text-agent-coordinator-text">{count}</span>
         ) : (
           <CircleCheck size={22} strokeWidth={1.5} className="mt-px shrink-0 text-muted" />
         )}
       </div>
-      <p className="mt-1 text-[14px] leading-[21px] text-muted sm:text-[15px] sm:leading-[22px]">{detail}</p>
+      <p className="mt-1 text-secondary text-muted">{detail}</p>
       {children}
     </li>
   );
@@ -202,7 +202,7 @@ export function ChecklistComposite() {
         {/* the panel is cut at the bottom, as a scrolling panel is */}
         <div className="ai-border relative h-[600px] overflow-hidden sm:mx-10 sm:-mt-28 lg:absolute lg:top-0 lg:right-0 lg:m-0 lg:h-[620px] lg:w-[56%] lg:max-w-[420px]">
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-14 bg-gradient-to-t from-white to-transparent" />
-          <div className="flex items-center gap-2 border-b border-rule px-4 py-3 text-[14px] text-muted">
+          <div className="flex items-center gap-2 border-b border-rule px-4 py-3 text-secondary text-muted">
             <PanelRight size={18} strokeWidth={1.75} />
             <ChevronLeft size={16} strokeWidth={1.75} className="ml-1" />
             <span>Back to all</span>
@@ -213,15 +213,15 @@ export function ChecklistComposite() {
           </div>
           <div className="px-5 pt-4 pb-4">
             <div className="flex items-baseline justify-between gap-3">
-              <p className="text-[18px] leading-6 font-semibold text-ink">Office checklist</p>
-              <p className="shrink-0 text-[14px] text-muted">13 items</p>
+              <p className="text-card-title font-semibold text-ink">Office checklist</p>
+              <p className="shrink-0 text-secondary text-muted">13 items</p>
             </div>
-            <p className="mt-1.5 text-[14px] leading-[21px] text-muted">Checked by the Company assistant. Look over the results before you act on them.</p>
-            <p className="mt-3 inline-flex h-7 items-center gap-1.5 rounded-full bg-ai-soft px-2.5 text-[13px] font-medium text-agent-coordinator-text">
+            <p className="mt-1.5 text-secondary text-muted">Checked by the Company assistant. Look over the results before you act on them.</p>
+            <p className="mt-3 inline-flex h-7 items-center gap-1.5 rounded-full bg-ai-soft px-2.5 text-compact font-medium text-agent-coordinator-text">
               <Zap size={14} strokeWidth={1.75} />3 agent findings
             </p>
           </div>
-          <div className="grid grid-cols-2 border-b border-rule text-[15px]">
+          <div className="grid grid-cols-2 border-b border-rule text-secondary">
             <span className="flex items-center justify-center gap-2 py-3 text-muted">
               <MessageCircle size={18} strokeWidth={1.75} />
               Feedback
@@ -239,13 +239,13 @@ export function ChecklistComposite() {
                 <div className="flex items-center gap-2.5">
                   <AgentAvatar agent={company} size={28} />
                   <div className="min-w-0">
-                    <p className="text-[14px] leading-5 font-medium text-ink">{company.name}</p>
-                    <p className="text-[12px] leading-4 text-muted">12 Mar 2025</p>
+                    <p className="text-secondary leading-5 font-medium text-ink">{company.name}</p>
+                    <p className="text-meta leading-4 text-muted">12 Mar 2025</p>
                   </div>
                 </div>
-                <p className="mt-3 text-[15px] leading-[22px] font-semibold text-ink">{keepWhole("No waterproofing note on A-101")}</p>
+                <p className="mt-3 text-secondary font-semibold text-ink">{keepWhole("No waterproofing note on A-101")}</p>
                 <p className="label-caps mt-2.5">Summary</p>
-                <p className="mt-1 text-[14px] leading-[21px] text-ink">The notes do not name a waterproofing standard for the bath. Item 7.3 of your checklist asks for one on every wet area.</p>
+                <p className="mt-1 text-secondary text-ink">The notes do not name a waterproofing standard for the bath. Item 7.3 of your checklist asks for one on every wet area.</p>
                 <div className="mt-2 flex justify-end gap-2 text-muted">
                   <ThumbsUp size={18} strokeWidth={1.75} />
                   <ThumbsDown size={18} strokeWidth={1.75} />
@@ -282,7 +282,7 @@ export function KnowledgeComposite() {
       <div aria-hidden="true" className="relative z-[1] overflow-hidden rounded-float border border-rule bg-white shadow-pop">
         {/* the top bar */}
         <div className="flex h-16 items-center gap-3 border-b border-rule px-4 sm:px-5">
-          <p className="hidden min-w-0 flex-1 items-center gap-1.5 truncate text-[15px] text-muted sm:flex">
+          <p className="hidden min-w-0 flex-1 items-center gap-1.5 truncate text-secondary text-muted sm:flex">
             Rev B, 12 Mar 2025, 9:12 am
             <ChevronDown size={16} strokeWidth={1.75} />
           </p>
@@ -292,8 +292,8 @@ export function KnowledgeComposite() {
               <PersonAvatar key={p.initials} initials={p.initials} tint={p.tint} size={32} />
             ))}
           </span>
-          <span className="hidden h-9 items-center rounded-control border border-rule-strong px-3 text-[14px] text-ink sm:inline-flex">+3</span>
-          <span className="inline-flex h-10 items-center rounded-control bg-ok px-4 text-[15px] font-semibold text-white">Run review</span>
+          <span className="hidden h-9 items-center rounded-control border border-rule-strong px-3 text-secondary text-ink sm:inline-flex">+3</span>
+          <span className="inline-flex h-10 items-center rounded-control bg-ok px-4 text-secondary font-semibold text-white">Run review</span>
         </div>
 
         <div className="flex h-[560px] sm:h-[600px]">
@@ -306,33 +306,33 @@ export function KnowledgeComposite() {
           <div className="relative min-w-0 flex-1 overflow-hidden">
             <div className="flex items-center gap-3 border-b border-rule px-5 py-4">
               <PanelRight size={20} strokeWidth={1.75} className="text-muted" />
-              <p className="text-[20px] leading-7 font-semibold text-ink sm:text-[22px]">Knowledge</p>
+              <p className="text-card-title font-semibold text-ink sm:text-panel-title">Knowledge</p>
             </div>
             <div className="px-4 pt-5 sm:px-5">
               <p className="label-caps">Lessons learned</p>
               <div className="relative mt-3 overflow-hidden rounded-card border border-rule p-4">
                 <div className="flex items-start gap-3">
-                  <p className="min-w-0 flex-1 text-[16px] leading-6 font-semibold text-ink">Note the waterproofing standard on wet areas</p>
-                  <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-accent-soft px-2.5 text-[13px] font-medium text-accent">New</span>
+                  <p className="min-w-0 flex-1 text-body font-semibold text-ink">Note the waterproofing standard on wet areas</p>
+                  <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-accent-soft px-2.5 text-compact font-medium text-accent">New</span>
                   <ChevronDown size={20} strokeWidth={1.75} className="shrink-0 text-muted" />
                 </div>
-                <p className="mt-2 text-[15px] leading-[22px] text-faint [mask-image:linear-gradient(to_bottom,black,transparent)]">
+                <p className="mt-2 text-secondary text-faint [mask-image:linear-gradient(to_bottom,black,transparent)]">
                   Three reviews in a row found bathrooms without the note, on two different projects.
                 </p>
               </div>
 
               <div className="ai-border mt-4 p-4 shadow-none sm:p-5">
                 <div className="flex items-start gap-3">
-                  <p className="min-w-0 flex-1 text-[16px] leading-6 font-semibold text-ink">Check the lintel when an opening changes</p>
+                  <p className="min-w-0 flex-1 text-body font-semibold text-ink">Check the lintel when an opening changes</p>
                   <ChevronUp size={20} strokeWidth={1.75} className="shrink-0 text-muted" />
                 </div>
-                <p className="mt-2 text-[15px] leading-[24px] text-ink">
+                <p className="mt-2 text-secondary text-ink">
                   Issues <Cite>{keepWhole("A-12")}</Cite> and <Cite>{keepWhole("A-19")}</Cite> were both a window widened without its lintel. <Cite>Office standard 4.2</Cite> asks
                   for the structural sheets to be checked whenever an opening changes.
                 </p>
                 <div className="mt-4 rounded-card bg-surface-2 p-4">
-                  <p className="text-[15px] font-medium text-ink">Key takeaways</p>
-                  <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[14px] leading-[21px] text-ink marker:text-muted">
+                  <p className="text-secondary font-medium text-ink">Key takeaways</p>
+                  <ul className="mt-2 list-disc space-y-1.5 pl-5 text-secondary text-ink marker:text-muted">
                     <li>When an opening changes, check the lintel schedule on the S sheets.</li>
                     <li>Send the engineer a notice with the new size.</li>
                   </ul>

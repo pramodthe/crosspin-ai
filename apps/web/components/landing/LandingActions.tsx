@@ -20,7 +20,7 @@ export function HeroActions() {
         </Link>
         <TryDemoButton className={marketingButton("secondary", "lg", "min-w-[148px]")} />
       </div>
-      <p className="mt-4 text-[15px] text-muted">{signedIn ? "The demo copy joins your workspace." : "The demo is a made-up house. No sign-up needed."}</p>
+      <p className="mt-4 text-secondary text-muted">{signedIn ? "The demo copy joins your workspace." : "The demo is a made-up house. No sign-up needed."}</p>
     </div>
   );
 }

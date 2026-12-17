@@ -39,10 +39,10 @@ function CheckRow({ check, busy, onSwitch, onRead }: { check: RequirementCheck; 
   return (
     <li className="flex items-start gap-4 border-b border-rule py-3.5 last:border-b-0">
       <div className="min-w-0 flex-1">
-        <p className={cn("text-[16px] leading-6 [overflow-wrap:anywhere]", check.enabled ? "text-ink" : "text-muted")}>
+        <p className={cn("text-body [overflow-wrap:anywhere]", check.enabled ? "text-ink" : "text-muted")}>
           {check.title}
           {check.kind === "judged" ? (
-            <span className="ml-2 inline-flex h-5 items-center rounded-full bg-sunken px-2 align-[2px] text-[12px] font-medium text-muted" title="Judged by the AI model on each sheet; reviews skip it while no model is set up.">
+            <span className="ml-2 inline-flex h-5 items-center rounded-full bg-sunken px-2 align-[2px] text-meta font-medium text-muted" title="Judged by the AI model on each sheet; reviews skip it while no model is set up.">
               Needs the model
             </span>
           ) : null}
@@ -102,7 +102,7 @@ export function ChecksList({ doc, workspaceId, onRead }: { doc: CompanyLibraryDo
     );
   }
   if (learned.isError) return <ErrorText>{errorMessage(learned.error)}. The checks could not be loaded.</ErrorText>;
-  if (!checks.length) return <p className="text-[15px] leading-relaxed text-muted">No checks were found in this file. A check comes from a line that says what a drawing must show, e.g. &ldquo;Every window shall be listed in the window schedule.&rdquo;</p>;
+  if (!checks.length) return <p className="text-secondary text-muted">No checks were found in this file. A check comes from a line that says what a drawing must show, e.g. &ldquo;Every window shall be listed in the window schedule.&rdquo;</p>;
 
   const { found, on } = checksCount(checks);
   const action = bulkAction(checks);
@@ -110,7 +110,7 @@ export function ChecksList({ doc, workspaceId, onRead }: { doc: CompanyLibraryDo
   return (
     <section aria-label={`Checks from ${doc.file_name}`}>
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <p className="text-[15px] text-muted" aria-live="polite">
+        <p className="text-secondary text-muted" aria-live="polite">
           <span className="font-semibold text-ink tabular-nums">{on}</span> of {found} on. Reviews in every project apply the checks that are on.
         </p>
         {action ? (
@@ -151,7 +151,7 @@ function EmptyRequirements() {
       <h2 id="empty-requirements-title" className="label-caps">
         What to add
       </h2>
-      <p className="mt-2 max-w-[68ch] text-[16px] leading-relaxed text-muted">Each requirement becomes a check the Company agent applies to every project. When a drawing fails one, the issue quotes the line it comes from. You choose which checks are on.</p>
+      <p className="mt-2 max-w-[68ch] text-body text-muted">Each requirement becomes a check the Company agent applies to every project. When a drawing fails one, the issue quotes the line it comes from. You choose which checks are on.</p>
       <ul className="mt-6 grid gap-4 md:grid-cols-3">
         {EXAMPLES.map((k) => (
           <li key={k.title} className="flex gap-4 rounded-card border border-rule bg-surface px-5 py-4 md:flex-col md:gap-3">
@@ -159,8 +159,8 @@ function EmptyRequirements() {
               <KindIcon kind={k.kind} size={20} />
             </span>
             <span className="min-w-0">
-              <span className="block text-[16px] leading-6 font-semibold text-ink">{k.title}</span>
-              <span className="mt-1 block text-[15px] leading-snug text-muted">{k.example}</span>
+              <span className="block text-body font-semibold text-ink">{k.title}</span>
+              <span className="mt-1 block text-secondary text-muted">{k.example}</span>
             </span>
           </li>
         ))}
@@ -194,7 +194,7 @@ export function RequirementsTab({ workspaceId, onRead }: { workspaceId: string; 
             <h2 id="requirement-files" className="label-caps">
               Requirement documents
             </h2>
-            <span className="text-[14px] text-muted tabular-nums" aria-live="polite">
+            <span className="text-secondary text-muted tabular-nums" aria-live="polite">
               {working ? `${working} being read, ` : ""}
               {list.length} {list.length === 1 ? "file" : "files"}
             </span>
@@ -214,7 +214,7 @@ export function RequirementsTab({ workspaceId, onRead }: { workspaceId: string; 
               );
             })}
           </ul>
-          <p className="mt-3 flex items-start gap-2 text-[14px] leading-snug text-muted">
+          <p className="mt-3 flex items-start gap-2 text-secondary text-muted">
             <Icon.Info size={16} className="mt-0.5 shrink-0 text-faint" />A project can switch a whole file off in its Knowledge panel; a check switched off here is off in every project.
           </p>
         </section>

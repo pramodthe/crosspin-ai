@@ -15,7 +15,7 @@ import { MarketingNav } from "@/components/marketing/MarketingNav";
 
 export default function Landing() {
   return (
-    <div data-theme="light" className="min-h-dvh overflow-x-clip bg-white text-ink [color-scheme:light]">
+    <div data-theme="light" className="scale-marketing min-h-dvh overflow-x-clip bg-white text-ink [color-scheme:light]">
       <MarketingNav />
 
       <main>
@@ -24,7 +24,7 @@ export default function Landing() {
             <h1 id="hero-title" className="text-hero mx-auto max-w-[14ch] text-balance text-ink">
               Review the set before you issue it
             </h1>
-            <p className="mx-auto mt-6 max-w-[40rem] text-[18px] leading-[1.6] text-pretty text-muted sm:text-[20px]">
+            <p className="mx-auto mt-6 max-w-[40rem] text-card-title text-pretty text-muted">
               Mark up PDF sheets at true scale, overlay disciplines on their gridlines, track every issue to resolution — with AI reviewers checking the whole set alongside you.
             </p>
             <div className="mt-9">

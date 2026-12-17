@@ -43,7 +43,7 @@ function StatusMark({ item }: { item: ChecklistRule }) {
     case "issues":
       return (
         <span role="img" aria-label={`${item.issueCount} issues`} className={box}>
-          <span className={cn("flex h-6 min-w-6 items-center justify-center rounded-[7px] px-1.5 text-[13px] font-semibold tabular-nums", item.openCount > 0 ? "bg-ai-soft text-[#7e22ce] dark:text-ai-from" : "bg-sunken text-muted")}>{item.issueCount}</span>
+          <span className={cn("flex h-6 min-w-6 items-center justify-center rounded-[7px] px-1.5 text-compact font-semibold tabular-nums", item.openCount > 0 ? "bg-markup-soft text-markup" : "bg-sunken text-muted")}>{item.issueCount}</span>
         </span>
       );
     case "not_completed":
@@ -81,9 +81,9 @@ function RuleRow({ item, projectId, index }: { item: ChecklistRule; projectId: s
   const company = isCompanyRule(rule);
   const text = (
     <>
-      <span className={cn("block text-[16px] leading-6", (rule.enabled && rule.source_enabled !== false) || !rule.confirmed ? "text-ink" : "text-muted")}>{rule.text}</span>
+      <span className={cn("block text-body", (rule.enabled && rule.source_enabled !== false) || !rule.confirmed ? "text-ink" : "text-muted")}>{rule.text}</span>
       {company ? (
-        <span className="mt-1 flex min-w-0 items-center gap-1.5 text-[13px] leading-5 text-muted" title="A rule of your company library. Confirming it or switching it off applies to every project.">
+        <span className="mt-1 flex min-w-0 items-center gap-1.5 text-compact text-muted" title="A rule of your company library. Confirming it or switching it off applies to every project.">
           <span className="inline-flex h-5 shrink-0 items-center gap-1 rounded-full bg-accent-soft px-2 font-medium text-accent">
             <Icon.Library size={12} />
             Company
@@ -91,16 +91,16 @@ function RuleRow({ item, projectId, index }: { item: ChecklistRule; projectId: s
           {rule.source_document_name ? <span className="min-w-0 truncate">{rule.source_document_name}{rule.source_page != null ? `, page ${rule.source_page}` : ""}</span> : null}
         </span>
       ) : null}
-      <span className={cn("mt-1 flex items-center gap-1.5 text-[15px] leading-[22px]", warn ? "text-warn" : "text-muted")}>
+      <span className={cn("mt-0.5 flex items-center gap-1 text-meta", warn ? "text-warn" : "text-muted")}>
         {line}
-        {expandable ? <Icon.ChevronDown size={16} className={cn("text-faint transition-transform", open && "rotate-180")} /> : null}
+        {expandable ? <Icon.ChevronDown size={14} className={cn("text-faint transition-transform", open && "rotate-180")} /> : null}
       </span>
     </>
   );
 
   return (
     <li className="border-b border-rule last:border-b-0">
-      <div className="flex items-start gap-2 py-4 pr-1 pl-5">
+      <div className="flex items-start gap-2 py-2.5 pr-1 pl-4">
         {expandable ? (
           <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="min-w-0 flex-1 text-left">
             {text}
@@ -133,13 +133,13 @@ function RuleRow({ item, projectId, index }: { item: ChecklistRule; projectId: s
         )}
       </div>
       {!rule.confirmed ? (
-        <div className="pr-5 pb-4 pl-5">
+        <div className="pr-4 pb-3 pl-4">
           <ConfirmRule rule={rule} actions={actions} />
         </div>
       ) : null}
-      {actions.error ? <ErrorText className="mx-5 mb-4">{actions.error}</ErrorText> : null}
+      {actions.error ? <ErrorText className="mx-4 mb-3">{actions.error}</ErrorText> : null}
       {open && expandable ? (
-        <ul className="space-y-2.5 px-4 pb-4">
+        <ul className="space-y-1.5 px-4 pb-3">
           {item.issues.map((f) => (
             <li key={f.id}>
               <IssueTile finding={f} sheets={issueSheets(f, index)} selected={f.id === selectedId} />
@@ -158,21 +158,21 @@ function OtherIssues({ group, index }: { group: ChecklistGroup; index: Map<strin
   const n = group.otherIssues.length;
   return (
     <li className="border-b border-rule last:border-b-0">
-      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex w-full items-start gap-2 py-4 pr-9 pl-5 text-left">
+      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex w-full items-start gap-2 py-2.5 pr-9 pl-4 text-left">
         <span className="min-w-0 flex-1">
-          <span className="block text-[16px] leading-6 text-ink">{group.agentId === "cross-discipline" ? "A change on one sheet agrees with the sheets it links to" : "Issues outside the listed rules"}</span>
-          <span className="mt-1 flex items-center gap-1.5 text-[15px] leading-[22px] text-muted">
+          <span className="block text-body text-ink">{group.agentId === "cross-discipline" ? "A change on one sheet agrees with the sheets it links to" : "Issues outside the listed rules"}</span>
+          <span className="mt-0.5 flex items-center gap-1 text-meta text-muted">
             {n} {n === 1 ? "issue" : "issues"}
             {openCount < n ? `, ${openCount} open` : ""}
-            <Icon.ChevronDown size={16} className={cn("text-faint transition-transform", open && "rotate-180")} />
+            <Icon.ChevronDown size={14} className={cn("text-faint transition-transform", open && "rotate-180")} />
           </span>
         </span>
         <span className="flex size-7 shrink-0 items-center justify-center">
-          <span className={cn("flex h-6 min-w-6 items-center justify-center rounded-[7px] px-1.5 text-[13px] font-semibold tabular-nums", openCount ? "bg-ai-soft text-[#7e22ce] dark:text-ai-from" : "bg-sunken text-muted")}>{n}</span>
+          <span className={cn("flex h-6 min-w-6 items-center justify-center rounded-[7px] px-1.5 text-compact font-semibold tabular-nums", openCount ? "bg-markup-soft text-markup" : "bg-sunken text-muted")}>{n}</span>
         </span>
       </button>
       {open ? (
-        <ul className="space-y-2.5 px-4 pb-4">
+        <ul className="space-y-1.5 px-4 pb-3">
           {group.otherIssues.map((f) => (
             <li key={f.id}>
               <IssueTile finding={f} sheets={issueSheets(f, index)} selected={f.id === selectedId} />
@@ -190,14 +190,14 @@ function Group({ group, projectId, index }: { group: ChecklistGroup; projectId: 
   const empty = n === 0 && group.otherIssues.length === 0;
   return (
     <section className="border-b border-rule last:border-b-0">
-      <header className="flex items-center gap-3 bg-surface-2 px-5 py-3">
+      <header className="flex items-center gap-3 bg-surface-2 px-4 py-3">
         <AgentAvatar id={group.agentId} name={group.name} colour={group.colour} size={24} muted={excluded} labelled={false} />
-        <h3 className="min-w-0 flex-1 truncate text-[15px] font-semibold">{group.name}</h3>
+        <h3 className="min-w-0 flex-1 truncate text-secondary font-semibold">{group.name}</h3>
         {excluded ? <Chip>Not included</Chip> : null}
-        <span className="shrink-0 text-[14px] text-muted tabular-nums">{n ? `${n} ${n === 1 ? "rule" : "rules"}` : "No rules"}</span>
+        <span className="shrink-0 text-secondary text-muted tabular-nums">{n ? `${n} ${n === 1 ? "rule" : "rules"}` : "No rules"}</span>
       </header>
       {empty ? (
-        <p className="px-5 py-4 text-[15px] leading-relaxed text-muted">
+        <p className="px-4 py-2.5 text-secondary text-muted">
           {group.agentId === "company-assistant"
             ? "No rules yet. Add your practice's checklist to Company knowledge and this agent checks the set against it."
             : group.agentId === "cross-discipline"
@@ -213,7 +213,7 @@ function Group({ group, projectId, index }: { group: ChecklistGroup; projectId: 
           {group.otherIssues.length ? <OtherIssues group={group} index={index} /> : null}
         </ul>
       )}
-      {!empty && group.notes.length ? <p className="px-5 pb-4 text-[14px] leading-snug text-muted">Latest run: {group.notes.join("; ")}.</p> : null}
+      {!empty && group.notes.length ? <p className="px-4 pb-3 text-secondary text-muted">Latest run: {group.notes.join("; ")}.</p> : null}
     </section>
   );
 }
@@ -248,7 +248,7 @@ export function ChecklistView({ project }: { project: ProjectDetail }) {
         {lists.isPending || agents.isPending ? (
           <LoadingLine>Loading the checklist</LoadingLine>
         ) : lists.isError ? (
-          <ErrorText className="m-5">{errorMessage(lists.error)}</ErrorText>
+          <ErrorText className="m-4">{errorMessage(lists.error)}</ErrorText>
         ) : groups.length === 0 ? (
           <EmptyState icon={<Icon.Checklist />} title="No rules yet">
             Add your practice&rsquo;s checklist to Company knowledge to start.
@@ -256,14 +256,14 @@ export function ChecklistView({ project }: { project: ProjectDetail }) {
         ) : (
           <>
             {!newest ? (
-              <div className="flex items-center justify-between gap-3 border-b border-rule px-5 py-4">
-                <p className="text-[15px] leading-snug text-muted">Not run yet. Run the review to check each rule against the set.</p>
-                <Button variant="success" size="sm" onClick={startReview} busy={running} disabled={project.sheets.length === 0}>
+              <div className="flex items-center justify-between gap-3 border-b border-rule px-4 py-2.5">
+                <p className="text-secondary text-muted">Not run yet. Run the review to check each rule against the set.</p>
+                <Button variant="primary" size="sm" onClick={startReview} busy={running} disabled={project.sheets.length === 0}>
                   Run review
                 </Button>
               </div>
             ) : summary.passed || summary.issues || summary.notCompleted ? (
-              <p className="border-b border-rule px-5 py-3 text-[14px] text-muted tabular-nums">
+              <p className="border-b border-rule px-4 py-3 text-secondary text-muted tabular-nums">
                 {[summary.passed ? `${summary.passed} passed` : null, summary.issues ? `${summary.issues} with issues` : null, summary.notCompleted ? `${summary.notCompleted} not completed` : null, summary.notRun ? `${summary.notRun} not run` : null].filter(Boolean).join(", ")}
               </p>
             ) : null}

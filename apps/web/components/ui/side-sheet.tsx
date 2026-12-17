@@ -61,7 +61,7 @@ export function SideSheet({
         className={cn("drc-pop-in flex h-full w-full max-w-[460px] flex-col border-l border-rule bg-surface shadow-pop outline-none", className)}
       >
         <div className="flex min-h-16 shrink-0 items-center gap-3 border-b border-rule py-3 pr-3 pl-6">
-          <div className="min-w-0 flex-1">{header ?? <h2 className="truncate text-[18px] font-semibold text-ink">{title}</h2>}</div>
+          <div className="min-w-0 flex-1">{header ?? <h2 className="truncate text-card-title font-semibold text-ink">{title}</h2>}</div>
           <IconButton label="Close" onClick={onClose}>
             <Icon.Close />
           </IconButton>

@@ -61,7 +61,7 @@ export function Wordmark({ size = 24, className, textClassName }: { size?: numbe
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <BrandMark size={size} />
-      <span className={cn("text-[17px] leading-none font-semibold tracking-[-0.01em] whitespace-nowrap text-ink", textClassName)}>Crosspin AI</span>
+      <span className={cn("text-body leading-none font-semibold tracking-[-0.01em] whitespace-nowrap text-ink", textClassName)}>Crosspin AI</span>
     </span>
   );
 }

@@ -29,9 +29,9 @@ export default function OverlayControls({ overlay, baseRev, otherRev, onOpacity,
   ];
   const scaleOff = Math.abs(a.scale_factor - 1) > 0.02;
   return (
-    <section aria-label="Overlay" className="pointer-events-auto w-[288px] max-w-full rounded-float bg-surface p-4 text-[12.5px] text-ink shadow-float dark:ring-1 dark:ring-rule">
+    <section aria-label="Overlay" className="pointer-events-auto w-[288px] max-w-full rounded-float bg-surface p-4 text-meta text-ink shadow-float dark:ring-1 dark:ring-rule">
       <div className="flex items-center justify-between">
-        <h2 className="text-[15px] font-semibold leading-tight">Overlay</h2>
+        <h2 className="text-secondary font-semibold leading-tight">Overlay</h2>
         <Tip label="Close the overlay" side="bottom" align="end">
           <button type="button" onClick={onClose} aria-label="Close the overlay" className="-mr-1.5 -mt-1 flex size-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-sunken hover:text-ink">
             <CloseIcon />
@@ -83,7 +83,7 @@ export default function OverlayControls({ overlay, baseRev, otherRev, onOpacity,
         {a.warning ? <p className="mt-2 rounded-control bg-warn-soft px-2.5 py-1.5 text-warn">{a.warning}</p> : null}
       </div>
 
-      <button type="button" onClick={onRealign} className="mt-3 h-8 w-full rounded-control border border-rule-strong text-[12.5px] font-medium text-ink transition-colors hover:bg-sunken">
+      <button type="button" onClick={onRealign} className="mt-3 h-8 w-full rounded-control border border-rule-strong text-meta font-medium text-ink transition-colors hover:bg-sunken">
         {a.needs_manual_points ? "Pick points to line up" : "Line up by picking points"}
       </button>
     </section>

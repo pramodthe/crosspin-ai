@@ -173,13 +173,13 @@ export function GraphView({ graph, onOpen, hint, className }: GraphViewProps) {
       <div className="mt-3 flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-rule pt-3">
         <ul aria-label="What the shapes mean" className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
           {kinds.map((k) => (
-            <li key={k} className="inline-flex items-center gap-1.5 text-[13px] text-ink">
+            <li key={k} className="inline-flex items-center gap-1.5 text-compact text-ink">
               <LegendShape kind={k} />
               {NODE_KIND_LABEL[k]}
             </li>
           ))}
         </ul>
-        <p aria-live="polite" className="min-w-0 text-[13px] leading-snug text-muted">
+        <p aria-live="polite" className="min-w-0 text-compact text-muted">
           {active ? (
             <>
               <span className="font-semibold text-ink">{active.node.label}</span>

@@ -36,7 +36,7 @@ export function FileBadge({ fileName, className }: { fileName: string | null | u
   if (!ext || ext.length > 8 || ext === (fileName ?? "").toUpperCase()) return null;
   const tone = ext === "PDF" ? "bg-danger-soft text-danger" : ext === "XLSX" || ext === "CSV" ? "bg-ok-soft text-ok" : ext === "DOCX" ? "bg-accent-soft text-accent" : "bg-sunken text-muted";
   return (
-    <span aria-hidden className={cn("shrink-0 rounded-[4px] px-1 text-[10px] leading-4 font-bold", tone, className)}>
+    <span aria-hidden className={cn("shrink-0 rounded-[4px] px-1 text-meta leading-4 font-bold", tone, className)}>
       {ext === "MARKDOWN" ? "MD" : ext}
     </span>
   );
@@ -50,9 +50,9 @@ export function FileBadge({ fileName, className }: { fileName: string | null | u
 export function QuoteBlock({ quote, place, fileName, onOpen, clamp = false, className }: { quote: string; place: string; fileName?: string | null; onOpen?: () => void; clamp?: boolean; className?: string }) {
   const body = (
     <>
-      <span className={cn("block border-l-2 border-rule-strong pl-3 text-[15px] leading-[23px] text-ink [overflow-wrap:anywhere]", clamp && "line-clamp-3")}>&ldquo;{quote}&rdquo;</span>
+      <span className={cn("block border-l-2 border-rule-strong pl-3 text-secondary text-ink [overflow-wrap:anywhere]", clamp && "line-clamp-3")}>&ldquo;{quote}&rdquo;</span>
       {place ? (
-        <span className="mt-1 flex min-w-0 items-center gap-1.5 pl-3 text-[13px] leading-5 text-muted">
+        <span className="mt-1 flex min-w-0 items-center gap-1.5 pl-3 text-compact text-muted">
           <span className={cn("min-w-0 truncate", onOpen && "font-medium text-accent group-hover:underline")}>{place}</span>
           <FileBadge fileName={fileName} />
         </span>
@@ -83,8 +83,8 @@ export function CommentBlock({ text, who, where, onOpen, size = "md", clamp = fa
   const body = (
     <span className="flex min-w-0 items-start gap-2">
       <span className="min-w-0 flex-1 border-l-2 border-markup pl-3">
-        <span className={cn("block text-ink [overflow-wrap:anywhere]", small ? "text-[14px] leading-[21px]" : "text-[16px] leading-6", clamp && "line-clamp-3")}>&ldquo;{text}&rdquo;</span>
-        <span className={cn("mt-1 block text-muted", small ? "text-[13px] leading-5" : "text-[14px] leading-5")}>
+        <span className={cn("block text-ink [overflow-wrap:anywhere]", small ? "text-secondary" : "text-body", clamp && "line-clamp-3")}>&ldquo;{text}&rdquo;</span>
+        <span className={cn("mt-1 block text-muted", small ? "text-compact" : "text-secondary leading-5")}>
           <span className="font-medium text-ink/80">{who}</span>
           {where ? <span className="block [overflow-wrap:anywhere]">{where}</span> : null}
         </span>

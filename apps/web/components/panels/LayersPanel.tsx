@@ -56,7 +56,7 @@ function OverlayPicker({ project, activeId }: { project: ProjectDetail; activeId
   if (overlay && overlay.baseSheetRevisionId === activeId) {
     const a = overlay.alignment;
     return (
-      <div className="space-y-2.5 rounded-card bg-surface-2 p-3 text-[13px]">
+      <div className="space-y-2.5 rounded-card bg-surface-2 p-3 text-compact">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="inline-flex items-center gap-1.5 font-semibold">
             <Dot colour={overlay.tints[0]} />
@@ -104,7 +104,7 @@ function OverlayPicker({ project, activeId }: { project: ProjectDetail; activeId
       <Button type="submit" size="sm" busy={align.isPending} disabled={!otherId} className="mt-2">
         Overlay by grid
       </Button>
-      {info ? <p className="mt-2 text-[13px] leading-snug text-warn">{info}</p> : null}
+      {info ? <p className="mt-2 text-compact text-warn">{info}</p> : null}
       <ErrorText className="mt-2">{align.error ? errorMessage(align.error) : null}</ErrorText>
     </form>
   );
@@ -157,7 +157,7 @@ export function LayersPanel({ project }: { project: ProjectDetail }) {
         {layers.length ? (
           layers.map((l) => <Toggle key={l.name} checked={vis[l.name] !== false} onChange={(on) => store().setPdfLayer(activeId, l.name, on)} label={<span className="tabular-nums">{l.name}</span>} />)
         ) : (
-          <p className="px-2 text-[13px] leading-snug text-muted">{labelFor(active) ?? "This sheet"} has no PDF layers. The toggles below still work.</p>
+          <p className="px-2 text-compact text-muted">{labelFor(active) ?? "This sheet"} has no PDF layers. The toggles below still work.</p>
         )}
       </section>
 

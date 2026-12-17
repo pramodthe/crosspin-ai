@@ -81,7 +81,7 @@ export function LoginForm() {
           onChange={(e) => setPassword(e.target.value)}
           error={errors.password}
           aside={
-            <DisabledAction reason="Not available yet" className="rounded-[4px] text-[14px] font-medium text-faint">
+            <DisabledAction reason="Not available yet" className="rounded-[4px] text-secondary font-medium text-faint">
               Forgot password?
             </DisabledAction>
           }

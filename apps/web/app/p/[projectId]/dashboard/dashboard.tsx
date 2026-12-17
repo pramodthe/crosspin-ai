@@ -31,8 +31,8 @@ export function ProjectDashboard({ projectId }: { projectId: string }) {
       <div className="flex h-dvh flex-col bg-paper text-ink">
         <AppHeader workspaceId={null} active="dashboard" />
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-          <h1 className="text-[32px] leading-tight font-semibold tracking-[-0.02em]">{notFound ? "This project was not found" : "The project could not be loaded"}</h1>
-          <p className="max-w-[46ch] text-[16px] leading-relaxed text-muted">
+          <h1 className="text-page-title font-semibold tracking-[-0.02em]">{notFound ? "This project was not found" : "The project could not be loaded"}</h1>
+          <p className="max-w-[46ch] text-body text-muted">
             {notFound ? "Check the link. Project links cannot be guessed, so a typo leads nowhere." : `${project.error instanceof Error ? project.error.message : "Unknown error"}. Check that the API is running, then try again.`}
           </p>
           <div className="mt-3 flex gap-2">

@@ -32,7 +32,7 @@ import { RunReviewButton } from "./RunReviewButton";
 
 /** A quiet trigger for the bar's menus: text and a chevron, a soft fill on hover. */
 const TRIGGER =
-  "flex h-10 min-w-0 items-center gap-1.5 rounded-control px-2.5 text-left transition-colors duration-100 hover:bg-sunken aria-expanded:bg-sunken";
+  "flex h-8 min-w-0 items-center gap-1.5 rounded-control px-2 text-left transition-colors duration-100 hover:bg-sunken aria-expanded:bg-sunken";
 
 function ProjectMenu({ project }: { project: ProjectDetail }) {
   const router = useRouter();
@@ -46,8 +46,8 @@ function ProjectMenu({ project }: { project: ProjectDetail }) {
       className="w-[300px]"
       trigger={(props) => (
         <button {...props} type="button" className={cn(TRIGGER, "hidden max-w-[min(420px,30vw)] shrink sm:flex")} title={p.name}>
-          <span className="min-w-0 truncate text-[16px] font-semibold text-ink">{p.name}</span>
-          {p.is_demo ? <span className="hidden shrink-0 rounded-full bg-sunken px-2 py-0.5 text-[12px] font-medium text-muted lg:inline">Sample</span> : null}
+          <span className="min-w-0 truncate text-secondary font-semibold text-ink">{p.name}</span>
+          {p.is_demo ? <span className="hidden shrink-0 rounded-full bg-sunken px-2 py-0.5 text-meta font-medium text-muted lg:inline">Sample</span> : null}
           <Icon.ChevronDown size={16} className="shrink-0 text-muted" />
         </button>
       )}
@@ -101,17 +101,17 @@ function SheetMenu({ project, onUpload }: { project: ProjectDetail; onUpload: ()
       className="w-[min(440px,calc(100vw-16px))]"
       trigger={(props) => (
         <button {...props} type="button" className={cn(TRIGGER, "max-w-[min(420px,52vw)]")} aria-label={number ? `${number}: choose a sheet` : "Choose a sheet"}>
-          <Icon.Sheets size={18} className="shrink-0 text-muted" />
+          <Icon.Sheets size={16} className="shrink-0 text-muted" />
           {number ? (
             <span className="flex min-w-0 items-baseline gap-2">
-              <span className="shrink-0 text-[16px] font-semibold text-ink">{number}</span>
-              {title ? <span className="hidden truncate text-[15px] text-muted md:inline">{title}</span> : null}
+              <span className="shrink-0 text-secondary font-semibold text-ink">{number}</span>
+              {title ? <span className="hidden truncate text-secondary text-muted md:inline">{title}</span> : null}
             </span>
           ) : (
-            <span className="text-[15px] font-medium text-muted">{project.sheets.length ? "Choose a sheet" : "No sheets yet"}</span>
+            <span className="text-secondary font-medium text-muted">{project.sheets.length ? "Choose a sheet" : "No sheets yet"}</span>
           )}
           {openHere ? (
-            <span className="ml-0.5 hidden h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-markup px-1.5 text-[12px] font-semibold text-white tabular-nums sm:inline-flex" aria-label={`${openHere} open issues on this sheet`}>
+            <span className="ml-0.5 hidden h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-markup px-1 text-[10px] leading-none font-semibold text-white tabular-nums sm:inline-flex" aria-label={`${openHere} open issues on this sheet`}>
               {openHere}
             </span>
           ) : null}
@@ -144,7 +144,7 @@ function RevisionMenu({ project }: { project: ProjectDetail }) {
   const label = active.revision.revision ? `Rev ${active.revision.revision}` : "No revision";
   const latest = sheet ? currentRevision(sheet) : null;
   if (revisions.length < 2) {
-    return <span className="hidden h-10 shrink-0 items-center px-2 text-[15px] text-muted tabular-nums sm:flex">{label}</span>;
+    return <span className="hidden h-8 shrink-0 items-center px-2 text-secondary text-muted tabular-nums sm:flex">{label}</span>;
   }
   return (
     <Menu
@@ -152,7 +152,7 @@ function RevisionMenu({ project }: { project: ProjectDetail }) {
       className="w-[240px]"
       trigger={(props) => (
         <button {...props} type="button" className={cn(TRIGGER, "shrink-0")}>
-          <span className="text-[15px] font-medium text-ink tabular-nums">{label}</span>
+          <span className="text-secondary font-medium text-ink tabular-nums">{label}</span>
           <Icon.ChevronDown size={16} className="shrink-0 text-muted" />
         </button>
       )}
@@ -187,16 +187,16 @@ export function ProjectBar({ project, onUpload, onChangeName }: ProjectBarProps)
   const p = project.project;
   const back = p.workspace_id ? `/w/${p.workspace_id}` : "/";
   return (
-    <header className="relative z-20 flex h-16 shrink-0 items-center gap-1 border-b border-rule bg-surface pr-3 pl-2 sm:gap-2 sm:pr-4 sm:pl-3">
+    <header className="relative z-20 flex h-12 shrink-0 items-center gap-1 border-b border-rule bg-surface pr-3 pl-2">
       {/* The canvas has no page title of its own: the project's name is its heading. */}
       <h1 className="sr-only">{p.name}</h1>
       <Tooltip label={p.workspace_id ? "All projects" : "Start page"}>
-        <Link href={back} aria-label={p.workspace_id ? "Back to all projects" : "Back to the start page"} className="flex size-10 shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:bg-sunken hover:text-ink">
-          <Icon.ArrowLeft />
+        <Link href={back} aria-label={p.workspace_id ? "Back to all projects" : "Back to the start page"} className="flex size-8 shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:bg-sunken hover:text-ink">
+          <Icon.ArrowLeft size={18} />
         </Link>
       </Tooltip>
       <ProjectMenu project={project} />
-      <span aria-hidden className="hidden h-6 w-px shrink-0 bg-rule sm:block" />
+      <span aria-hidden className="mx-1 hidden h-5 w-px shrink-0 bg-rule sm:block" />
       <SheetMenu project={project} onUpload={onUpload} />
       <RevisionMenu project={project} />
 
@@ -206,7 +206,7 @@ export function ProjectBar({ project, onUpload, onChangeName }: ProjectBarProps)
         <HeaderAgents projectId={p.id} />
       </div>
       <AccountMenu onChangeName={onChangeName} workspaceId={p.workspace_id ?? null} />
-      <span className="ml-1 sm:ml-2">
+      <span className="ml-2">
         <RunReviewButton projectId={p.id} onCanvas />
       </span>
     </header>

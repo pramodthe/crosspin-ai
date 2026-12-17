@@ -121,31 +121,31 @@ function LessonCard({ lesson, showProject, defaultOpen }: { lesson: LessonOut; s
 
   return (
     <li id={`lesson-${lesson.id}`} className={cn("scroll-mt-4 overflow-hidden outline-none", open ? "ai-border rounded-card shadow-none" : "rounded-card border border-rule bg-surface", archived && !open && "opacity-70")}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex w-full items-start gap-3 px-5 pt-4 pb-1 text-left">
-        <span className="min-w-0 flex-1 text-[17px] leading-[25px] font-medium text-ink [overflow-wrap:anywhere]">{lesson.title}</span>
-        {isNew ? <span className="mt-0.5 inline-flex h-6 shrink-0 items-center rounded-full bg-accent-soft px-2.5 text-[13px] font-medium text-accent">New</span> : null}
-        {archived ? <span className="mt-0.5 inline-flex h-6 shrink-0 items-center rounded-full bg-sunken px-2.5 text-[13px] font-medium text-muted">Archived</span> : null}
+      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex w-full items-start gap-3 px-4 pt-3 pb-1 text-left">
+        <span className="min-w-0 flex-1 text-body font-medium text-ink [overflow-wrap:anywhere]">{lesson.title}</span>
+        {isNew ? <span className="mt-0.5 inline-flex h-6 shrink-0 items-center rounded-full bg-accent-soft px-2.5 text-compact font-medium text-accent">New</span> : null}
+        {archived ? <span className="mt-0.5 inline-flex h-6 shrink-0 items-center rounded-full bg-sunken px-2.5 text-compact font-medium text-muted">Archived</span> : null}
         <Icon.ChevronDown size={20} className={cn("mt-0.5 shrink-0 text-muted transition-transform", open && "rotate-180")} />
       </button>
 
       {!open ? (
         // Two lines of what happened, fading out, as in the reference.
-        <p className="line-clamp-2 px-5 pb-4 text-[16px] leading-6 text-muted [mask-image:linear-gradient(to_bottom,black_40%,transparent)] [overflow-wrap:anywhere]">{lesson.body || lesson.takeaways.join(" ")}</p>
+        <p className="line-clamp-2 px-4 pb-3 text-body text-muted [mask-image:linear-gradient(to_bottom,black_40%,transparent)] [overflow-wrap:anywhere]">{lesson.body || lesson.takeaways.join(" ")}</p>
       ) : editing ? (
-        <div className="px-5 pb-5">
+        <div className="px-4 pb-5">
           <EditLesson lesson={lesson} onDone={() => setEditing(false)} />
         </div>
       ) : (
-        <div className="px-5 pb-5">
-          {from.length ? <p className="text-[14px] leading-5 text-muted">{from.join(", ")}</p> : null}
-          {lesson.body ? <p className="mt-2.5 text-[16px] leading-[26px] whitespace-pre-line text-ink [overflow-wrap:anywhere]">{lesson.body}</p> : null}
+        <div className="px-4 pb-5">
+          {from.length ? <p className="text-secondary leading-5 text-muted">{from.join(", ")}</p> : null}
+          {lesson.body ? <p className="mt-2.5 text-body whitespace-pre-line text-ink [overflow-wrap:anywhere]">{lesson.body}</p> : null}
           {lesson.source_documents.length ? (
-            <p className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] text-muted">
+            <p className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-secondary text-muted">
               Quotes
               {lesson.source_documents.map((d) => (
                 <a key={d.id} href={d.file_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline">
                   <span className="max-w-[220px] truncate">{d.file_name}</span>
-                  <span aria-hidden className="rounded-[4px] bg-danger-soft px-1 text-[10px] leading-4 font-bold text-danger">
+                  <span aria-hidden className="rounded-[4px] bg-danger-soft px-1 text-meta leading-4 font-bold text-danger">
                     PDF
                   </span>
                 </a>
@@ -154,10 +154,10 @@ function LessonCard({ lesson, showProject, defaultOpen }: { lesson: LessonOut; s
           ) : null}
           {lesson.takeaways.length ? (
             <div className="mt-4 rounded-control bg-surface-2 px-4 py-3.5">
-              <p className="text-[16px] font-medium text-ink">Key takeaways</p>
-              <ul className="mt-2 list-disc space-y-1.5 pl-5 marker:text-muted">
+              <p className="text-body font-medium text-ink">Key takeaways</p>
+              <ul className="mt-2 list-disc space-y-1.5 pl-4 marker:text-muted">
                 {lesson.takeaways.map((t, i) => (
-                  <li key={i} className="text-[15px] leading-[23px] text-ink [overflow-wrap:anywhere]">
+                  <li key={i} className="text-secondary text-ink [overflow-wrap:anywhere]">
                     {t}
                   </li>
                 ))}
@@ -166,7 +166,7 @@ function LessonCard({ lesson, showProject, defaultOpen }: { lesson: LessonOut; s
           ) : null}
 
           {rule ? (
-            <p className="mt-3 flex gap-2 rounded-control bg-ok-soft px-3.5 py-2.5 text-[14px] leading-snug text-ok">
+            <p className="mt-3 flex gap-2 rounded-control bg-ok-soft px-3.5 py-2.5 text-secondary text-ok">
               <Icon.Check size={16} className="mt-0.5 shrink-0" strokeWidth={2.25} />
               <span className="min-w-0">Added as a rule to confirm: &ldquo;{rule.text}&rdquo; Confirm it in the project&rsquo;s Checklist before reviews use it.</span>
             </p>
@@ -256,7 +256,7 @@ export function LessonsSection({ scope, projectIds, showProject = true, compact 
   return (
     <section aria-label="Lessons learned" className={className}>
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <h3 className={cn("label-caps", !compact && "text-[13px]")}>
+        <h3 className={cn("label-caps", !compact && "text-compact")}>
           Lessons learned{newCount ? <span className="ml-2 text-accent normal-case tracking-normal">{newCount} new</span> : null}
         </h3>
         <Button size="sm" variant="ghost" busy={find.isPending} disabled={!projectIds.length} onClick={() => find.mutate()} title={projectIds.length ? undefined : "There is no project to look through yet"} className="-mr-2 text-accent hover:text-accent">
@@ -264,13 +264,13 @@ export function LessonsSection({ scope, projectIds, showProject = true, compact 
           Find lessons
         </Button>
       </div>
-      {found ? <p className="mt-2 rounded-control bg-surface-2 px-3.5 py-2.5 text-[14px] leading-snug text-ink">{found}</p> : null}
+      {found ? <p className="mt-2 rounded-control bg-surface-2 px-3.5 py-2.5 text-secondary text-ink">{found}</p> : null}
       <ErrorText className="mt-2">{find.error ? `${errorMessage(find.error)}. No lessons were proposed.` : null}</ErrorText>
 
       {lessons.isPending ? (
         <div aria-busy="true" aria-label="Loading lessons" className="mt-3 space-y-3">
           {[0, 1].map((i) => (
-            <div key={i} className="rounded-card border border-rule px-5 py-4">
+            <div key={i} className="rounded-card border border-rule px-4 py-2.5">
               <Skeleton className="h-4 w-1/2" />
               <Skeleton className="mt-3 h-3 w-full" />
               <Skeleton className="mt-1.5 h-3 w-3/4" />
@@ -286,12 +286,12 @@ export function LessonsSection({ scope, projectIds, showProject = true, compact 
           ))}
         </ul>
       ) : (
-        <p className="mt-3 rounded-card border border-dashed border-rule-strong px-5 py-4 text-[15px] leading-relaxed text-muted">
+        <p className="mt-3 rounded-card border border-dashed border-rule-strong px-4 py-2.5 text-secondary text-muted">
           No lessons yet. Once issues have been resolved or dismissed, press Find lessons: it groups them by rule and proposes what to remember next time. Each proposal waits here for you to accept or archive it.
         </p>
       )}
       {archivedCount ? (
-        <button type="button" aria-expanded={showArchived} onClick={() => setShowArchived((v) => !v)} className="mt-2 -ml-2 h-9 rounded-control px-2 text-[14px] font-medium text-muted transition-colors hover:bg-sunken hover:text-ink">
+        <button type="button" aria-expanded={showArchived} onClick={() => setShowArchived((v) => !v)} className="mt-2 -ml-2 h-9 rounded-control px-2 text-secondary font-medium text-muted transition-colors hover:bg-sunken hover:text-ink">
           {showArchived ? "Hide archived lessons" : `Show ${archivedCount} archived ${archivedCount === 1 ? "lesson" : "lessons"}`}
         </button>
       ) : null}

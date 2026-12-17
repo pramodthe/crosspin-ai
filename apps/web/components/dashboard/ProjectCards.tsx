@@ -24,8 +24,8 @@ import { Skeleton, useMeasuredWidth } from "./parts";
 
 type TriggerProps = Parameters<ComponentProps<typeof Popover>["trigger"]>[0];
 
-const PREVIEW_H = 208; // the backdrop the first sheet sits on
-const PREVIEW_PAD = 24;
+const PREVIEW_H = 132; // the backdrop the first sheet sits on
+const PREVIEW_PAD = 14;
 
 /** The first sheet of a project on a canvas-grey backdrop, sized to fit; a quiet note when there is no sheet yet. */
 function FirstSheet({ projectId, sheetCount }: { projectId: string; sheetCount: number }) {
@@ -38,23 +38,23 @@ function FirstSheet({ projectId, sheetCount }: { projectId: string; sheetCount: 
   const thumbW = Math.max(0, Math.floor(Math.min(width - PREVIEW_PAD * 2, (PREVIEW_H - PREVIEW_PAD * 2) / ratio)));
 
   return (
-    <div ref={ref} className="relative flex items-center justify-center overflow-hidden rounded-t-[13px] border-b border-rule bg-canvas" style={{ height: PREVIEW_H }}>
+    <div ref={ref} className="relative flex items-center justify-center overflow-hidden rounded-t-[9px] border-b border-rule bg-canvas" style={{ height: PREVIEW_H }}>
       {project.isPending && sheetCount > 0 ? (
-        <Skeleton className="h-[70%] w-[64%] rounded-[4px]" />
+        <Skeleton className="h-[70%] w-[64%] rounded-[3px]" />
       ) : revision && thumbW > 0 ? (
         <span className="rounded-[3px] shadow-sheet">
           <SheetThumb revision={revision} width={thumbW} className="!rounded-[3px] !border-0" />
         </span>
       ) : (
-        <span className="flex flex-col items-center gap-2 text-center text-[15px] text-muted">
-          <span className="flex size-11 items-center justify-center rounded-full border border-rule bg-surface text-faint">
-            <Icon.Upload size={20} />
+        <span className="flex flex-col items-center gap-1.5 text-center text-meta text-muted">
+          <span className="flex size-8 items-center justify-center rounded-full border border-rule bg-surface text-faint">
+            <Icon.Upload size={16} />
           </span>
           {project.isError ? "The preview could not be loaded" : "No sheets yet"}
         </span>
       )}
       {first ? (
-        <span className="absolute bottom-3 left-3 rounded-full bg-surface/95 px-2.5 py-0.5 text-[13px] font-medium text-muted shadow-[0_0_0_1px_var(--rule)]">{first.sheet_number}</span>
+        <span className="absolute bottom-2 left-2 rounded-[5px] bg-surface/95 px-1.5 py-px text-meta font-medium text-muted shadow-[0_0_0_1px_var(--rule)]">{first.sheet_number}</span>
       ) : null}
     </div>
   );
@@ -65,31 +65,33 @@ function ProjectCard({ project }: { project: ProjectSummary }) {
   return (
     <li className="group relative flex min-w-0 flex-col rounded-card border border-rule bg-surface transition-[border-color,box-shadow] hover:border-rule-strong hover:shadow-float">
       <FirstSheet projectId={project.id} sheetCount={project.sheet_count} />
-      <div className="flex flex-1 flex-col px-5 pt-4 pb-4">
+      <div className="flex flex-1 flex-col px-3 pt-2.5 pb-2.5">
         <div className="flex items-start gap-2">
-          <h3 className="min-w-0 flex-1 text-[18px] leading-[26px] font-semibold text-ink">
+          <h3 className="min-w-0 flex-1 text-secondary font-semibold text-ink">
             {/* The whole card opens the project; the link's hit area is stretched over it. */}
-            <Link href={`/p/${project.id}`} className="line-clamp-2 rounded-[4px] [overflow-wrap:anywhere] after:absolute after:inset-0 after:rounded-card">
+            <Link href={`/p/${project.id}`} className="line-clamp-1 rounded-[4px] [overflow-wrap:anywhere] after:absolute after:inset-0 after:rounded-card" title={project.name}>
               {project.name}
             </Link>
           </h3>
-          {project.is_demo ? (
-            <Chip className="mt-0.5" title="A made-up house with planted errors">
-              Sample
-            </Chip>
-          ) : null}
+          {project.is_demo ? <Chip title="A made-up house with planted errors">Sample</Chip> : null}
         </div>
-        <p className="mt-2 flex items-center gap-2 text-[15px] text-ink">
-          <span aria-hidden className={cn("size-2 shrink-0 rounded-full", open ? "bg-markup" : "bg-ok")} />
-          {open ? `${formatCount(open)} open ${open === 1 ? "issue" : "issues"}` : "Nothing open"}
+        <p className="mt-1 flex items-center gap-1.5 text-meta text-muted tabular-nums">
+          <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", open ? "bg-markup" : "bg-ok")} />
+          <span className={open ? "font-medium text-ink" : undefined}>{open ? `${formatCount(open)} open` : "Nothing open"}</span>
+          <span aria-hidden>·</span>
+          <span>
+            {formatCount(project.sheet_count)} {project.sheet_count === 1 ? "sheet" : "sheets"}
+          </span>
         </p>
-        <p className="mt-1 text-[14px] text-muted tabular-nums">
-          {project.last_review_at ? `Reviewed ${formatWhen(project.last_review_at)}` : "Not reviewed yet"}, {formatCount(project.sheet_count)} {project.sheet_count === 1 ? "sheet" : "sheets"}
-        </p>
-        <div className="mt-auto flex justify-end pt-3">
-          <Link href={`/p/${project.id}/dashboard`} className="relative z-[1] -mr-2 -mb-1 inline-flex h-9 items-center gap-1.5 rounded-control px-2 text-[14px] font-medium text-muted transition-colors hover:bg-sunken hover:text-ink">
-            <Icon.Dashboard size={16} />
-            Dashboard
+        <div className="mt-1.5 flex items-center justify-between gap-2">
+          <p className="min-w-0 truncate text-meta text-muted tabular-nums">{project.last_review_at ? `Reviewed ${formatWhen(project.last_review_at)}` : "Not reviewed yet"}</p>
+          <Link
+            href={`/p/${project.id}/dashboard`}
+            aria-label={`Dashboard of ${project.name}`}
+            title="Project dashboard"
+            className="relative z-[1] -mr-1.5 -mb-1 inline-flex size-7 shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:bg-sunken hover:text-ink"
+          >
+            <Icon.Dashboard size={15} />
           </Link>
         </div>
       </div>
@@ -119,19 +121,19 @@ export function NewProject({ workspaceId, variant = "button" }: { workspaceId: s
       <button
         {...props}
         type="button"
-        className="flex h-full min-h-[180px] w-full flex-col items-center justify-center gap-3 rounded-card border border-dashed border-rule-strong bg-transparent px-6 text-center transition-colors hover:border-accent/50 hover:bg-accent-soft/40 sm:min-h-[330px]"
+        className="flex h-full min-h-[140px] w-full flex-col items-center justify-center gap-2 rounded-card border border-dashed border-rule-strong bg-transparent px-4 text-center transition-colors hover:border-accent/50 hover:bg-accent-soft/40"
       >
-        <span className="flex size-12 items-center justify-center rounded-full bg-accent text-white">
-          <Icon.Plus size={22} />
+        <span className="flex size-8 items-center justify-center rounded-full bg-accent-soft text-accent">
+          <Icon.Plus size={18} />
         </span>
         <span>
-          <span className="block text-[18px] font-semibold text-ink">New project</span>
-          <span className="mt-1 block max-w-[30ch] text-[15px] leading-snug text-muted">Name it, then upload the PDF sets you already have.</span>
+          <span className="block text-secondary font-semibold text-ink">New project</span>
+          <span className="mt-0.5 block max-w-[30ch] text-meta text-muted">Name it, then upload the PDF sets you already have.</span>
         </span>
       </button>
     ) : (
-      <Button {...props} variant="primary" size="lg">
-        <Icon.Plus size={18} />
+      <Button {...props} variant="primary" size="md">
+        <Icon.Plus size={16} />
         New project
       </Button>
     );
@@ -146,7 +148,7 @@ export function NewProject({ workspaceId, variant = "button" }: { workspaceId: s
       >
         <Label htmlFor={`ws-new-project-${variant}`}>Project name</Label>
         <Input id={`ws-new-project-${variant}`} data-autofocus placeholder="e.g. 4 Hill Rd" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
-        <p className="mt-2 text-[14px] leading-snug text-muted">Then upload your PDF sets on the canvas. Anyone with the project link can open it.</p>
+        <p className="mt-2 text-secondary text-muted">Then upload your PDF sets on the canvas. Anyone with the project link can open it.</p>
         <ErrorText className="mt-2">{create.error ? errorMessage(create.error) : null}</ErrorText>
         <Button type="submit" variant="primary" size="md" className="mt-3 w-full" busy={create.isPending} disabled={!name.trim()}>
           Create the project
@@ -182,7 +184,7 @@ export function ProjectGrid({ workspaceId, projects, loading }: { workspaceId: s
   const list = projects ?? [];
   if (loading) {
     return (
-      <div aria-busy="true" aria-label="Loading the projects" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div aria-busy="true" aria-label="Loading the projects" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {[0, 1, 2].map((i) => (
           <div key={i} aria-hidden className="overflow-hidden rounded-card border border-rule bg-surface">
             <Skeleton className="h-[208px] w-full rounded-none" />
@@ -196,7 +198,7 @@ export function ProjectGrid({ workspaceId, projects, loading }: { workspaceId: s
     );
   }
   return (
-    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {list.map((p) => (
         <ProjectCard key={p.id} project={p} />
       ))}
@@ -205,8 +207,8 @@ export function ProjectGrid({ workspaceId, projects, loading }: { workspaceId: s
       </li>
       {list.length === 0 ? (
         <li className="flex min-w-0 flex-col justify-center rounded-card border border-rule bg-surface px-7 py-7 sm:min-h-[330px] lg:col-span-2">
-          <p className="text-[18px] font-semibold text-ink">Or start with the demo</p>
-          <p className="mt-1.5 max-w-[52ch] text-[16px] leading-relaxed text-muted">
+          <p className="text-card-title font-semibold text-ink">Or start with the demo</p>
+          <p className="mt-1.5 max-w-[52ch] text-body text-muted">
             The demo is a made-up house, 12 Example Street, with errors planted for the agents to find. Open it to see a full review, a revision and a drafted notice in a few clicks.
           </p>
           <div className="mt-4">

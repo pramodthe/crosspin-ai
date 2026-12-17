@@ -43,7 +43,7 @@ export function useRuleActions(rule: RuleOut, projectId: string) {
 export function ConfirmRule({ rule, actions }: { rule: RuleOut; actions: ReturnType<typeof useRuleActions> }) {
   const { patch, remove } = actions;
   return (
-    <div className="rounded-control bg-warn-soft px-2.5 py-2 text-[13px] leading-snug">
+    <div className="rounded-control bg-warn-soft px-2.5 py-2 text-compact">
       <p className="text-ink">{rule.interpretation || "No interpretation yet."}</p>
       {rule.dry_run_count != null ? (
         <p className="mt-1 text-muted">

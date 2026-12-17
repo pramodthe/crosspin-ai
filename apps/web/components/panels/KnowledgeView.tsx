@@ -81,10 +81,10 @@ export function KnowledgeView({ project }: { project: ProjectDetail }) {
           </Tooltip>
         ) : null}
       </PanelHeader>
-      <div className="scroll-thin min-h-0 flex-1 space-y-7 overflow-y-auto px-5 pt-5 pb-10">
+      <div className="scroll-thin min-h-0 flex-1 space-y-7 overflow-y-auto px-4 pt-5 pb-10">
         <section aria-label="Ask about this project">
           <KnowledgeSearch scope={{ projectId }} variant="panel" onOpen={open} showProject={false} placeholder="Ask about this project" suggestions={project.project.is_demo ? DEMO_QUESTIONS : []} />
-          {missing ? <p className="mt-2 text-[14px] leading-snug text-warn">That source is no longer in this project, so it could not be opened.</p> : null}
+          {missing ? <p className="mt-2 text-secondary text-warn">That source is no longer in this project, so it could not be opened.</p> : null}
         </section>
 
         {selected ? <LinkedTo projectId={projectId} element={selected} onOpen={open} /> : null}
@@ -96,7 +96,7 @@ export function KnowledgeView({ project }: { project: ProjectDetail }) {
         <section aria-label="This project's documents and rules" className="border-t border-rule pt-5">
           <button type="button" aria-expanded={standardsOpen} onClick={() => setStandards(!standardsOpen)} className="flex w-full items-center gap-2 text-left">
             <span className="label-caps flex-1">Project documents and rules</span>
-            {toConfirm ? <span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-[13px] font-medium text-warn">{toConfirm} to confirm</span> : null}
+            {toConfirm ? <span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-compact font-medium text-warn">{toConfirm} to confirm</span> : null}
             <Icon.ChevronDown size={18} className={cn("text-muted transition-transform", standardsOpen && "rotate-180")} />
           </button>
           {standardsOpen ? (
@@ -104,7 +104,7 @@ export function KnowledgeView({ project }: { project: ProjectDetail }) {
               <GuidelinesSections project={project} />
             </div>
           ) : (
-            <p className="mt-1.5 text-[14px] leading-snug text-muted">
+            <p className="mt-1.5 text-secondary text-muted">
               {projectOnly.length ? `${projectOnly.length} ${projectOnly.length === 1 ? "document" : "documents"} for this project only, and the rules you added.` : "Documents only this job uses, such as the client's brief, and rules you add in plain words."}
             </p>
           )}

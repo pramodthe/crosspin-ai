@@ -94,8 +94,8 @@ export function IssuesOverTime({ dashboard, className, emptyAction }: { dashboar
       }
       table={
         <div className="scroll-thin max-h-[292px] overflow-y-auto">
-          <table className="w-full text-left text-[14px] tabular-nums">
-            <thead className="sticky top-0 bg-surface text-[13px] text-muted">
+          <table className="w-full text-left text-secondary tabular-nums">
+            <thead className="sticky top-0 bg-surface text-compact text-muted">
               <tr>
                 <th scope="col" className="py-2 pr-3 font-medium">
                   {weekly ? "Week" : "Day"}
@@ -217,7 +217,7 @@ export function IssuesOverTime({ dashboard, className, emptyAction }: { dashboar
                 // Beside the hovered columns, not over them: to the right while there is room, else to the left.
                 style={{ left: tipX + band / 2 + 6 + TIP_W <= width ? tipX + band / 2 + 6 : Math.max(0, tipX - band / 2 - 6 - TIP_W), top: TOP - 8, width: TIP_W }}
               >
-                <p className="text-[12px] text-muted">{weekly ? `Week of ${bucketLabel(current)}` : bucketLabel(current)}</p>
+                <p className="text-meta text-muted">{weekly ? `Week of ${bucketLabel(current)}` : bucketLabel(current)}</p>
                 <TipRow colour={RAISED} label="Raised" value={current.raised} />
                 <TipRow colour={RESOLVED} label="Resolved" value={current.resolved} />
               </div>
@@ -237,7 +237,7 @@ export function IssuesOverTime({ dashboard, className, emptyAction }: { dashboar
 /** One line of the chart tooltip: a short stroke in the series colour, the name, then the value in ink. */
 function TipRow({ colour, label, value }: { colour: string; label: string; value: number }) {
   return (
-    <p className="mt-1.5 flex items-center gap-2 text-[13px] leading-4">
+    <p className="mt-1.5 flex items-center gap-2 text-compact">
       <span aria-hidden className="h-1 w-3 shrink-0 rounded-full" style={{ background: colour }} />
       <span className="flex-1 text-muted">{label}</span>
       <span className="font-semibold text-ink tabular-nums">{formatCount(value)}</span>
@@ -315,7 +315,7 @@ export function SplitTable({ rows, heading, swatch = NEUTRAL, layout = "columns"
   );
   if (layout === "stacked") {
     return (
-      <div className={cn("text-[14px]", SERIES_VARS)}>
+      <div className={cn("text-secondary", SERIES_VARS)}>
         <ul aria-label="How the bars are split" className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-rule pb-2.5">
           <li>
             <LegendKey colour={open}>Open</LegendKey>
@@ -334,12 +334,12 @@ export function SplitTable({ rows, heading, swatch = NEUTRAL, layout = "columns"
               <li key={row.key} className="border-b border-rule py-3 last:border-b-0 last:pb-0">
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0 flex-1">{row.label}</div>
-                  <span className="shrink-0 text-[16px] font-semibold text-ink tabular-nums">{formatCount(splitTotal(row))}</span>
+                  <span className="shrink-0 text-body font-semibold text-ink tabular-nums">{formatCount(splitTotal(row))}</span>
                 </div>
                 <div className="mt-1.5">
                   <SplitBar row={row} largest={largest} />
                 </div>
-                <p className="mt-1 text-[13px] text-muted tabular-nums">
+                <p className="mt-1 text-compact text-muted tabular-nums">
                   <span className={row.open ? "font-medium text-ink" : undefined}>{formatCount(row.open)} open</span>
                   {parts.length ? `, ${parts.join(", ")}` : ""}
                 </p>
@@ -351,8 +351,8 @@ export function SplitTable({ rows, heading, swatch = NEUTRAL, layout = "columns"
     );
   }
   return (
-    <div role="table" aria-label={`Issues by ${heading.toLowerCase()}`} className={cn("text-[14px]", SERIES_VARS)}>
-      <div role="row" className="flex items-center gap-2 border-b border-rule pb-2 text-[12px] font-medium text-muted sm:gap-3">
+    <div role="table" aria-label={`Issues by ${heading.toLowerCase()}`} className={cn("text-secondary", SERIES_VARS)}>
+      <div role="row" className="flex items-center gap-2 border-b border-rule pb-2 text-meta font-medium text-muted sm:gap-3">
         <span role="columnheader" className="min-w-0 flex-1">
           {heading}
         </span>
@@ -378,7 +378,7 @@ export function SplitTable({ rows, heading, swatch = NEUTRAL, layout = "columns"
 
 function Figure({ value, strong = false }: { value: number; strong?: boolean }) {
   return (
-    <span role="cell" className={cn("w-14 shrink-0 text-right text-[14px] tabular-nums sm:w-[80px]", value === 0 ? "text-faint" : strong ? "font-semibold text-ink" : "text-ink")}>
+    <span role="cell" className={cn("w-14 shrink-0 text-right text-secondary tabular-nums sm:w-[80px]", value === 0 ? "text-faint" : strong ? "font-semibold text-ink" : "text-ink")}>
       {formatCount(value)}
     </span>
   );

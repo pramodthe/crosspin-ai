@@ -133,8 +133,8 @@ export function useUploadDrawings(projectId: string): UploadDrawings {
                 <Icon.File />
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-[14px] font-medium">{file.name}</span>
-                <span className="block text-[13px] text-muted tabular-nums">{formatBytes(file.size)}</span>
+                <span className="block truncate text-secondary font-medium">{file.name}</span>
+                <span className="block text-compact text-muted tabular-nums">{formatBytes(file.size)}</span>
               </span>
             </div>
             <div className="mt-4">
@@ -146,7 +146,7 @@ export function useUploadDrawings(projectId: string): UploadDrawings {
                 <option value="architectural">Architectural</option>
                 <option value="structural">Structural</option>
               </Select>
-              <p className="mt-2 flex min-h-[22px] flex-wrap items-center gap-1.5 text-[13px] text-muted">
+              <p className="mt-2 flex min-h-[22px] flex-wrap items-center gap-1.5 text-compact text-muted">
                 {suggesting ? (
                   <>
                     <Spinner className="size-3" /> Suggesting from the file name
@@ -160,7 +160,7 @@ export function useUploadDrawings(projectId: string): UploadDrawings {
                 )}
               </p>
             </div>
-            <p className="mt-3 text-[13px] leading-relaxed text-muted">Each page becomes a sheet. A sheet number that already exists is stored as a new revision, and the older one is kept.</p>
+            <p className="mt-3 text-compact text-muted">Each page becomes a sheet. A sheet number that already exists is stored as a new revision, and the older one is kept.</p>
             <div className="mt-5 flex justify-end gap-2">
               <Button size="md" variant="ghost" onClick={reset}>
                 Cancel
@@ -203,10 +203,10 @@ export function UploadJobs() {
                 {busy ? <Spinner className="size-3.5 text-accent" /> : job.stage === "done" ? <Icon.Check size={14} className="text-ok" strokeWidth={2} /> : <Icon.Warning size={14} className="text-danger" />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-medium" title={job.label}>
+                <span className="block truncate text-compact font-medium" title={job.label}>
                   {job.label}
                 </span>
-                <span className="flex items-center justify-between gap-2 text-[12px] text-muted">
+                <span className="flex items-center justify-between gap-2 text-meta text-muted">
                   <span>{STAGE_TEXT[job.stage]}</span>
                   {job.stage === "reading" ? (
                     <span className="tabular-nums">
@@ -222,7 +222,7 @@ export function UploadJobs() {
               ) : null}
             </div>
             {job.stage === "reading" ? <ProgressBar className="mt-2" value={job.done} max={job.total} label={`Reading ${job.label}`} /> : null}
-            {job.message ? job.stage === "failed" ? <ErrorText className="mt-2">{job.message}</ErrorText> : <p className="mt-1.5 pl-6 text-[12px] leading-snug text-muted">{job.message}</p> : null}
+            {job.message ? job.stage === "failed" ? <ErrorText className="mt-2">{job.message}</ErrorText> : <p className="mt-1.5 pl-6 text-meta text-muted">{job.message}</p> : null}
           </li>
         );
       })}

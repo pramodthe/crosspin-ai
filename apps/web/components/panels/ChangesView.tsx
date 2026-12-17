@@ -81,10 +81,10 @@ export function ChangesView({ project }: { project: ProjectDetail }) {
             const highlights = changesToHighlights([c]);
             const count = c.element_changes.length + c.regions.length;
             return (
-              <section key={`${c.sheet_id}:${c.new_revision_id}`} className="border-b border-rule px-2 pt-4 pb-3 last:border-b-0">
+              <section key={`${c.sheet_id}:${c.new_revision_id}`} className="border-b border-rule px-2 pt-3 pb-3 last:border-b-0">
                 <header className="flex min-h-9 items-center gap-2 px-3">
-                  <h3 className="text-[17px] font-semibold">{c.sheet_number}</h3>
-                  <span className="inline-flex items-center gap-1 text-[14px] text-muted tabular-nums">
+                  <h3 className="text-body font-semibold">{c.sheet_number}</h3>
+                  <span className="inline-flex items-center gap-1 text-secondary text-muted tabular-nums">
                     Rev {c.old_revision ?? "–"}
                     <Icon.ArrowRight size={14} className="text-faint" />
                     Rev {c.new_revision ?? "–"}
@@ -95,7 +95,7 @@ export function ChangesView({ project }: { project: ProjectDetail }) {
                   </Button>
                 </header>
                 {count === 0 ? (
-                  <p className="px-3 pb-2 text-[15px] text-muted">No differences were found between these revisions.</p>
+                  <p className="px-3 pb-2 text-secondary text-muted">No differences were found between these revisions.</p>
                 ) : (
                   <ul>
                     {c.element_changes.map((e, i) => {
@@ -107,9 +107,9 @@ export function ChangesView({ project }: { project: ProjectDetail }) {
                               {KIND_LABEL[e.kind]}
                             </Chip>
                             <span className="min-w-0 flex-1">
-                              <span className="block text-[15px] leading-[22px]">{d.what}</span>
+                              <span className="block text-secondary">{d.what}</span>
                               {d.values.map(([from, to], j) => (
-                                <span key={j} className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[14px] leading-5 tabular-nums">
+                                <span key={j} className="mt-0.5 flex flex-wrap items-center gap-1.5 text-secondary leading-5 tabular-nums">
                                   <span className="text-muted line-through decoration-faint">{from}</span>
                                   <Icon.ArrowRight size={14} className="text-faint" />
                                   <span className="font-semibold text-ink">{to}</span>
@@ -126,9 +126,9 @@ export function ChangesView({ project }: { project: ProjectDetail }) {
                           <Chip tone={r.kind === "added" ? "ok" : "danger"} className="mt-px w-[68px] justify-center">
                             {r.kind === "added" ? "Added" : "Removed"}
                           </Chip>
-                          <span className="min-w-0 flex-1 text-[15px] leading-[22px]">
+                          <span className="min-w-0 flex-1 text-secondary">
                             Line work{r.near_tag ? ` near ${r.near_tag}` : ""}
-                            <span className="mt-0.5 block text-[14px] text-muted">Not explained by a tagged element</span>
+                            <span className="mt-0.5 block text-secondary text-muted">Not explained by a tagged element</span>
                           </span>
                         </button>
                       </li>

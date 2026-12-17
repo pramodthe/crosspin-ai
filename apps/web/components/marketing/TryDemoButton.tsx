@@ -17,7 +17,7 @@ export function TryDemoButton({ className, label = "Try the demo" }: { className
         {label}
       </button>
       {demo.error ? (
-        <span role="alert" className="mt-2 max-w-[320px] text-center text-[14px] leading-5 text-danger">
+        <span role="alert" className="mt-2 max-w-[320px] text-center text-secondary leading-5 text-danger">
           {demo.error}
         </span>
       ) : null}

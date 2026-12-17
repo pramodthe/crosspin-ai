@@ -224,11 +224,11 @@ export default function AgentCursors({ project, transforms, getView, subscribeVi
               <path d="M2.5 2.5 18.6 9.4l-6.9 2.3-2.4 6.9z" fill={c.colour} stroke="#ffffff" strokeWidth="1.5" strokeLinejoin="round" />
             </svg>
             <div className="absolute left-[14px] top-[17px] max-w-[240px] rounded-[10px] rounded-tl-[3px] px-2 py-1 text-white shadow-float" style={{ background: c.colour }}>
-              <div className="flex items-center gap-1.5 whitespace-nowrap text-[12px] font-semibold leading-4">
+              <div className="flex items-center gap-1.5 whitespace-nowrap text-meta font-semibold leading-4">
                 <GlyphIcon glyph={c.glyph} size={12} />
                 {c.shortName}
               </div>
-              {c.status ? <div className="truncate text-[11px] leading-[15px] text-white/85">{c.status}</div> : null}
+              {c.status ? <div className="truncate text-meta text-white/85">{c.status}</div> : null}
             </div>
           </div>
         ))}
@@ -242,7 +242,7 @@ export default function AgentCursors({ project, transforms, getView, subscribeVi
                 type="button"
                 onClick={() => onGoTo(c.sheetRevisionId, c.bboxPt)}
                 title={`${c.name}: ${c.status}. Go to ${c.sheetLabel}`}
-                className="pointer-events-auto flex h-7 max-w-[260px] items-center gap-1.5 rounded-full bg-surface pl-1 pr-2.5 text-[11.5px] text-muted shadow-float transition-colors hover:text-ink"
+                className="pointer-events-auto flex h-7 max-w-[260px] items-center gap-1.5 rounded-full bg-surface pl-1 pr-2.5 text-meta text-muted shadow-float transition-colors hover:text-ink"
               >
                 <span className="flex size-5 shrink-0 items-center justify-center rounded-full text-white" style={{ background: c.colour }}>
                   <GlyphIcon glyph={c.glyph} size={11} />

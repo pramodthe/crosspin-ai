@@ -30,8 +30,8 @@ export function WorkspaceProblem({ error, onRetry, bar }: { error: unknown; onRe
     <div className="flex h-dvh flex-col bg-paper text-ink">
       {bar}
       <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
-        <h1 className="text-[32px] leading-tight font-semibold tracking-[-0.02em]">{notFound ? "This workspace was not found" : "The workspace could not be loaded"}</h1>
-        <p className="max-w-[48ch] text-[16px] leading-relaxed text-muted">
+        <h1 className="text-page-title font-semibold tracking-[-0.02em]">{notFound ? "This workspace was not found" : "The workspace could not be loaded"}</h1>
+        <p className="max-w-[48ch] text-body text-muted">
           {notFound
             ? "Check the link. Workspace links cannot be guessed, so a typo leads nowhere. The start page opens your own workspace."
             : `${error instanceof Error ? error.message : "Unknown error"}. Check that the API is running, then try again.`}

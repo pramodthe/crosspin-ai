@@ -16,18 +16,18 @@ export function cx(...parts: (string | false | null | undefined)[]): string {
 }
 
 /** A pill that floats over the canvas. In the dark theme a hairline ring keeps its edge crisp against the dark canvas. */
-export const FLOAT_PILL = "pointer-events-auto flex items-center rounded-full bg-surface shadow-float dark:ring-1 dark:ring-rule";
+export const FLOAT_PILL = "pointer-events-auto flex items-center rounded-card border border-rule bg-surface shadow-float";
 /** A card that floats over the canvas (tool forms, hints, messages). */
-export const FLOAT_CARD = "pointer-events-auto rounded-card bg-surface shadow-float dark:ring-1 dark:ring-rule";
+export const FLOAT_CARD = "pointer-events-auto rounded-card border border-rule bg-surface shadow-float";
 
 export const BTN_PRIMARY =
-  "inline-flex h-8 items-center justify-center rounded-control bg-ink px-3 text-[12.5px] font-medium text-surface transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex h-8 items-center justify-center rounded-control bg-ink px-3 text-meta font-medium text-surface transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40";
 export const BTN_GHOST =
-  "inline-flex h-8 items-center justify-center rounded-control px-3 text-[12.5px] font-medium text-muted transition-colors hover:bg-sunken hover:text-ink disabled:opacity-40";
+  "inline-flex h-8 items-center justify-center rounded-control px-3 text-meta font-medium text-muted transition-colors hover:bg-sunken hover:text-ink disabled:opacity-40";
 export const BTN_DANGER =
-  "inline-flex h-8 items-center justify-center rounded-control bg-danger-soft px-3 text-[12.5px] font-medium text-danger transition-opacity hover:opacity-85 disabled:opacity-40";
+  "inline-flex h-8 items-center justify-center rounded-control bg-danger-soft px-3 text-meta font-medium text-danger transition-opacity hover:opacity-85 disabled:opacity-40";
 /** A text field. Focus shows the app-wide focus ring (`:focus-visible` in globals.css), so it adds none of its own. */
-export const FIELD = "w-full rounded-control border border-rule-strong bg-surface px-2.5 text-[13.5px] text-ink placeholder:text-faint";
+export const FIELD = "w-full rounded-control border border-rule-strong bg-surface px-2.5 text-secondary text-ink placeholder:text-faint";
 
 export interface TipProps {
   /** What the control does, e.g. "Measure". */
@@ -54,14 +54,14 @@ export function Tip({ label, keys, side = "top", align = "center", children }: T
       <span
         aria-hidden="true"
         className={cx(
-          "pointer-events-none absolute z-50 flex items-center gap-1.5 whitespace-nowrap rounded-control bg-ink px-2 py-1.5 text-[11.5px] font-medium leading-none text-surface opacity-0 shadow-float",
+          "pointer-events-none absolute z-50 flex items-center gap-1.5 whitespace-nowrap rounded-control bg-ink px-2 py-1.5 text-meta font-medium leading-none text-surface opacity-0 shadow-float",
           "transition-opacity duration-100 group-hover/tip:opacity-100 group-hover/tip:delay-300 group-has-[:focus-visible]/tip:opacity-100",
           side === "top" ? "bottom-full mb-2.5" : "top-full mt-2.5",
           align === "center" ? "left-1/2 -translate-x-1/2" : align === "start" ? "left-0" : "right-0",
         )}
       >
         {label}
-        {keys ? <kbd className="rounded-[4px] bg-surface/20 px-1 py-0.5 font-sans text-[10.5px] leading-none">{keys}</kbd> : null}
+        {keys ? <kbd className="rounded-[4px] bg-surface/20 px-1 py-0.5 font-sans text-meta leading-none">{keys}</kbd> : null}
       </span>
     </span>
   );
@@ -79,7 +79,7 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   children: ReactNode;
 }
 
-/** A 36 px round icon button with a tooltip, for the floating pills. */
+/** A 32 px icon button with a tooltip, for the floating pills. */
 export function IconButton({ label, keys, active, tipSide, tipAlign, className, children, ...rest }: IconButtonProps) {
   return (
     <Tip label={label} keys={keys} side={tipSide} align={tipAlign}>
@@ -89,7 +89,7 @@ export function IconButton({ label, keys, active, tipSide, tipAlign, className, 
         aria-pressed={active}
         aria-keyshortcuts={keys && keys.length === 1 ? keys : undefined}
         className={cx(
-          "flex size-9 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-35",
+          "flex size-8 items-center justify-center rounded-[6px] transition-colors disabled:cursor-not-allowed disabled:opacity-35 [&_svg]:size-[18px]",
           active ? "bg-accent-soft text-accent" : "text-muted hover:bg-sunken hover:text-ink disabled:hover:bg-transparent disabled:hover:text-muted",
           className,
         )}

@@ -12,7 +12,7 @@ import { cn } from "@/components/ui/cn";
 export type AvatarSize = 16 | 20 | 24 | 28 | 32;
 
 const BOX: Record<AvatarSize, string> = { 16: "size-4", 20: "size-5", 24: "size-6", 28: "size-7", 32: "size-8" };
-const INITIALS: Record<AvatarSize, string> = { 16: "text-[8px]", 20: "text-[9px]", 24: "text-[10px]", 28: "text-[11px]", 32: "text-[13px]" };
+const INITIALS: Record<AvatarSize, string> = { 16: "text-[8px]", 20: "text-[9px]", 24: "text-[10px]", 28: "text-[11px]", 32: "text-compact" };
 
 function Ring({ colour }: { colour: string }) {
   // The live ring: a thin band in the agent's colour, a hair outside the avatar, pulsing while it works.

@@ -14,7 +14,7 @@ export { STANDING_NOTICE };
 
 /** The standing notice that findings need a person's review (R21.4): one quiet line. */
 export function StandingNotice({ className }: { className?: string }) {
-  return <p className={cn("text-[12px] leading-snug text-faint", className)}>{STANDING_NOTICE}</p>;
+  return <p className={cn("text-meta text-faint", className)}>{STANDING_NOTICE}</p>;
 }
 
 /** Poll the API health: whether it is reachable and which model serves requests. */

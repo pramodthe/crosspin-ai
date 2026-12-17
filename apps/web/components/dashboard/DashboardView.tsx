@@ -42,10 +42,10 @@ function Question({ id, title, line, action, children, className }: { id: string
     <section aria-labelledby={id} className={cn("min-w-0", className)}>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <h2 id={id} className="text-[22px] leading-7 font-semibold tracking-[-0.01em] text-ink">
+          <h2 id={id} className="text-panel-title font-semibold tracking-[-0.01em] text-ink">
             {title}
           </h2>
-          {line ? <p className="mt-1 text-[16px] leading-snug text-muted">{line}</p> : null}
+          {line ? <p className="mt-1 text-body text-muted">{line}</p> : null}
         </div>
         {action}
       </div>
@@ -60,8 +60,8 @@ export function NumberRow({ items, className }: { items: { label: string; value:
     <dl className={cn("flex flex-wrap gap-x-14 gap-y-5", className)}>
       {items.slice(0, 3).map((n) => (
         <div key={n.label} className="min-w-0">
-          <dd className="text-[32px] leading-9 font-semibold tracking-[-0.02em] text-ink tabular-nums">{formatCount(n.value)}</dd>
-          <dt className="mt-1 text-[15px] text-muted">
+          <dd className="text-page-title font-semibold tracking-[-0.02em] text-ink tabular-nums">{formatCount(n.value)}</dd>
+          <dt className="mt-1 text-secondary text-muted">
             {n.label}
             {n.hint ? <span className="text-faint">, {n.hint}</span> : null}
           </dt>
@@ -84,10 +84,10 @@ function AttentionGroupRows({ group, showProject }: { group: AttentionGroup; sho
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="min-w-0 flex-1">
           <p className="flex min-w-0 items-baseline gap-2">
-            <span className="shrink-0 text-[17px] font-semibold text-ink">{group.sheet ?? "No sheet"}</span>
-            {group.sheetTitle ? <span className="truncate text-[15px] text-muted">{group.sheetTitle}</span> : null}
+            <span className="shrink-0 text-body font-semibold text-ink">{group.sheet ?? "No sheet"}</span>
+            {group.sheetTitle ? <span className="truncate text-secondary text-muted">{group.sheetTitle}</span> : null}
           </p>
-          {showProject ? <p className="truncate text-[14px] text-muted">{group.projectName}</p> : null}
+          {showProject ? <p className="truncate text-secondary text-muted">{group.projectName}</p> : null}
         </div>
         <Link href={sheetHref} className={buttonClass("secondary", "sm")}>
           Open on the canvas
@@ -98,15 +98,15 @@ function AttentionGroupRows({ group, showProject }: { group: AttentionGroup; sho
           <li key={issue.id}>
             <Link href={`/p/${issue.projectId}?findings=${issue.id}`} className="group -mx-2 flex min-h-11 items-center gap-3 rounded-control px-2 py-1.5 transition-colors hover:bg-surface-2">
               {issue.authorKind === "agent" ? <AgentAvatar id={issue.authorId} name={issue.authorName} colour={issue.colour} size={24} /> : <PersonAvatar name={issue.authorName} size={24} />}
-              <span className="w-8 shrink-0 text-right text-[14px] text-muted tabular-nums">{issue.number ?? "–"}</span>
-              <span className="min-w-0 flex-1 truncate text-[16px] text-ink">{issue.title}</span>
+              <span className="w-8 shrink-0 text-right text-secondary text-muted tabular-nums">{issue.number ?? "–"}</span>
+              <span className="min-w-0 flex-1 truncate text-body text-ink">{issue.title}</span>
               <Icon.ArrowRight size={18} className="shrink-0 text-faint opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
             </Link>
           </li>
         ))}
       </ul>
       {group.issues.length > shown.length ? (
-        <button type="button" onClick={() => setAll(true)} className="mt-1 h-8 text-[15px] font-medium text-accent hover:underline">
+        <button type="button" onClick={() => setAll(true)} className="mt-1 h-8 text-secondary font-medium text-accent hover:underline">
           {group.issues.length - shown.length} more on this sheet
         </button>
       ) : null}
@@ -127,10 +127,10 @@ function Attention({ projects, showProject, emptyAction, className }: { projects
           <Skeleton className="h-9 w-4/5" />
         </div>
       ) : failed && !groups.length ? (
-        <p className="px-6 py-5 text-[16px] text-muted">The open issues could not be read. Check that the API is running, then reload.</p>
+        <p className="px-6 py-5 text-body text-muted">The open issues could not be read. Check that the API is running, then reload.</p>
       ) : !groups.length ? (
         <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-6">
-          <p className="flex items-center gap-3 text-[16px] text-ink">
+          <p className="flex items-center gap-3 text-body text-ink">
             <Icon.CheckCircle className="shrink-0 text-ok" />
             Nothing is open. New issues appear here after each review.
           </p>
@@ -145,7 +145,7 @@ function Attention({ projects, showProject, emptyAction, className }: { projects
           </ul>
           {groups.length > shown.length ? (
             <div className="border-t border-rule px-6 py-3">
-              <button type="button" onClick={() => setAll(true)} className="h-8 text-[15px] font-medium text-accent hover:underline">
+              <button type="button" onClick={() => setAll(true)} className="h-8 text-secondary font-medium text-accent hover:underline">
                 Show all {groups.length} sheets
               </button>
             </div>
@@ -167,7 +167,7 @@ function Reviews({ reviews, showProject, onOpen, emptyAction }: { reviews: Dashb
     <Question id="q-reviews" title="How the reviews went" line={reviews.length ? `${plural(reviews.length, "review")} run. Open one to read its report.` : "No review has run yet."}>
       {!reviews.length ? (
         <div className="px-6 py-6">
-          <p className="text-[16px] leading-relaxed text-muted">Press Run review on the canvas. Each run is kept here with its report: what was checked, by whom, and what was not completed.</p>
+          <p className="text-body text-muted">Press Run review on the canvas. Each run is kept here with its report: what was checked, by whom, and what was not completed.</p>
           {emptyAction ? <div className="mt-4">{emptyAction}</div> : null}
         </div>
       ) : (
@@ -182,12 +182,12 @@ function Reviews({ reviews, showProject, onOpen, emptyAction }: { reviews: Dashb
                     ))}
                   </AvatarStack>
                   <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-baseline gap-x-2 text-[16px] leading-6 text-ink">
+                    <span className="flex flex-wrap items-baseline gap-x-2 text-body text-ink">
                       <span className="font-medium">{formatWhen(r.started_at) || "Unknown time"}</span>
-                      {r.kind === "cross_discipline" ? <span className="text-[14px] text-muted">Cross-discipline</span> : null}
-                      {showProject ? <span className="min-w-0 truncate text-[14px] text-muted">{r.project_name}</span> : null}
+                      {r.kind === "cross_discipline" ? <span className="text-secondary text-muted">Cross-discipline</span> : null}
+                      {showProject ? <span className="min-w-0 truncate text-secondary text-muted">{r.project_name}</span> : null}
                     </span>
-                    <span className="block text-[14px] leading-5 text-muted tabular-nums">
+                    <span className="block text-secondary leading-5 text-muted tabular-nums">
                       {plural(r.checks, "check")}, {plural(r.issues, "issue")}
                       {r.not_completed ? <span className="text-warn">, {formatCount(r.not_completed)} not completed</span> : null}
                       {r.duration_s != null ? `, ${formatDuration(r.duration_s)}` : ""}
@@ -200,7 +200,7 @@ function Reviews({ reviews, showProject, onOpen, emptyAction }: { reviews: Dashb
           </ul>
           {reviews.length > shown.length ? (
             <div className="border-t border-rule px-6 py-3">
-              <button type="button" onClick={() => setAll(true)} className="h-8 text-[15px] font-medium text-accent hover:underline">
+              <button type="button" onClick={() => setAll(true)} className="h-8 text-secondary font-medium text-accent hover:underline">
                 Show all {reviews.length} reviews
               </button>
             </div>
@@ -227,7 +227,7 @@ function Learned({ scope, rules, knowledgeHref }: { scope: KnowledgeScope; rules
         icon: who ? <AgentAvatar id={who.id} size={28} /> : <span className="flex size-7 items-center justify-center rounded-full bg-warn-soft text-warn"><Icon.Warning size={16} /></span>,
         title: ruleLabel(r),
         line: `${noisySentence(r)}. Reword it or switch it off in the Checklist.`,
-        tag: <span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-[13px] font-medium text-warn">Noisy rule</span>,
+        tag: <span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-compact font-medium text-warn">Noisy rule</span>,
       };
     }),
     ...current.slice(0, Math.max(0, 5 - Math.min(3, noisy.length))).map((l) => ({
@@ -239,7 +239,7 @@ function Learned({ scope, rules, knowledgeHref }: { scope: KnowledgeScope; rules
       ),
       title: l.title,
       line: l.takeaways[0] ?? l.body,
-      tag: l.status === "new" ? <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[13px] font-medium text-accent">New</span> : undefined,
+      tag: l.status === "new" ? <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-compact font-medium text-accent">New</span> : undefined,
     })),
   ];
 
@@ -250,7 +250,7 @@ function Learned({ scope, rules, knowledgeHref }: { scope: KnowledgeScope; rules
       line={items.length ? "Lessons from resolved and dismissed issues, and the rules people keep dismissing." : "Nothing yet."}
       action={
         knowledgeHref ? (
-          <Link href={knowledgeHref} className="inline-flex h-9 items-center gap-1.5 text-[15px] font-medium text-accent hover:underline">
+          <Link href={knowledgeHref} className="inline-flex h-9 items-center gap-1.5 text-secondary font-medium text-accent hover:underline">
             All lessons
             <Icon.ArrowRight size={16} />
           </Link>
@@ -263,7 +263,7 @@ function Learned({ scope, rules, knowledgeHref }: { scope: KnowledgeScope; rules
           <Skeleton className="h-4 w-full" />
         </div>
       ) : !items.length ? (
-        <p className="px-6 py-6 text-[16px] leading-relaxed text-muted">Once issues are resolved or dismissed, Find lessons on the knowledge page proposes what to remember next time. A rule whose issues are mostly dismissed shows up here too.</p>
+        <p className="px-6 py-6 text-body text-muted">Once issues are resolved or dismissed, Find lessons on the knowledge page proposes what to remember next time. A rule whose issues are mostly dismissed shows up here too.</p>
       ) : (
         <ul>
           {items.map((it) => (
@@ -271,10 +271,10 @@ function Learned({ scope, rules, knowledgeHref }: { scope: KnowledgeScope; rules
               <span className="mt-0.5 shrink-0">{it.icon}</span>
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="min-w-0 text-[16px] leading-6 font-medium text-ink [overflow-wrap:anywhere]">{it.title}</span>
+                  <span className="min-w-0 text-body font-medium text-ink [overflow-wrap:anywhere]">{it.title}</span>
                   {it.tag}
                 </span>
-                {it.line ? <span className="mt-0.5 line-clamp-2 block text-[15px] leading-[22px] text-muted">{it.line}</span> : null}
+                {it.line ? <span className="mt-0.5 line-clamp-2 block text-secondary text-muted">{it.line}</span> : null}
               </span>
             </li>
           ))}
@@ -299,7 +299,7 @@ function IssuesByAgent({ rows, projectId }: { rows: Dashboard["issues_by_agent"]
       label: (
         <button type="button" onClick={() => openAgentSheet(r.agent_id, projectId)} className="-ml-1 flex max-w-full min-w-0 items-center gap-2.5 rounded-control py-0.5 pr-1.5 pl-1 text-left transition-colors hover:bg-sunken">
           <AgentAvatar id={r.agent_id} name={who.name} colour={who.colour} size={24} labelled={false} />
-          <span className="min-w-0 truncate text-[15px] font-medium text-ink">{who.name}</span>
+          <span className="min-w-0 truncate text-secondary font-medium text-ink">{who.name}</span>
         </button>
       ),
       open: r.open,
@@ -319,10 +319,10 @@ function Details({ dashboard, projectId }: { dashboard: Dashboard; projectId: st
   const project = dashboard.scope === "project";
   return (
     <details className="group mt-14 border-t border-rule pt-6">
-      <summary className="flex cursor-pointer list-none items-center gap-2 text-[18px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-2 text-card-title font-semibold text-ink [&::-webkit-details-marker]:hidden">
         <Icon.ChevronRight className="text-muted transition-transform group-open:rotate-90" />
         Details
-        <span className="text-[15px] font-normal text-muted">Issues over time, by agent, rule quality, activity and model usage</span>
+        <span className="text-secondary font-normal text-muted">Issues over time, by agent, rule quality, activity and model usage</span>
       </summary>
       <div className="mt-6 grid items-start gap-x-8 gap-y-8 lg:grid-cols-12">
         <div className="min-w-0 space-y-8 lg:col-span-7">

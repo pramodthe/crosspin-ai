@@ -1,15 +1,15 @@
 /*
  * The app header's layout (docs/ui-redesign-v3.md).
  *
- * One 64px row from 1024px up: identity on the left, the page tabs right
+ * One 48px row from 1024px up: identity on the left, the page tabs right
  * after it, the agents and actions on the right. Below 1024px the tabs move
- * into a second 48px row. The left cell shrinks first, so a long project name
+ * into a second 40px row. The left cell shrinks first, so a long project name
  * truncates instead of pushing the actions off screen.
  */
 .header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: 64px 48px;
+  grid-template-rows: 48px 40px;
   grid-template-areas:
     "left right"
     "tabs tabs";
@@ -18,7 +18,7 @@
 }
 
 .header[data-tabs="none"] {
-  grid-template-rows: 64px;
+  grid-template-rows: 48px;
   grid-template-areas: "left right";
 }
 
@@ -64,7 +64,7 @@
 @media (min-width: 1024px) {
   .header {
     grid-template-columns: minmax(0, max-content) max-content minmax(8px, 1fr) max-content;
-    grid-template-rows: 64px;
+    grid-template-rows: 48px;
     grid-template-areas: "left tabs . right";
     column-gap: 20px;
     padding: 0 16px 0 12px;

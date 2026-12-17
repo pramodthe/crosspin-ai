@@ -51,8 +51,8 @@ export function Dialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgb(21_23_28/0.32)] p-4" onMouseDown={(e) => e.target === e.currentTarget && dismissable && onClose?.()}>
       <div ref={panel} role="dialog" aria-modal="true" aria-label={title} className={cn("drc-pop-in w-full max-w-[440px] rounded-float border border-rule bg-surface p-6 shadow-pop", className)}>
-        <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.01em] text-ink">{title}</h2>
-        {description ? <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{description}</p> : null}
+        <h2 className="text-panel-title font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+        {description ? <p className="mt-1.5 text-secondary text-muted">{description}</p> : null}
         <div className="mt-5">{children}</div>
       </div>
     </div>

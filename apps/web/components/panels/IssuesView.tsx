@@ -43,7 +43,7 @@ function Pill({ on, onClick, children, count }: { on: boolean; onClick: () => vo
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[14px] font-medium whitespace-nowrap transition-colors duration-100",
+        "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-meta font-medium whitespace-nowrap transition-colors duration-100",
         on ? "border-accent/30 bg-accent-soft text-accent" : "border-rule bg-surface text-muted hover:border-rule-strong hover:text-ink",
       )}
     >
@@ -53,35 +53,37 @@ function Pill({ on, onClick, children, count }: { on: boolean; onClick: () => vo
   );
 }
 
-/** One issue as a gradient card: author, number, title, two lines of summary, where it is and its status. */
+/**
+ * One issue as a compact row: its title and number, one line of summary, then
+ * who raised it, where it is and when. Selecting it opens the full card.
+ */
 export function IssueTile({ finding, sheets, selected }: { finding: FindingOut; sheets: string[]; selected: boolean }) {
   const isAgent = finding.author_kind === "agent";
   const closed = finding.status !== "open";
+  const author = isAgent ? agentIdentity(finding.author_id, { name: finding.author_name }).shortName : finding.author_name;
+  const meta = [author, sheets.join(", ") || null, finding.assignee ? `Assigned to ${finding.assignee}` : null, finding.low_confidence ? "Low confidence" : null, formatWhen(finding.created_at)]
+    .filter(Boolean)
+    .join(" \u00b7 ");
   return (
     <button
       type="button"
       onClick={() => (selected ? useCanvasStore.getState().selectFinding(null) : showIssue(finding))}
       aria-current={selected ? "true" : undefined}
       className={cn(
-        "block w-full px-4 py-3.5 text-left transition-[box-shadow,opacity]",
-        isAgent ? "ai-border-thin" : "rounded-card border border-rule bg-surface",
-        selected ? "shadow-[0_0_0_3px_rgb(37_99_235/0.18)]" : "hover:shadow-float",
+        "block w-full rounded-card border bg-surface px-3 py-2.5 text-left transition-colors",
+        selected ? "border-accent bg-accent-soft/40" : "border-rule hover:border-rule-strong hover:bg-surface-2",
         closed && !selected && "opacity-70",
       )}
     >
-      <span className="flex items-center gap-2.5">
-        <AuthorAvatar finding={finding} size={24} />
-        <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">{isAgent ? agentIdentity(finding.author_id, { name: finding.author_name }).name : finding.author_name}</span>
-        <span className="shrink-0 text-[13px] text-muted tabular-nums">{issueNumber(finding)}</span>
+      <span className="flex items-start gap-2">
+        <span className="min-w-0 flex-1 text-secondary font-semibold text-ink [overflow-wrap:anywhere]">{finding.title}</span>
+        <span className="shrink-0 pt-0.5 text-meta text-muted tabular-nums">{issueNumber(finding)}</span>
       </span>
-      <span className="mt-2 block text-[16px] leading-[22px] font-semibold text-ink [overflow-wrap:anywhere]">{finding.title}</span>
-      {finding.body ? <span className="mt-1 line-clamp-2 text-[15px] leading-[22px] text-muted [overflow-wrap:anywhere]">{finding.body}</span> : null}
-      <span className="mt-2.5 flex items-center gap-2 text-[13px] text-muted">
-        <Icon.Target size={15} className="shrink-0 text-faint" />
-        <span className="min-w-0 flex-1 truncate tabular-nums">
-          {[sheets.join(", ") || null, finding.assignee ? `Assigned to ${finding.assignee}` : null, finding.low_confidence ? "Low confidence" : null, formatWhen(finding.created_at)].filter(Boolean).join(", ")}
-        </span>
-        <StatusMark status={finding.status} />
+      {finding.body ? <span className="mt-0.5 line-clamp-1 text-meta text-muted [overflow-wrap:anywhere]">{finding.body}</span> : null}
+      <span className="mt-2 flex items-center gap-1.5 text-meta text-muted">
+        <AuthorAvatar finding={finding} size={16} />
+        <span className="min-w-0 flex-1 truncate tabular-nums">{meta}</span>
+        {closed ? <StatusMark status={finding.status} /> : null}
       </span>
     </button>
   );
@@ -146,7 +148,7 @@ export function IssuesView({ project }: { project: ProjectDetail }) {
               type="button"
               onClick={() => void api.downloadFindingsCsv(projectId)}
               aria-label="Export CSV"
-              className="ml-1 inline-flex size-9 items-center justify-center rounded-control text-muted transition-colors hover:bg-sunken hover:text-ink"
+              className="ml-1 inline-flex size-8 items-center justify-center rounded-control text-muted transition-colors hover:bg-sunken hover:text-ink [&_svg]:size-[18px]"
             >
               <Icon.Download size={18} />
             </button>
@@ -154,8 +156,8 @@ export function IssuesView({ project }: { project: ProjectDetail }) {
         }
       />
 
-      <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-8">
-        <div className="space-y-2 px-1">
+      <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-3 pt-3 pb-6">
+        <div className="space-y-2">
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by status">
             {/* Resolved and Dismissed show once something is in them, so the row stays short. */}
             {STATUS_FILTERS.filter((f) => f.value === "open" || f.value === "all" || f.value === status || count(f.value) > 0).map((f) => (
@@ -179,7 +181,7 @@ export function IssuesView({ project }: { project: ProjectDetail }) {
             </div>
           ) : null}
           {lowCount ? (
-            <label className="flex min-h-9 cursor-pointer items-center justify-between gap-3 text-[14px] text-muted">
+            <label className="flex min-h-8 cursor-pointer items-center justify-between gap-3 text-meta text-muted">
               <span>
                 Show low-confidence issues <span className="text-faint tabular-nums">{lowCount}</span>
               </span>
@@ -188,7 +190,7 @@ export function IssuesView({ project }: { project: ProjectDetail }) {
           ) : null}
         </div>
 
-        <div className="mt-4">
+        <div className="mt-3">
           {findings.isPending ? (
             <LoadingLine>Loading issues</LoadingLine>
           ) : findings.isError ? (
@@ -198,8 +200,8 @@ export function IssuesView({ project }: { project: ProjectDetail }) {
               icon={<Icon.Issues />}
               title="No feedback yet"
               action={
-                <Button variant="success" size="md" onClick={startReview} disabled={project.sheets.length === 0}>
-                  <Icon.Review size={18} />
+                <Button variant="primary" size="sm" onClick={startReview} disabled={project.sheets.length === 0}>
+                  <Icon.Review size={16} />
                   Run review
                 </Button>
               }
@@ -220,7 +222,7 @@ export function IssuesView({ project }: { project: ProjectDetail }) {
               </button>
             </EmptyState>
           ) : (
-            <ul className="space-y-3">
+            <ul className="space-y-1.5">
               {visible.map((f) => (
                 <li
                   key={f.id}

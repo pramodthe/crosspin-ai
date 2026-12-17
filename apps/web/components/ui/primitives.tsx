@@ -41,15 +41,15 @@ const BUTTON_VARIANT: Record<ButtonVariant, string> = {
   // Kept so older callers still compile; renders like primary.
   ai: "bg-accent text-accent-ink border-transparent hover:bg-accent-hover active:bg-accent-hover",
   danger: "bg-surface text-danger border-rule-strong hover:bg-danger-soft active:bg-danger-soft",
-  // Green: the one action that moves the work forward (Run review), as in the references.
-  success: "bg-ok text-ok-ink border-transparent hover:bg-ok-hover active:bg-ok-hover",
+  // Kept so older callers still compile; renders like primary. Green is for status, never an action.
+  success: "bg-accent text-accent-ink border-transparent hover:bg-accent-hover active:bg-accent-hover",
 };
 const BUTTON_SIZE: Record<ButtonSize, string> = {
-  xs: "h-8 px-2.5 text-[13px] gap-1.5",
-  sm: "h-9 px-3 text-[14px] gap-1.5",
-  md: "h-10 px-4 text-[15px] gap-2",
-  // Page-level actions beside a 32 px page title.
-  lg: "h-11 px-5 text-[16px] gap-2",
+  xs: "h-7 px-2 text-compact gap-1",
+  sm: "h-8 px-3 text-secondary gap-1.5",
+  md: "h-9 px-3.5 text-secondary gap-1.5",
+  // Page-level actions beside a page title.
+  lg: "h-10 px-4 text-secondary gap-2",
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -109,7 +109,7 @@ const CHIP_TONE: Record<Tone, string> = {
 /** A small rounded label: a status, a kind, an assignee. */
 export function Chip({ tone = "neutral", children, className, title }: { tone?: Tone; children: ReactNode; className?: string; title?: string }) {
   return (
-    <span title={title} className={cn("inline-flex h-6 max-w-full shrink-0 items-center gap-1 rounded-full px-2.5 text-[12px] font-medium whitespace-nowrap", CHIP_TONE[tone], className)}>
+    <span title={title} className={cn("inline-flex h-5 max-w-full shrink-0 items-center gap-1 rounded-full px-2 text-meta font-medium whitespace-nowrap", CHIP_TONE[tone], className)}>
       {children}
     </span>
   );
@@ -121,7 +121,7 @@ export function CountBadge({ count, colour, tone = "neutral", className, label }
     <span
       aria-label={label}
       className={cn(
-        "inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full px-1 text-[11px] leading-none font-semibold tabular-nums",
+        "inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full px-1 text-meta leading-none font-semibold tabular-nums",
         colour ? "text-white" : tone === "ink" ? "bg-ink text-surface" : tone === "solid" ? "bg-accent text-accent-ink" : CHIP_TONE[tone],
         className,
       )}
@@ -189,12 +189,12 @@ export function SegmentedControl<T extends string>({
             onClick={() => onChange(o.value)}
             className={cn(
               "flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[6px] px-2.5 font-medium whitespace-nowrap transition-colors duration-100",
-              size === "md" ? "h-9 text-[14px]" : "h-8 text-[13px]",
+              size === "md" ? "h-9 text-secondary" : "h-8 text-compact",
               on ? "bg-surface text-ink shadow-[0_1px_2px_rgb(17_24_39/0.12)]" : "text-muted hover:text-ink",
             )}
           >
             <span className="truncate">{o.label}</span>
-            {o.count != null ? <span className={cn("text-[12px] tabular-nums", on ? "text-muted" : "text-faint")}>{o.count}</span> : null}
+            {o.count != null ? <span className={cn("text-meta tabular-nums", on ? "text-muted" : "text-faint")}>{o.count}</span> : null}
           </button>
         );
       })}
@@ -262,10 +262,10 @@ export function Toggle({
   leading?: ReactNode;
 }) {
   return (
-    <label className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-control px-2.5 text-[15px] hover:bg-surface-2", disabled && "cursor-not-allowed opacity-50")}>
+    <label className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-control px-2.5 text-secondary hover:bg-surface-2", disabled && "cursor-not-allowed opacity-50")}>
       {leading}
       <span className="min-w-0 flex-1 truncate text-ink">{label}</span>
-      {hint ? <span className="shrink-0 text-[12px] text-faint tabular-nums">{hint}</span> : null}
+      {hint ? <span className="shrink-0 text-meta text-faint tabular-nums">{hint}</span> : null}
       <input type="checkbox" className="peer sr-only" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <span
         aria-hidden
@@ -282,7 +282,7 @@ export function Toggle({
 
 export function Checkbox({ checked, onChange, label, disabled }: { checked: boolean; onChange: (on: boolean) => void; label: ReactNode; disabled?: boolean }) {
   return (
-    <label className={cn("flex cursor-pointer items-start gap-2.5 text-[13px] leading-snug", disabled && "cursor-not-allowed opacity-50")}>
+    <label className={cn("flex cursor-pointer items-start gap-2.5 text-compact", disabled && "cursor-not-allowed opacity-50")}>
       <span className="relative mt-px flex size-4 shrink-0 items-center justify-center">
         <input type="checkbox" className="peer absolute inset-0 cursor-pointer appearance-none rounded-[5px] border border-rule-strong bg-surface checked:border-accent checked:bg-accent disabled:cursor-not-allowed" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
         <Icon.Check size={11} className="pointer-events-none relative text-surface opacity-0 peer-checked:opacity-100" strokeWidth={2.2} />
@@ -297,10 +297,10 @@ export function Checkbox({ checked, onChange, label, disabled }: { checked: bool
 // ---------------------------------------------------------------------------
 
 const FIELD =
-  "w-full rounded-control border border-rule-strong bg-surface px-3 text-[15px] text-ink placeholder:text-faint transition-colors hover:border-faint focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/15 focus-visible:outline-none disabled:opacity-60";
+  "w-full rounded-control border border-rule-strong bg-surface px-3 text-secondary text-ink placeholder:text-faint transition-colors hover:border-faint focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/15 focus-visible:outline-none disabled:opacity-60";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...rest }, ref) {
-  return <input ref={ref} className={cn(FIELD, "h-10", className)} {...rest} />;
+  return <input ref={ref} className={cn(FIELD, "h-9", className)} {...rest} />;
 });
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className, ...rest }, ref) {
@@ -310,7 +310,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <span className="relative block">
-      <select className={cn(FIELD, "h-10 appearance-none pr-9", className)} {...rest}>
+      <select className={cn(FIELD, "h-9 appearance-none pr-9", className)} {...rest}>
         {children}
       </select>
       <Icon.ChevronDown size={16} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted" />
@@ -320,7 +320,7 @@ export function Select({ className, children, ...rest }: SelectHTMLAttributes<HT
 
 export function Label({ children, htmlFor, className }: { children: ReactNode; htmlFor?: string; className?: string }) {
   return (
-    <label htmlFor={htmlFor} className={cn("mb-1.5 block text-[14px] font-medium text-ink", className)}>
+    <label htmlFor={htmlFor} className={cn("mb-1.5 block text-secondary font-medium text-ink", className)}>
       {children}
     </label>
   );
@@ -361,8 +361,8 @@ export function EmptyState({ icon, title, children, action, className }: { icon?
   return (
     <div className={cn("flex flex-col items-center px-6 py-12 text-center", className)}>
       {icon ? <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-sunken text-muted">{icon}</div> : null}
-      {title ? <p className={cn(DISPLAY, "text-[18px] leading-6 text-ink")}>{title}</p> : null}
-      {children ? <p className={cn("max-w-[40ch] text-[15px] leading-relaxed text-muted", title ? "mt-2" : null)}>{children}</p> : null}
+      {title ? <p className={cn(DISPLAY, "text-card-title text-ink")}>{title}</p> : null}
+      {children ? <p className={cn("max-w-[40ch] text-secondary text-muted", title ? "mt-2" : null)}>{children}</p> : null}
       {action ? <div className="mt-5">{action}</div> : null}
     </div>
   );
@@ -371,7 +371,7 @@ export function EmptyState({ icon, title, children, action, className }: { icon?
 /** A loading line for a panel. */
 export function LoadingLine({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex items-center justify-center gap-2 px-4 py-12 text-[14px] text-muted", className)}>
+    <div className={cn("flex items-center justify-center gap-2 px-4 py-12 text-secondary text-muted", className)}>
       <Spinner /> {children}
     </div>
   );
@@ -381,7 +381,7 @@ export function LoadingLine({ children, className }: { children: ReactNode; clas
 export function ErrorText({ children, className }: { children: ReactNode; className?: string }) {
   if (!children) return null;
   return (
-    <p role="alert" className={cn("flex gap-2 rounded-control bg-danger-soft px-3 py-2.5 text-[14px] leading-snug text-danger", className)}>
+    <p role="alert" className={cn("flex gap-2 rounded-control bg-danger-soft px-3 py-2.5 text-secondary text-danger", className)}>
       <Icon.Warning size={16} className="mt-px shrink-0" />
       <span className="min-w-0">{children}</span>
     </p>
@@ -389,8 +389,8 @@ export function ErrorText({ children, className }: { children: ReactNode; classN
 }
 
 /**
- * The header of a right-panel view, as in the references: a 22 px title, an
- * optional count ("13 items") and a muted line under it, actions on the right.
+ * The header of a right-panel view: a 16 px title, an optional count
+ * ("13 items") and a small muted line under it, actions on the right.
  */
 export function PanelHeader({
   title,
@@ -409,18 +409,18 @@ export function PanelHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("shrink-0 border-b border-rule px-5 pt-4 pb-4", className)}>
-      <div className="flex min-h-9 items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2">
+    <div className={cn("shrink-0 border-b border-rule px-4 py-2.5", className)}>
+      <div className="flex min-h-8 items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-1.5">
           {leading}
-          <h2 className={cn(DISPLAY, "min-w-0 truncate text-[22px] leading-7 text-ink")}>{title}</h2>
+          <h2 className={cn(DISPLAY, "min-w-0 truncate text-panel-title text-ink")}>{title}</h2>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          {count != null ? <span className="text-[14px] text-muted tabular-nums">{count}</span> : null}
+          {count != null ? <span className="text-meta text-muted tabular-nums">{count}</span> : null}
           {children}
         </div>
       </div>
-      {description ? <p className="mt-1 text-[15px] leading-snug text-muted">{description}</p> : null}
+      {description ? <p className="mt-1 text-meta text-muted">{description}</p> : null}
     </div>
   );
 }

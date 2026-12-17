@@ -48,10 +48,10 @@ export function Card({
     <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className={cn("flex min-w-0 flex-col", plain ? null : "rounded-card border border-rule bg-surface", className)}>
       <header className={cn("flex items-start justify-between gap-3", plain ? "pb-3" : "px-5 pt-5 pb-4 sm:px-6")}>
         <div className="min-w-0">
-          <h2 id={id ? `${id}-title` : undefined} className={cn(DISPLAY, "text-[18px] leading-[26px] text-ink")}>
+          <h2 id={id ? `${id}-title` : undefined} className={cn(DISPLAY, "text-card-title text-ink")}>
             {title}
           </h2>
-          {subtitle ? <p className="mt-1 text-[15px] leading-snug text-muted">{subtitle}</p> : null}
+          {subtitle ? <p className="mt-1 text-secondary text-muted">{subtitle}</p> : null}
         </div>
         {actions ? <div className="flex shrink-0 items-center gap-2 pt-0.5">{actions}</div> : null}
       </header>
@@ -88,7 +88,7 @@ export function ChartCard({ title, subtitle, legend, table, children, className 
 /** One entry of a chart legend: a swatch and its name. The name is in text colour; the swatch carries the series colour. */
 export function LegendKey({ colour, children, className }: { colour: string; children: ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-[13px] whitespace-nowrap text-muted", className)}>
+    <span className={cn("inline-flex items-center gap-1.5 text-compact whitespace-nowrap text-muted", className)}>
       <span aria-hidden className="size-2.5 rounded-[3px]" style={{ background: colour }} />
       {children}
     </span>
@@ -139,8 +139,8 @@ export function ErrorPanel({ what, error, onRetry, className }: { what: string; 
         <Icon.Warning />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[17px] font-semibold text-ink">{what} could not be loaded</p>
-        <p className="mt-0.5 text-[15px] leading-snug text-muted">{errorMessage(error)}. Check that the API is running, then try again.</p>
+        <p className="text-body font-semibold text-ink">{what} could not be loaded</p>
+        <p className="mt-0.5 text-secondary text-muted">{errorMessage(error)}. Check that the API is running, then try again.</p>
       </div>
       {onRetry ? (
         <Button size="md" onClick={onRetry}>
@@ -165,8 +165,8 @@ export function ErrorPanel({ what, error, onRetry, className }: { what: string; 
 export function EmptyPanel({ title, children, action, size = "sm", className }: { title: ReactNode; children: ReactNode; action?: ReactNode; size?: "sm" | "md"; className?: string }) {
   return (
     <div className={cn("flex flex-col items-start justify-center rounded-card bg-surface-2 px-6", size === "md" ? "min-h-[220px] py-8" : "py-6", className)}>
-      <p className="text-[17px] leading-6 font-semibold text-ink">{title}</p>
-      <p className="mt-1.5 max-w-[56ch] text-[15px] leading-relaxed text-muted">{children}</p>
+      <p className="text-body font-semibold text-ink">{title}</p>
+      <p className="mt-1.5 max-w-[56ch] text-secondary text-muted">{children}</p>
       {action ? <div className="mt-4 flex flex-wrap items-center gap-2">{action}</div> : null}
     </div>
   );
@@ -174,7 +174,7 @@ export function EmptyPanel({ title, children, action, size = "sm", className }: 
 
 /** A quiet line inside a panel when there is nothing to show yet; it says what will fill it. */
 export function EmptyLine({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn("rounded-control bg-surface-2 px-4 py-3.5 text-[15px] leading-relaxed text-muted", className)}>{children}</p>;
+  return <p className={cn("rounded-control bg-surface-2 px-4 py-3.5 text-secondary text-muted", className)}>{children}</p>;
 }
 
 /** Follow an element's width in pixels (0 until it is measured), so a chart can size its marks to the space it has. */

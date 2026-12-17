@@ -102,11 +102,11 @@ export function KnowledgeSearch({ scope, variant, onOpen, suggestions = [], plac
                 if (!e.target.value.trim()) setQuery("");
               }}
               maxLength={300}
-              className={cn("[&::-webkit-search-cancel-button]:hidden", page ? "h-16 rounded-float border-rule pr-[124px] pl-14 text-[18px] shadow-float" : "h-11 rounded-card border-rule pr-11 pl-10 text-[16px]")}
+              className={cn("[&::-webkit-search-cancel-button]:hidden", page ? "h-16 rounded-float border-rule pr-[124px] pl-14 text-card-title shadow-float" : "h-11 rounded-card border-rule pr-11 pl-10 text-body")}
             />
           </div>
           {page ? (
-            <Button type="submit" variant="primary" size="md" className="absolute top-2 right-2 h-12 rounded-[12px] px-6 text-[16px]" disabled={!text.trim()} busy={search.isFetching && !!query}>
+            <Button type="submit" variant="primary" size="md" className="absolute top-2 right-2 h-12 rounded-[12px] px-6 text-body" disabled={!text.trim()} busy={search.isFetching && !!query}>
               Search
             </Button>
           ) : text.trim() ? (
@@ -120,7 +120,7 @@ export function KnowledgeSearch({ scope, variant, onOpen, suggestions = [], plac
 
       {!query ? (
         <div className={cn("flex flex-wrap items-center", page ? "mt-4 gap-2" : "mt-2.5 gap-2")}>
-          {suggestions.length ? <span className={cn("text-muted", page ? "mr-1 text-[15px]" : "text-[14px]")}>Try</span> : null}
+          {suggestions.length ? <span className={cn("text-muted", page ? "mr-1 text-secondary" : "text-secondary")}>Try</span> : null}
           {suggestions.map((s) => (
             <button
               key={s}
@@ -128,14 +128,14 @@ export function KnowledgeSearch({ scope, variant, onOpen, suggestions = [], plac
               onClick={() => ask(s)}
               className={cn(
                 "inline-flex max-w-full items-center gap-1.5 rounded-full border border-rule bg-surface text-ink transition-colors hover:border-accent/40 hover:bg-accent-soft",
-                page ? "h-9 px-3.5 text-[15px]" : "h-8 px-3 text-[14px]",
+                page ? "h-9 px-3.5 text-secondary" : "h-8 px-3 text-secondary",
               )}
             >
               <Icon.Search size={15} className="shrink-0 text-faint" />
               <span className="truncate">{s}</span>
             </button>
           ))}
-          {scopeNote && page ? <span className="basis-full text-[13px] leading-snug text-muted">{scopeNote}</span> : null}
+          {scopeNote && page ? <span className="basis-full text-compact text-muted">{scopeNote}</span> : null}
         </div>
       ) : null}
 
@@ -152,23 +152,23 @@ export function KnowledgeSearch({ scope, variant, onOpen, suggestions = [], plac
           ) : (
             <>
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                <p className={cn("text-muted", page ? "text-[16px]" : "text-[14px]")} aria-live="polite">
+                <p className={cn("text-muted", page ? "text-body" : "text-secondary")} aria-live="polite">
                   {hits.length ? `${hits.length} ${hits.length === 1 ? "result" : "results"} for` : "Nothing found for"} <span className="font-semibold text-ink [overflow-wrap:anywhere]">&ldquo;{answer?.query ?? query}&rdquo;</span>
                 </p>
-                <button type="button" onClick={clear} className={cn("rounded-control px-2 font-medium text-muted transition-colors hover:bg-sunken hover:text-ink", page ? "h-9 text-[15px]" : "h-8 text-[14px]")}>
+                <button type="button" onClick={clear} className={cn("rounded-control px-2 font-medium text-muted transition-colors hover:bg-sunken hover:text-ink", page ? "h-9 text-secondary" : "h-8 text-secondary")}>
                   Clear
                 </button>
               </div>
 
               {hashOnly && hits.length ? (
-                <p className={cn("mt-2 flex gap-2 rounded-control bg-warn-soft px-3.5 py-2.5 leading-snug text-warn", page ? "text-[15px]" : "text-[14px]")}>
+                <p className={cn("mt-2 flex gap-2 rounded-control bg-warn-soft px-3.5 py-2.5 leading-snug text-warn", page ? "text-secondary" : "text-secondary")}>
                   <Icon.Info size={18} className="mt-0.5 shrink-0" />
                   Matching by meaning is running without its language model, so results lean on exact words. Tags and sheet numbers still match exactly.
                 </p>
               ) : null}
 
               {!hits.length ? (
-                <p className={cn("mt-2 rounded-control bg-surface-2 px-4 py-3.5 leading-relaxed text-muted", page ? "text-[16px]" : "text-[14px]")}>
+                <p className={cn("mt-2 rounded-control bg-surface-2 px-4 py-3.5 leading-relaxed text-muted", page ? "text-body" : "text-secondary")}>
                   Try a tag or a sheet number (W3, A-501), or fewer words. Only sheets that have been read, documents that were added, issues and lessons are searched.
                 </p>
               ) : page ? (
@@ -187,12 +187,12 @@ export function KnowledgeSearch({ scope, variant, onOpen, suggestions = [], plac
                   </div>
                   {showGraph ? (
                     <section aria-labelledby="kg-graph-title" className="mt-4 rounded-float border border-rule bg-surface px-5 pt-5 pb-4 sm:px-6">
-                      <h2 id="kg-graph-title" className={cn(DISPLAY, "text-[22px] leading-7 text-ink")}>
+                      <h2 id="kg-graph-title" className={cn(DISPLAY, "text-panel-title text-ink")}>
                         How the results connect
                       </h2>
                       {hasGraph ? (
                         <>
-                          <p className="mt-1 text-[15px] leading-snug text-muted">Each line is a link the reader found between two things. Arrows point the way the link runs.</p>
+                          <p className="mt-1 text-secondary text-muted">Each line is a link the reader found between two things. Arrows point the way the link runs.</p>
                           <GraphView graph={graph} onOpen={openNode} hint="Point at a node to see what it is; select it to open it." className="mt-3" />
                         </>
                       ) : (

@@ -159,7 +159,7 @@ function MarkupPage({ fileUrl, pageIndex, pageSize, rect, badge, zoom, markKey }
     <div ref={frame} className="scroll-thin relative h-full w-full overflow-auto bg-canvas">
       {error ? (
         <div className="flex h-full items-center justify-center p-6">
-          <p className="max-w-[40ch] text-center text-[15px] leading-relaxed text-muted">The page could not be drawn ({error}). Open the file to see it.</p>
+          <p className="max-w-[40ch] text-center text-secondary text-muted">The page could not be drawn ({error}). Open the file to see it.</p>
         </div>
       ) : (
         <div className="flex min-h-full min-w-full items-center justify-center" style={{ padding: FRAME_MARGIN, width: cssW ? cssW + 2 * FRAME_MARGIN : undefined, height: cssH ? cssH + 2 * FRAME_MARGIN : undefined }}>
@@ -173,7 +173,7 @@ function MarkupPage({ fileUrl, pageIndex, pageSize, rect, badge, zoom, markKey }
                 // The rest of the sheet dims a little, so the eye goes to the markup.
                 style={{ left: box.left, top: box.top, width: box.width, height: box.height, boxShadow: "0 0 0 9999px rgb(17 24 39 / 0.09)" }}
               >
-                <span className="absolute -top-[11px] -left-[11px] flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-markup px-1.5 text-[12px] leading-none font-semibold text-white shadow-float tabular-nums">{badge}</span>
+                <span className="absolute -top-[11px] -left-[11px] flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-markup px-1.5 text-meta leading-none font-semibold text-white shadow-float tabular-nums">{badge}</span>
               </div>
             ) : null}
           </div>
@@ -181,7 +181,7 @@ function MarkupPage({ fileUrl, pageIndex, pageSize, rect, badge, zoom, markKey }
       )}
       {!error && !ready ? (
         <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span className="flex items-center gap-2 rounded-full bg-surface px-3.5 py-2 text-[14px] text-muted shadow-float">
+          <span className="flex items-center gap-2 rounded-full bg-surface px-3.5 py-2 text-secondary text-muted shadow-float">
             <Spinner /> Opening the page
           </span>
         </span>
@@ -197,8 +197,8 @@ function MarkupPage({ fileUrl, pageIndex, pageSize, rect, badge, zoom, markKey }
 function Fact({ term, children }: { term: string; children: ReactNode }) {
   return (
     <div className="flex gap-3 py-1.5">
-      <dt className="w-[76px] shrink-0 text-[14px] leading-6 text-muted">{term}</dt>
-      <dd className="min-w-0 flex-1 text-[15px] leading-6 text-ink [overflow-wrap:anywhere]">{children}</dd>
+      <dt className="w-[76px] shrink-0 text-secondary text-muted">{term}</dt>
+      <dd className="min-w-0 flex-1 text-secondary text-ink [overflow-wrap:anywhere]">{children}</dd>
     </div>
   );
 }
@@ -212,13 +212,13 @@ function CommentDetails({ c }: { c: ReviewCommentDetail }) {
         {/* Initials from the name without its brackets: "Sample Building Surveying (made-up)" gives "SS". */}
         <PersonAvatar name={(c.reviewer || roleLabel(c.reviewer_role)).replace(/\([^)]*\)/g, "").trim() || roleLabel(c.reviewer_role)} size={32} labelled={false} />
         <div className="min-w-0">
-          <p className="truncate text-[16px] leading-6 font-medium text-ink" title={c.reviewer}>
+          <p className="truncate text-body font-medium text-ink" title={c.reviewer}>
             {c.reviewer || roleLabel(c.reviewer_role)}
           </p>
-          <p className="truncate text-[14px] leading-5 text-muted">{[roleLabel(c.reviewer_role), when].filter(Boolean).join(", ")}</p>
+          <p className="truncate text-secondary leading-5 text-muted">{[roleLabel(c.reviewer_role), when].filter(Boolean).join(", ")}</p>
         </div>
       </div>
-      <blockquote className="mt-5 border-l-2 border-markup pl-4 text-[18px] leading-[28px] text-ink [overflow-wrap:anywhere]">&ldquo;{c.text}&rdquo;</blockquote>
+      <blockquote className="mt-5 border-l-2 border-markup pl-4 text-card-title text-ink [overflow-wrap:anywhere]">&ldquo;{c.text}&rdquo;</blockquote>
 
       <h3 className="label-caps mt-7">Where</h3>
       <dl className="mt-1.5">
@@ -233,11 +233,11 @@ function CommentDetails({ c }: { c: ReviewCommentDetail }) {
             <span className="min-w-0 truncate">{c.file_name}</span>
             <FileBadge fileName={c.file_name} />
           </span>
-          <span className="block text-[14px] text-muted">{hasPage(c) ? `Page ${c.page}` : c.number ? `Row ${c.number}` : null}</span>
+          <span className="block text-secondary text-muted">{hasPage(c) ? `Page ${c.page}` : c.number ? `Row ${c.number}` : null}</span>
         </Fact>
       </dl>
       {c.file_url ? (
-        <a href={c.file_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-control text-[15px] font-medium text-accent hover:underline">
+        <a href={c.file_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-control text-secondary font-medium text-accent hover:underline">
           Open the file
           <Icon.External size={16} />
         </a>
@@ -253,8 +253,8 @@ function NoPage({ c }: { c: ReviewCommentDetail }) {
         <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-surface text-muted shadow-float">
           <Icon.Table size={22} />
         </span>
-        <p className="mt-3 text-[16px] font-medium text-ink">From a register</p>
-        <p className="mt-1 text-[15px] leading-relaxed text-muted">
+        <p className="mt-3 text-body font-medium text-ink">From a register</p>
+        <p className="mt-1 text-secondary text-muted">
           {c.number ? `Row ${c.number} of ${c.file_name}.` : `A row of ${c.file_name}.`} A register has no drawing page to show; the comment is beside it.
         </p>
       </div>
@@ -366,14 +366,14 @@ function ViewerPanel({ initialId, onClose }: { initialId: string; onClose: () =>
           <div className="min-w-0 flex-1">
             <p className="flex min-w-0 items-center gap-2">
               <FileBadge fileName={c?.file_name} />
-              <span className="truncate text-[16px] font-semibold text-ink sm:text-[17px]">{c?.file_name ?? "Past review"}</span>
+              <span className="truncate text-body font-semibold text-ink">{c?.file_name ?? "Past review"}</span>
             </p>
-            <p className="truncate text-[13px] text-muted sm:text-[14px]">{c ? [c.sheet_number ? `Sheet ${c.sheet_number}` : null, hasPage(c) ? `page ${c.page}` : null, c.project_name].filter(Boolean).join(", ") : "Loading"}</p>
+            <p className="truncate text-compact text-muted sm:text-secondary">{c ? [c.sheet_number ? `Sheet ${c.sheet_number}` : null, hasPage(c) ? `page ${c.page}` : null, c.project_name].filter(Boolean).join(", ") : "Loading"}</p>
           </div>
           {canClose ? (
             <div role="group" aria-label="Zoom" className="hidden shrink-0 items-center rounded-control bg-sunken p-0.5 sm:flex">
               {(["fit", "close"] as const).map((z) => (
-                <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)} className={cn("h-8 rounded-[8px] px-3 text-[14px] font-medium transition-colors", zoom === z ? "bg-surface text-ink shadow-float" : "text-muted hover:text-ink")}>
+                <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)} className={cn("h-8 rounded-[8px] px-3 text-secondary font-medium transition-colors", zoom === z ? "bg-surface text-ink shadow-float" : "text-muted hover:text-ink")}>
                   {z === "fit" ? "Whole page" : "Close up"}
                 </button>
               ))}
@@ -388,7 +388,7 @@ function ViewerPanel({ initialId, onClose }: { initialId: string; onClose: () =>
           <div className="relative h-[44dvh] shrink-0 border-b border-rule md:h-auto md:min-w-0 md:flex-1 md:border-r md:border-b-0">
             {comment.isPending ? (
               <div className="flex h-full items-center justify-center bg-canvas">
-                <span className="flex items-center gap-2 text-[14px] text-muted">
+                <span className="flex items-center gap-2 text-secondary text-muted">
                   <Spinner /> Opening the comment
                 </span>
               </div>
@@ -403,7 +403,7 @@ function ViewerPanel({ initialId, onClose }: { initialId: string; onClose: () =>
             )}
             {canClose ? (
               // On a phone the zoom sits on the page, where the thumb is.
-              <button type="button" onClick={() => setZoom((z) => (z === "fit" ? "close" : "fit"))} className="absolute right-3 bottom-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 text-[14px] font-medium text-ink shadow-float sm:hidden">
+              <button type="button" onClick={() => setZoom((z) => (z === "fit" ? "close" : "fit"))} className="absolute right-3 bottom-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 text-secondary font-medium text-ink shadow-float sm:hidden">
                 {zoom === "fit" ? <Icon.ZoomIn size={16} /> : <Icon.Fit size={16} />}
                 {zoom === "fit" ? "Close up" : "Whole page"}
               </button>
@@ -415,7 +415,7 @@ function ViewerPanel({ initialId, onClose }: { initialId: string; onClose: () =>
               {c ? <CommentDetails c={c} /> : null}
             </div>
             <div className="flex min-h-14 shrink-0 items-center gap-2 border-t border-rule px-4 sm:px-6">
-              <p className="min-w-0 flex-1 truncate text-[14px] text-muted">
+              <p className="min-w-0 flex-1 truncate text-secondary text-muted">
                 {c ? (
                   <>
                     Comment <span className="font-semibold text-ink tabular-nums">{pos.index + 1}</span> of <span className="tabular-nums">{pos.total}</span> in this file

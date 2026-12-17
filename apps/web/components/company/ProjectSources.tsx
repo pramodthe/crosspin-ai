@@ -32,15 +32,15 @@ function SourceRow({ s, busy, onToggle, onRead }: { s: ProjectCompanySource; bus
       </span>
       <span className="min-w-0 flex-1">
         {onRead && s.status === "ready" ? (
-          <button type="button" onClick={() => onRead(s.id, s.file_name)} className={cn("block max-w-full truncate text-left text-[15px] leading-5 hover:text-accent hover:underline", s.enabled ? "text-ink" : "text-muted")} title={s.file_name}>
+          <button type="button" onClick={() => onRead(s.id, s.file_name)} className={cn("block max-w-full truncate text-left text-secondary leading-5 hover:text-accent hover:underline", s.enabled ? "text-ink" : "text-muted")} title={s.file_name}>
             {s.file_name}
           </button>
         ) : (
-          <span className={cn("block truncate text-[15px] leading-5", s.enabled ? "text-ink" : "text-muted")} title={s.file_name}>
+          <span className={cn("block truncate text-secondary leading-5", s.enabled ? "text-ink" : "text-muted")} title={s.file_name}>
             {s.file_name}
           </span>
         )}
-        <span className="block truncate text-[13px] leading-5 text-muted">{line}</span>
+        <span className="block truncate text-compact text-muted">{line}</span>
       </span>
       {busy ? <Spinner className="text-muted" /> : null}
       <Switch checked={s.enabled} disabled={busy} onChange={onToggle} label={s.enabled ? `On: this project's agents use ${s.file_name}` : `Off: this project's agents do not use ${s.file_name}`} />
@@ -55,7 +55,7 @@ function SourceGroup({ group, list, busyId, onToggle, onRead }: { group: Company
   const off = list.filter((s) => !s.enabled).length;
   return (
     <div className="mt-4">
-      <p className="flex items-baseline justify-between gap-2 text-[14px] leading-5">
+      <p className="flex items-baseline justify-between gap-2 text-secondary leading-5">
         <span className="font-medium text-ink">{GROUP_LABEL[group]}</span>
         <span className="text-muted tabular-nums">
           {list.length} {list.length === 1 ? "file" : "files"}
@@ -68,7 +68,7 @@ function SourceGroup({ group, list, busyId, onToggle, onRead }: { group: Company
         ))}
       </ul>
       {list.length > FOLDED ? (
-        <button type="button" aria-expanded={all} onClick={() => setAll((v) => !v)} className="mt-1.5 -ml-2 h-8 rounded-control px-2 text-[14px] font-medium text-muted transition-colors hover:bg-sunken hover:text-ink">
+        <button type="button" aria-expanded={all} onClick={() => setAll((v) => !v)} className="mt-1.5 -ml-2 h-8 rounded-control px-2 text-secondary font-medium text-muted transition-colors hover:bg-sunken hover:text-ink">
           {all ? "Show fewer" : `Show all ${list.length}`}
         </button>
       ) : null}
@@ -112,22 +112,22 @@ export function ProjectSources({ projectId, workspaceId, onRead }: { projectId: 
         Company knowledge
       </h3>
       {sources.isPending ? (
-        <p className="mt-3 flex items-center gap-2 text-[14px] text-muted">
+        <p className="mt-3 flex items-center gap-2 text-secondary text-muted">
           <Spinner /> Loading company knowledge
         </p>
       ) : sources.isError ? (
         <ErrorText className="mt-3">{errorMessage(sources.error)}. Company knowledge could not be loaded.</ErrorText>
       ) : (
         <>
-          <p className="mt-2 text-[16px] leading-6 font-medium text-ink">{sourcesSummary(company)}</p>
-          <p className="mt-0.5 text-[14px] leading-snug text-muted">
+          <p className="mt-2 text-body font-medium text-ink">{sourcesSummary(company)}</p>
+          <p className="mt-0.5 text-secondary text-muted">
             {company.length ? "The Company agent follows your requirements and what it learned from past reviews in every project. Switch a file off to keep it out of this project." : "Add your requirements and past reviews once; the Company agent then uses them in every project."}
           </p>
           <SourceGroup group="requirements" list={groups.requirements} busyId={busyId} onToggle={(id, enabled) => toggle.mutate({ id, enabled })} onRead={onRead} />
           <SourceGroup group="past_reviews" list={groups.past_reviews} busyId={busyId} onToggle={(id, enabled) => toggle.mutate({ id, enabled })} />
           <ErrorText className="mt-2">{toggle.error ? `${errorMessage(toggle.error)}. The switch was put back.` : null}</ErrorText>
           {workspaceId ? (
-            <Link href={companyKnowledgeHref(workspaceId, projectId, groups.past_reviews.length && !groups.requirements.length ? "past-reviews" : "requirements")} className="mt-3 inline-flex h-9 items-center gap-1.5 text-[15px] font-medium text-accent hover:underline">
+            <Link href={companyKnowledgeHref(workspaceId, projectId, groups.past_reviews.length && !groups.requirements.length ? "past-reviews" : "requirements")} className="mt-3 inline-flex h-9 items-center gap-1.5 text-secondary font-medium text-accent hover:underline">
               <Icon.Library size={18} />
               Open company knowledge
             </Link>

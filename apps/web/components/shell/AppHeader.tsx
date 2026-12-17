@@ -47,7 +47,7 @@ export interface AppHeaderProps {
 
 /** A quiet trigger for the header's menus: text and a chevron, a soft fill on hover. */
 const MENU_TRIGGER =
-  "flex h-10 min-w-0 items-center gap-1.5 rounded-control px-2.5 text-left transition-colors duration-100 hover:bg-sunken active:bg-rule aria-expanded:bg-sunken";
+  "flex h-8 min-w-0 items-center gap-1.5 rounded-control px-2 text-left transition-colors duration-100 hover:bg-sunken active:bg-rule aria-expanded:bg-sunken";
 
 function Tabs({ tabs, active, label, onKnowledge }: { tabs: HeaderTab[]; active: NavKey; label: string; onKnowledge?: () => void }) {
   return (
@@ -55,7 +55,7 @@ function Tabs({ tabs, active, label, onKnowledge }: { tabs: HeaderTab[]; active:
       {tabs.map((tab) => {
         const on = tab.key === active;
         const className = cn(
-          "relative flex shrink-0 items-center rounded-[6px] px-3 text-[15px] font-medium whitespace-nowrap transition-colors duration-100 focus-visible:-outline-offset-[6px]",
+          "relative flex shrink-0 items-center rounded-[6px] px-3 text-secondary font-medium whitespace-nowrap transition-colors duration-100 focus-visible:-outline-offset-[6px]",
           on ? "text-accent" : "text-muted hover:text-ink",
         );
         const underline = <span aria-hidden className={cn("absolute inset-x-3 bottom-0 h-0.5 rounded-t-full", on ? "bg-accent" : "bg-transparent")} />;
@@ -88,7 +88,7 @@ function WorkspaceSwitcher({ workspaceId, name, prominent, className }: { worksp
       className="w-[248px]"
       trigger={(props) => (
         <button {...props} type="button" className={cn(MENU_TRIGGER, className)}>
-          <span className={cn("min-w-0 truncate", prominent ? "text-[17px] font-semibold text-ink" : "max-w-[200px] text-[15px] font-medium text-muted")}>{name}</span>
+          <span className={cn("min-w-0 truncate", prominent ? "text-body font-semibold text-ink" : "max-w-[200px] text-secondary font-medium text-muted")}>{name}</span>
           <Icon.ChevronDown size={16} className="shrink-0 text-muted" />
         </button>
       )}
@@ -123,7 +123,7 @@ function ProjectSwitcher({ project, workspaceId }: { project: HeaderProject; wor
       className="w-[280px]"
       trigger={(props) => (
         <button {...props} type="button" className={cn(MENU_TRIGGER, "min-w-[72px] shrink")} title={project.name || undefined} aria-label={project.name ? `${project.name}: project menu` : "Project menu"}>
-          {project.name ? <span className="min-w-0 truncate text-[17px] font-semibold text-ink">{project.name}</span> : <span aria-hidden className="h-4 w-36 rounded-full bg-sunken" />}
+          {project.name ? <span className="min-w-0 truncate text-body font-semibold text-ink">{project.name}</span> : <span aria-hidden className="h-4 w-36 rounded-full bg-sunken" />}
           <Icon.ChevronDown size={16} className="shrink-0 text-muted" />
         </button>
       )}
@@ -189,9 +189,9 @@ export function AppHeader({ workspaceId, project, active, onChangeName, onKnowle
           <Link
             href={home}
             aria-label={workspaceId ? `${workspaceName}: workspace home` : "Crosspin AI: start page"}
-            className="flex size-10 shrink-0 items-center justify-center rounded-control transition-colors duration-100 hover:bg-sunken"
+            className="flex size-8 shrink-0 items-center justify-center rounded-control transition-colors duration-100 hover:bg-sunken"
           >
-            <BrandMark size={26} />
+            <BrandMark size={22} />
           </Link>
         </Tooltip>
 
@@ -201,7 +201,7 @@ export function AppHeader({ workspaceId, project, active, onChangeName, onKnowle
               <>
                 {/* Inside a project the workspace's name needs room: from 1280px. Narrower, the mark leads home. */}
                 <WorkspaceSwitcher workspaceId={workspaceId} name={workspaceName} prominent={false} className="ml-1 hidden min-w-[96px] shrink-[4] xl:flex" />
-                <span aria-hidden className="hidden shrink-0 px-0.5 text-[18px] font-light text-rule-strong xl:block">
+                <span aria-hidden className="hidden shrink-0 px-0.5 text-secondary font-light text-rule-strong xl:block">
                   /
                 </span>
               </>
@@ -209,7 +209,7 @@ export function AppHeader({ workspaceId, project, active, onChangeName, onKnowle
             <ProjectSwitcher project={project} workspaceId={workspaceId} />
             {project.isDemo ? (
               <Tooltip label="12 Example Street, Sampleton is a made-up project. Its errors are planted.">
-                <span tabIndex={0} className="ml-1 hidden h-[22px] shrink-0 items-center rounded-full border border-rule px-2 text-[12px] font-medium text-muted sm:inline-flex">
+                <span tabIndex={0} className="ml-1 hidden h-5 shrink-0 items-center rounded-full bg-sunken px-2 text-meta font-medium text-muted sm:inline-flex">
                   Sample
                 </span>
               </Tooltip>

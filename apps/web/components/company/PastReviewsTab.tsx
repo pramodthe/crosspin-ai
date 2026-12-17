@@ -56,7 +56,7 @@ function PatternCheckSwitch({ pattern, workspaceId }: { pattern: ReviewPatternOu
     },
     onSettled: invalidate,
   });
-  if (!state.available) return <p className="text-[14px] leading-snug text-muted">{state.note}</p>;
+  if (!state.available) return <p className="text-secondary text-muted">{state.note}</p>;
   return (
     <div>
       {/* A label around the switch: a click on the words moves it too. */}
@@ -65,8 +65,8 @@ function PatternCheckSwitch({ pattern, workspaceId }: { pattern: ReviewPatternOu
           <Switch checked={state.on} disabled={toggle.isPending} onChange={(on) => toggle.mutate(on)} label={`Check for this in every review: ${pattern.title}`} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] leading-6 font-medium text-ink">Check for this in every review</span>
-          <span className={cn("mt-0.5 flex gap-1.5 text-[14px] leading-snug", state.waitsForModel ? "text-warn" : "text-muted")}>
+          <span className="block text-secondary font-medium text-ink">Check for this in every review</span>
+          <span className={cn("mt-0.5 flex gap-1.5 text-secondary", state.waitsForModel ? "text-warn" : "text-muted")}>
             {state.waitsForModel ? <Icon.Info size={15} className="mt-0.5 shrink-0" /> : null}
             <span>{state.note}</span>
           </span>
@@ -92,11 +92,11 @@ function PatternCard({ pattern, workspaceId, defaultOpen, onOpenComment }: { pat
     <li id={`pattern-card-${pattern.id}`} className={cn("scroll-mt-4 overflow-hidden", open ? "ai-border rounded-card shadow-none" : "rounded-card border border-rule bg-surface")}>
       <button type="button" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)} className="flex w-full items-start gap-3 px-5 pt-4 pb-1 text-left">
         <span className="min-w-0 flex-1">
-          <span className="block text-[17px] leading-[25px] font-medium text-ink [overflow-wrap:anywhere]">{pattern.title}</span>
-          <span className="mt-0.5 block text-[14px] leading-5 text-muted">{raisedPhrase(pattern)}</span>
+          <span className="block text-body font-medium text-ink [overflow-wrap:anywhere]">{pattern.title}</span>
+          <span className="mt-0.5 block text-secondary leading-5 text-muted">{raisedPhrase(pattern)}</span>
         </span>
         {on && !open ? (
-          <span className="mt-0.5 hidden h-6 shrink-0 items-center gap-1 rounded-full bg-ok-soft px-2.5 text-[13px] font-medium text-ok sm:inline-flex">
+          <span className="mt-0.5 hidden h-6 shrink-0 items-center gap-1 rounded-full bg-ok-soft px-2.5 text-compact font-medium text-ok sm:inline-flex">
             <Icon.Check size={13} strokeWidth={2.25} />
             Checked
           </span>
@@ -107,16 +107,16 @@ function PatternCard({ pattern, workspaceId, defaultOpen, onOpenComment }: { pat
       {!open ? (
         examples[0] ? (
           // The first comment, fading out, as the reference's folded lessons.
-          <p className="line-clamp-2 px-5 pb-4 text-[16px] leading-6 text-muted [mask-image:linear-gradient(to_bottom,black_40%,transparent)] [overflow-wrap:anywhere]">&ldquo;{examples[0].text}&rdquo;</p>
+          <p className="line-clamp-2 px-5 pb-4 text-body text-muted [mask-image:linear-gradient(to_bottom,black_40%,transparent)] [overflow-wrap:anywhere]">&ldquo;{examples[0].text}&rdquo;</p>
         ) : (
           <div className="pb-3" />
         )
       ) : (
         <div id={panelId} className="px-5 pb-5">
-          {pattern.description ? <p className="mt-2 text-[16px] leading-[26px] text-ink [overflow-wrap:anywhere]">{pattern.description}</p> : null}
+          {pattern.description ? <p className="mt-2 text-body text-ink [overflow-wrap:anywhere]">{pattern.description}</p> : null}
           {examples.length ? (
             <div className="mt-4 rounded-control bg-surface-2 px-3 py-3">
-              <p className="px-1 text-[16px] font-medium text-ink">As reviewers wrote it</p>
+              <p className="px-1 text-body font-medium text-ink">As reviewers wrote it</p>
               <ul className="mt-1.5 space-y-1">
                 {examples.map((c) => (
                   <li key={c.id}>
@@ -127,7 +127,7 @@ function PatternCard({ pattern, workspaceId, defaultOpen, onOpenComment }: { pat
             </div>
           ) : null}
           {pattern.documents.length ? (
-            <p className="mt-3 text-[14px] leading-5 text-muted">
+            <p className="mt-3 text-secondary leading-5 text-muted">
               From {pattern.documents.map((d) => d.file_name).join(", ")}
             </p>
           ) : null}
@@ -149,17 +149,17 @@ function PatternsSection({ workspaceId, poll, commentTotal, fileCount, onOpenCom
   return (
     <section aria-labelledby="flagging-title" className="mt-10">
       <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h2 id="flagging-title" className="label-caps text-[13px]">
+        <h2 id="flagging-title" className="label-caps text-compact">
           What reviewers keep flagging
         </h2>
         {list.length ? (
-          <span className="text-[14px] text-muted tabular-nums">
+          <span className="text-secondary text-muted tabular-nums">
             {plural(list.length, "problem")}, {checked} checked in every review
           </span>
         ) : null}
       </div>
       {commentTotal ? (
-        <p className="mt-2 flex items-center gap-2 text-[15px] leading-snug text-muted">
+        <p className="mt-2 flex items-center gap-2 text-secondary text-muted">
           <AgentAvatar id="company-assistant" size={20} labelled={false} />
           <span>
             <span className="font-medium text-ink">Company agent</span> learned these from {plural(commentTotal, "comment")} in {plural(fileCount, "file")}. It looks for them on every new set and writes its issues the way these reviewers do.
@@ -186,7 +186,7 @@ function PatternsSection({ workspaceId, poll, commentTotal, fileCount, onOpenCom
           ))}
         </ul>
       ) : (
-        <p className="mt-4 rounded-card border border-dashed border-rule-strong px-5 py-4 text-[15px] leading-relaxed text-muted">
+        <p className="mt-4 rounded-card border border-dashed border-rule-strong px-5 py-4 text-secondary text-muted">
           {poll ? "Reading the comments. The problems they share appear here as they are found." : "No recurring problem yet. A problem shows here once the comments read from your files share it; one comment on its own is still searchable and cited."}
         </p>
       )}
@@ -214,7 +214,7 @@ function CommentsList({ doc, onOpenComment }: { doc: CompanyLibraryDocument; onO
     );
   }
   if (learned.isError) return <ErrorText>{errorMessage(learned.error)}. The comments could not be loaded.</ErrorText>;
-  if (!comments.length) return <p className="text-[15px] leading-relaxed text-muted">No comments were read from this file. Markups need text (a comment, a callout, a note); a letter needs numbered or bulleted items; a register needs a column named like Comment, Issue or RFI.</p>;
+  if (!comments.length) return <p className="text-secondary text-muted">No comments were read from this file. Markups need text (a comment, a callout, a note); a letter needs numbered or bulleted items; a register needs a column named like Comment, Issue or RFI.</p>;
   const shown = all ? comments : comments.slice(0, FOLDED_COMMENTS);
   return (
     <div>
@@ -226,7 +226,7 @@ function CommentsList({ doc, onOpenComment }: { doc: CompanyLibraryDocument; onO
         ))}
       </ul>
       {comments.length > FOLDED_COMMENTS ? (
-        <button type="button" aria-expanded={all} onClick={() => setAll((v) => !v)} className="mt-2 -ml-2 h-9 rounded-control px-2 text-[14px] font-medium text-muted transition-colors hover:bg-sunken hover:text-ink">
+        <button type="button" aria-expanded={all} onClick={() => setAll((v) => !v)} className="mt-2 -ml-2 h-9 rounded-control px-2 text-secondary font-medium text-muted transition-colors hover:bg-sunken hover:text-ink">
           {all ? "Show fewer" : `Show all ${comments.length}`}
         </button>
       ) : null}
@@ -250,7 +250,7 @@ function EmptyPastReviews() {
       <h2 id="empty-reviews-title" className="label-caps">
         What to add
       </h2>
-      <p className="mt-2 max-w-[68ch] text-[16px] leading-relaxed text-muted">The comments you had back on earlier jobs. The Company agent reads every one, finds the problems reviewers keep flagging and how they word them, then checks new sets for the same problems and cites the comment that raised each one before.</p>
+      <p className="mt-2 max-w-[68ch] text-body text-muted">The comments you had back on earlier jobs. The Company agent reads every one, finds the problems reviewers keep flagging and how they word them, then checks new sets for the same problems and cites the comment that raised each one before.</p>
       <ul className="mt-6 grid gap-4 md:grid-cols-3">
         {EXAMPLES.map((k) => (
           <li key={k.title} className="flex gap-4 rounded-card border border-rule bg-surface px-5 py-4 md:flex-col md:gap-3">
@@ -258,13 +258,13 @@ function EmptyPastReviews() {
               <KindIcon kind={k.kind} size={20} />
             </span>
             <span className="min-w-0">
-              <span className="block text-[16px] leading-6 font-semibold text-ink">{k.title}</span>
-              <span className="mt-1 block text-[15px] leading-snug text-muted">{k.example}</span>
+              <span className="block text-body font-semibold text-ink">{k.title}</span>
+              <span className="mt-1 block text-secondary text-muted">{k.example}</span>
             </span>
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-[14px] leading-snug text-muted">Certifiers can load the reviews they wrote; architects and drafters can load the comments they received, to catch them before the next submission.</p>
+      <p className="mt-4 text-secondary text-muted">Certifiers can load the reviews they wrote; architects and drafters can load the comments they received, to catch them before the next submission.</p>
     </section>
   );
 }
@@ -307,7 +307,7 @@ export function PastReviewsTab({ workspaceId, onOpenComment }: { workspaceId: st
               <h2 id="review-files" className="label-caps">
                 Past review files
               </h2>
-              <span className="text-[14px] text-muted tabular-nums" aria-live="polite">
+              <span className="text-secondary text-muted tabular-nums" aria-live="polite">
                 {working ? `${working} being read, ` : ""}
                 {list.length} {list.length === 1 ? "file" : "files"}
               </span>

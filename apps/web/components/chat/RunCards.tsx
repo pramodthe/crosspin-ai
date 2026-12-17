@@ -24,8 +24,8 @@ export function formatDuration(s: number | null): string {
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[13px] text-muted">{label}</dt>
-      <dd className="mt-0.5 text-[18px] leading-6 font-semibold tabular-nums">{value}</dd>
+      <dt className="text-compact text-muted">{label}</dt>
+      <dd className="mt-0.5 text-card-title font-semibold tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -40,27 +40,27 @@ export function ReportCard({ report, agents }: { report: RunReport; agents: Agen
 
   return (
     <section aria-label="Run report" className="overflow-hidden rounded-card border border-rule bg-surface">
-      <header className="flex items-center justify-between gap-2 px-5 pt-4 pb-3">
-        <h3 className="text-[18px] leading-6 font-semibold">{report.kind === "cross_discipline" ? "Cross-discipline report" : "Review report"}</h3>
+      <header className="flex items-center justify-between gap-2 px-3.5 pt-3 pb-2">
+        <h3 className="text-card-title font-semibold">{report.kind === "cross_discipline" ? "Cross-discipline report" : "Review report"}</h3>
         <Chip tone={report.status === "finished" ? "ok" : report.status === "running" ? "accent" : "warn"}>{STATUS_TEXT[report.status]}</Chip>
       </header>
 
-      <dl className="grid grid-cols-3 gap-3 border-t border-rule px-5 py-3.5">
+      <dl className="grid grid-cols-3 gap-3 border-t border-rule px-3.5 py-3.5">
         <Fact label="Checks run" value={checksTotal ? `${checksRun} of ${checksTotal}` : String(checksRun)} />
         <Fact label="Issues" value={String(issues)} />
         <Fact label="Time" value={formatDuration(report.duration_s)} />
       </dl>
 
       {report.agents.length ? (
-        <ul className="border-t border-rule px-5 py-2">
+        <ul className="border-t border-rule px-3.5 py-2">
           {report.agents.map((a) => {
             const idle = a.checks_total === 0 && a.findings === 0;
             return (
               <li key={a.id} className="flex min-h-12 items-center gap-3 py-1">
-                <AgentAvatar id={a.id} name={a.name} colour={colour(a.id)} size={28} labelled={false} />
+                <AgentAvatar id={a.id} name={a.name} colour={colour(a.id)} size={20} labelled={false} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] leading-5 font-medium">{a.name}</span>
-                  <span className="block text-[14px] leading-5 text-muted tabular-nums">
+                  <span className="block truncate text-secondary leading-5 font-medium">{a.name}</span>
+                  <span className="block text-secondary leading-5 text-muted tabular-nums">
                     {idle ? (
                       "Nothing to check"
                     ) : (
@@ -77,7 +77,7 @@ export function ReportCard({ report, agents }: { report: RunReport; agents: Agen
         </ul>
       ) : null}
 
-      <div className="space-y-3 border-t border-rule px-5 py-4 text-[14px] leading-snug">
+      <div className="space-y-3 border-t border-rule px-3.5 py-3 text-secondary">
         <p className="text-muted">
           <span className="font-medium text-ink">Models: </span>
           {report.models.length ? report.models.map((m) => `${m.model} (${m.count} ${m.count === 1 ? "request" : "requests"})`).join(", ") : "none. No model requests were made (lookup checks only, or offline mode)."}

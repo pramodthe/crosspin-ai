@@ -54,7 +54,7 @@ export interface ToolPillProps {
 /** The tool pill: Move, Select, Measure, Area, Pin, Calibrate, then the snap toggle. */
 export function ToolPill({ tool, onTool, snapEnabled, onSnap, hasSheet }: ToolPillProps) {
   return (
-    <div role="toolbar" aria-label="Canvas tools" className={cx(FLOAT_PILL, "gap-0.5 p-1")}>
+    <div role="toolbar" aria-label="Canvas tools" className={cx(FLOAT_PILL, "h-10 gap-0.5 px-1")}>
       {TOOL_DEFS.map((t) => (
         <IconButton key={t.tool} label={t.label} keys={t.keys} active={tool === t.tool} disabled={!hasSheet && t.tool !== "pan"} onClick={() => onTool(t.tool)}>
           {t.icon}
@@ -97,7 +97,7 @@ export function ZoomPill({ getView, subscribeView, disabled, mini, onZoom, onAct
   }, [getView, subscribeView]);
 
   return (
-    <div role="group" aria-label="Zoom" className={cx(FLOAT_PILL, "gap-0.5 p-1")}>
+    <div role="group" aria-label="Zoom" className={cx(FLOAT_PILL, "h-10 gap-0.5 px-1")}>
       {mini ? null : (
         <IconButton label="Zoom out" keys="−" tipAlign="start" disabled={disabled} onClick={() => onZoom(1 / 1.5)}>
           <MinusIcon />
@@ -109,7 +109,7 @@ export function ZoomPill({ getView, subscribeView, disabled, mini, onZoom, onAct
           aria-label={`Zoom ${pct}%. Zoom to 100%`}
           disabled={disabled}
           onClick={onActual}
-          className="h-9 w-[54px] rounded-full text-center text-[12.5px] font-medium tabular-nums text-ink transition-colors hover:bg-sunken disabled:opacity-35 disabled:hover:bg-transparent"
+          className="h-8 w-[52px] rounded-[6px] text-center text-meta font-medium tabular-nums text-ink transition-colors hover:bg-sunken disabled:opacity-35 disabled:hover:bg-transparent"
         >
           {pct}%
         </button>
@@ -154,7 +154,7 @@ export function ReadoutPill({ displayRev, onCalibrate, scaleOnly, tipSide = "top
     scales.length > 1 ? `Views at ${scales.map(formatScale).join(", ")}` : displayRev.scale_status === "user" ? "Scale set by calibrating this sheet" : "Scale read from the sheet";
 
   return (
-    <div className={cx(FLOAT_PILL, "h-11 text-[12.5px] text-muted", scaleNotSet ? "pr-1.5" : "pr-4", scaleOnly ? (scaleNotSet ? "pl-1.5" : "pl-4") : "pl-4")}>
+    <div className={cx(FLOAT_PILL, "h-10 text-meta text-muted", scaleNotSet ? "pr-1" : "pr-3", scaleOnly ? (scaleNotSet ? "pl-1" : "pl-3") : "pl-3")}>
       {scaleOnly ? null : (
         <>
           {/* A fixed width, so the pill does not twitch as the numbers change. */}
@@ -178,7 +178,7 @@ export function ReadoutPill({ displayRev, onCalibrate, scaleOnly, tipSide = "top
       )}
       {scaleNotSet ? (
         <Tip label="Pick two points a known distance apart" align="end" side={tipSide}>
-          <button type="button" onClick={onCalibrate} className={cx("h-8 whitespace-nowrap rounded-full bg-warn-soft px-3 font-medium text-warn transition-opacity hover:opacity-80", scaleOnly ? "" : "ml-1")}>
+          <button type="button" onClick={onCalibrate} className={cx("h-8 whitespace-nowrap rounded-[6px] bg-warn-soft px-2.5 font-medium text-warn transition-opacity hover:opacity-80", scaleOnly ? "" : "ml-1")}>
             Set scale
           </button>
         </Tip>
@@ -233,10 +233,10 @@ export function SheetChip({ project, displayRev, otherRev, tints, aligning, rend
   const number = displayRev.sheet_number ?? `Page ${displayRev.page_index + 1}`;
   const title = displayRev.title ? sentenceCase(displayRev.title) : null;
   const revText = displayRev.revision ? `Rev ${displayRev.revision}` : revisions.length > 1 ? "No revision" : null;
-  const chip = "flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[12.5px] font-medium";
+  const chip = "flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] px-2.5 text-meta font-medium";
 
   return (
-    <div className={cx(FLOAT_PILL, "h-11 min-w-0 max-w-full gap-1 pl-4 pr-1.5 text-[13.5px]")}>
+    <div className={cx(FLOAT_PILL, "h-10 min-w-0 max-w-full gap-1 pl-3 pr-1 text-secondary")}>
       <span className="flex min-w-0 items-baseline gap-2 pr-2.5">
         <span className="shrink-0 whitespace-nowrap font-semibold text-ink">{number}</span>
         {title ? (
@@ -288,13 +288,13 @@ export function SheetChip({ project, displayRev, otherRev, tints, aligning, rend
                       setOpen(false);
                       if (!shown) onSelectRevision(r.id);
                     }}
-                    className="flex h-9 w-full items-center gap-2 rounded-control px-2.5 text-left text-[13.5px] text-ink transition-colors hover:bg-sunken"
+                    className="flex h-9 w-full items-center gap-2 rounded-control px-2.5 text-left text-secondary text-ink transition-colors hover:bg-sunken"
                   >
                     <span className={cx("flex w-4 justify-center text-accent", shown ? "" : "invisible")}>
                       <CheckIcon />
                     </span>
                     <span className="flex-1 whitespace-nowrap">{r.revision ? `Rev ${r.revision}` : "No revision"}</span>
-                    {sheet && r.id === sheet.current_revision_id ? <span className="text-[11.5px] text-faint">Latest</span> : null}
+                    {sheet && r.id === sheet.current_revision_id ? <span className="text-meta text-faint">Latest</span> : null}
                   </button>
                 );
               })}

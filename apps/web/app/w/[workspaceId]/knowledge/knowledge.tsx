@@ -75,10 +75,10 @@ function TabBar({ tab, onChange, counts }: { tab: KnowledgeTab; onChange: (t: Kn
               aria-controls={`kp-${t}`}
               tabIndex={on ? 0 : -1}
               onClick={() => onChange(t)}
-              className={cn("relative -mb-px inline-flex h-12 items-center gap-1 border-b-2 text-[16px] font-medium whitespace-nowrap transition-colors", on ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink")}
+              className={cn("relative -mb-px inline-flex h-12 items-center gap-1 border-b-2 text-body font-medium whitespace-nowrap transition-colors", on ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink")}
             >
               {KNOWLEDGE_TAB_LABEL[t]}
-              {count ? <span className="ml-1 text-[13px] font-normal text-muted tabular-nums">{count}</span> : null}
+              {count ? <span className="ml-1 text-compact font-normal text-muted tabular-nums">{count}</span> : null}
             </button>
           );
         })}
@@ -182,12 +182,12 @@ export function KnowledgePage({ workspaceId, projectId, initialTab, initialComme
                 scopeNote={`Searches your requirements and past review comments, ${filtered && project ? `and the drawings, issues and lessons of ${project.name}` : "and the drawings, issues and lessons of every project"}.`}
               />
               {note ? (
-                <p role="status" className="mt-3 rounded-control bg-warn-soft px-3.5 py-2.5 text-[15px] leading-snug text-warn">
+                <p role="status" className="mt-3 rounded-control bg-warn-soft px-3.5 py-2.5 text-secondary text-warn">
                   {note}
                 </p>
               ) : null}
               <details className="group mt-12 border-t border-rule pt-5">
-                <summary className="flex cursor-pointer list-none items-center gap-2 text-[16px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center gap-2 text-body font-medium text-ink [&::-webkit-details-marker]:hidden">
                   <Icon.ChevronRight size={18} className="text-muted transition-transform group-open:rotate-90" />
                   What the search covers
                 </summary>

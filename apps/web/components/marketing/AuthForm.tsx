@@ -18,22 +18,22 @@ const GLOW = { "--glow-x1": "62%", "--glow-y1": "40%", "--glow-r1": "34%", "--gl
 /** The page around an auth card: the logo top left, the card centred on the glow. */
 export function AuthShell({ title, subtitle, children, footer }: { title: string; subtitle: string; children: ReactNode; footer: ReactNode }) {
   return (
-    <div data-theme="light" className="flex min-h-dvh flex-col overflow-x-clip bg-white text-ink [color-scheme:light]">
+    <div data-theme="light" className="scale-marketing flex min-h-dvh flex-col overflow-x-clip bg-white text-ink [color-scheme:light]">
       <header className="mx-auto flex h-16 w-full max-w-[1200px] items-center px-4 sm:h-[72px] sm:px-8">
         <Link href="/" className="flex items-center gap-2.5 rounded-control" aria-label="Crosspin AI, home">
           <BrandMark size={28} />
-          <span className="text-[17px] font-semibold tracking-[-0.01em] text-ink">Crosspin AI</span>
+          <span className="text-body font-semibold tracking-[-0.01em] text-ink">Crosspin AI</span>
         </Link>
       </header>
       <main className="relative flex flex-1 items-start justify-center px-4 pt-6 pb-16 sm:items-center sm:pt-4">
         <div aria-hidden="true" className="ai-glow" style={GLOW} />
         <div className="relative z-[1] w-full max-w-[440px]">
           <div className="ai-border p-6 sm:p-9">
-            <h1 className="text-[28px] leading-[1.15] font-bold tracking-[-0.02em] text-ink">{title}</h1>
-            <p className="mt-2 text-[16px] leading-6 text-muted">{subtitle}</p>
+            <h1 className="text-page-title font-bold tracking-[-0.02em] text-ink">{title}</h1>
+            <p className="mt-2 text-body text-muted">{subtitle}</p>
             <div className="mt-7">{children}</div>
           </div>
-          <div className="mt-6 text-center text-[15px] text-muted">{footer}</div>
+          <div className="mt-6 text-center text-secondary text-muted">{footer}</div>
         </div>
       </main>
     </div>
@@ -41,7 +41,7 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
 }
 
 const INPUT =
-  "block h-12 w-full rounded-control border bg-white px-3.5 text-[16px] text-ink placeholder:text-faint transition-[border-color,box-shadow] outline-none focus-visible:outline-none focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_22%,transparent)]";
+  "block h-12 w-full rounded-control border bg-white px-3.5 text-body text-ink placeholder:text-faint transition-[border-color,box-shadow] outline-none focus-visible:outline-none focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_22%,transparent)]";
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -61,7 +61,7 @@ export const TextField = forwardRef<HTMLInputElement, FieldProps>(function TextF
   return (
     <div className={className}>
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={fieldId} className="text-[15px] font-medium text-ink">
+        <label htmlFor={fieldId} className="text-secondary font-medium text-ink">
           {label}
         </label>
         {aside}
@@ -82,14 +82,14 @@ export const TextField = forwardRef<HTMLInputElement, FieldProps>(function TextF
 function FieldNote({ id, error, hint }: { id: string; error?: string | null; hint?: string }) {
   if (error)
     return (
-      <p id={id} className="mt-2 flex items-start gap-1.5 text-[14px] leading-5 text-danger">
+      <p id={id} className="mt-2 flex items-start gap-1.5 text-secondary leading-5 text-danger">
         <CircleAlert size={16} strokeWidth={2} className="mt-0.5 shrink-0" aria-hidden="true" />
         {error}
       </p>
     );
   if (hint)
     return (
-      <p id={id} className="mt-2 text-[14px] leading-5 text-muted">
+      <p id={id} className="mt-2 text-secondary leading-5 text-muted">
         {hint}
       </p>
     );
@@ -105,7 +105,7 @@ export const PasswordField = forwardRef<HTMLInputElement, Omit<FieldProps, "type
   return (
     <div className={className}>
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={fieldId} className="text-[15px] font-medium text-ink">
+        <label htmlFor={fieldId} className="text-secondary font-medium text-ink">
           {label}
         </label>
         {aside}
@@ -140,7 +140,7 @@ export const PasswordField = forwardRef<HTMLInputElement, Omit<FieldProps, "type
 export function FormError({ children }: { children: ReactNode }) {
   if (!children) return null;
   return (
-    <div role="alert" className="flex items-start gap-2.5 rounded-control border border-danger/25 bg-danger-soft px-3.5 py-3 text-[15px] leading-[22px] text-danger">
+    <div role="alert" className="flex items-start gap-2.5 rounded-control border border-danger/25 bg-danger-soft px-3.5 py-3 text-secondary text-danger">
       <CircleAlert size={18} strokeWidth={2} className="mt-0.5 shrink-0" aria-hidden="true" />
       <div>{children}</div>
     </div>
@@ -162,7 +162,7 @@ export function GuestOption() {
   const demo = useTryDemo();
   return (
     <div className="mt-6">
-      <div className="flex items-center gap-3 text-[14px] text-muted" aria-hidden="true">
+      <div className="flex items-center gap-3 text-secondary text-muted" aria-hidden="true">
         <span className="h-px flex-1 bg-rule" />
         or
         <span className="h-px flex-1 bg-rule" />
@@ -172,11 +172,11 @@ export function GuestOption() {
         Try the demo as a guest
       </button>
       {demo.error ? (
-        <p role="alert" className="mt-3 text-center text-[14px] leading-5 text-danger">
+        <p role="alert" className="mt-3 text-center text-secondary leading-5 text-danger">
           {demo.error}
         </p>
       ) : (
-        <p className="mt-3 text-center text-[14px] leading-5 text-muted">A made-up house. Guest access lasts 7 days.</p>
+        <p className="mt-3 text-center text-secondary leading-5 text-muted">A made-up house. Guest access lasts 7 days.</p>
       )}
     </div>
   );

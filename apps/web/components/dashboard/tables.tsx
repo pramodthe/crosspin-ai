@@ -22,7 +22,7 @@ import { Card, EmptyPanel } from "./parts";
 function ShowAll({ shown, total, noun, onClick }: { shown: number; total: number; noun: string; onClick: () => void }) {
   if (total <= shown) return null;
   return (
-    <button type="button" onClick={onClick} className="mt-2 -ml-2 h-9 rounded-control px-2 text-[14px] font-medium text-accent transition-colors hover:bg-accent-soft">
+    <button type="button" onClick={onClick} className="mt-2 -ml-2 h-9 rounded-control px-2 text-secondary font-medium text-accent transition-colors hover:bg-accent-soft">
       Show all {total} {noun}
     </button>
   );
@@ -55,7 +55,7 @@ export function RuleQualityTable({ rules, className, emptyAction }: { rules: Das
       }
       actions={
         noisy ? (
-          <label className="flex cursor-pointer items-center gap-2 text-[13px] text-muted">
+          <label className="flex cursor-pointer items-center gap-2 text-compact text-muted">
             Noisy only
             <Switch checked={noisyOnly} onChange={setNoisyOnly} label="Show noisy rules only" />
           </label>
@@ -69,9 +69,9 @@ export function RuleQualityTable({ rules, className, emptyAction }: { rules: Das
       ) : (
         <>
           <div className="scroll-thin -mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
-            <table className="w-full min-w-[600px] border-collapse text-left text-[14px]">
+            <table className="w-full min-w-[600px] border-collapse text-left text-secondary">
               <thead>
-                <tr className="border-b border-rule text-[12px] text-muted">
+                <tr className="border-b border-rule text-meta text-muted">
                   <th scope="col" className="py-2 pr-3 font-medium">
                     Rule
                   </th>
@@ -125,7 +125,7 @@ export function RuleQualityTable({ rules, className, emptyAction }: { rules: Das
                                   <Icon.Warning size={12} />
                                   Noisy
                                 </Chip>
-                                <span className="text-[13px] text-muted">{reason}</span>
+                                <span className="text-compact text-muted">{reason}</span>
                               </span>
                             ) : null}
                           </span>
@@ -164,7 +164,7 @@ export function ModelUsage({ usage, days, className }: { usage: Dashboard["model
       subtitle={usage.length ? `${plural(requests, "request")} in the last ${days} days${failed ? `, ${formatCount(failed)} failed` : ""}` : `Requests to language models in the last ${days} days`}
     >
       {!usage.length ? (
-        <p className="border-t border-rule pt-3 text-[14px] leading-relaxed text-muted">
+        <p className="border-t border-rule pt-3 text-secondary text-muted">
           None yet. Lookup checks run without a model. When a model key is set, judged checks and the Coordinator&rsquo;s written answers use one, and each model is listed here with its requests and tokens.
         </p>
       ) : (
@@ -172,12 +172,12 @@ export function ModelUsage({ usage, days, className }: { usage: Dashboard["model
           {usage.map((m) => (
             <li key={m.model} className="flex min-h-14 flex-col justify-center border-b border-rule py-2.5 last:border-b-0">
               <span className="flex items-baseline justify-between gap-3">
-                <span className="min-w-0 truncate text-[14px] font-medium text-ink" title={m.model}>
+                <span className="min-w-0 truncate text-secondary font-medium text-ink" title={m.model}>
                   {m.model}
                 </span>
-                <span className="shrink-0 text-[14px] font-semibold text-ink tabular-nums">{plural(m.requests, "request")}</span>
+                <span className="shrink-0 text-secondary font-semibold text-ink tabular-nums">{plural(m.requests, "request")}</span>
               </span>
-              <span className="mt-0.5 text-[13px] text-muted tabular-nums">
+              <span className="mt-0.5 text-compact text-muted tabular-nums">
                 {formatCount(m.input_tokens)} tokens in, {formatCount(m.output_tokens)} out
                 {m.failed ? <span className="font-medium text-danger">, {formatCount(m.failed)} failed</span> : null}
               </span>
@@ -223,8 +223,8 @@ export function ActivityList({ activity, showProject, className, emptyAction }: 
                 <li key={`${a.at}-${i}`} className="flex min-h-14 gap-3 border-b border-rule py-3 last:border-b-0">
                   <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full border border-rule bg-surface", a.kind === "issue_resolved" ? "text-ok" : "text-muted")}>{ACTIVITY_ICON[a.kind] ?? <Icon.Circle size={14} />}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[14px] leading-5 text-ink [overflow-wrap:anywhere]">{a.text}</span>
-                    {meta ? <span className="mt-0.5 block text-[13px] leading-[18px] text-muted">{meta}</span> : null}
+                    <span className="block text-secondary leading-5 text-ink [overflow-wrap:anywhere]">{a.text}</span>
+                    {meta ? <span className="mt-0.5 block text-compact text-muted">{meta}</span> : null}
                   </span>
                 </li>
               );
@@ -262,12 +262,12 @@ export function ReviewHistory({ reviews, showProject, onOpen, className, emptyAc
                     ))}
                   </AvatarStack>
                   <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[14px] leading-5 text-ink">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-secondary leading-5 text-ink">
                       <span className="font-medium">{formatWhen(r.started_at) || "Unknown time"}</span>
                       {r.kind === "cross_discipline" ? <Chip>Cross-discipline</Chip> : null}
                       {showProject ? <span className="min-w-0 truncate text-muted">{r.project_name}</span> : null}
                     </span>
-                    <span className="mt-0.5 block text-[13px] leading-[18px] text-muted tabular-nums">
+                    <span className="mt-0.5 block text-compact text-muted tabular-nums">
                       {plural(r.checks, "check")}, {plural(r.issues, "issue")}
                       {r.not_completed ? <span className="text-warn">, {formatCount(r.not_completed)} not completed</span> : null}
                       {r.duration_s != null ? `, ${formatDuration(r.duration_s)}` : ""}

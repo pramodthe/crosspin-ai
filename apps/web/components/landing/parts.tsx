@@ -73,7 +73,7 @@ export function AgentAvatar({ agent, size = 36 }: { agent: AgentIdentity; size?:
 export function PersonAvatar({ initials, tint, size = 32 }: { initials: string; tint: string; size?: number }) {
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-ink ring-2 ring-white"
+      className="inline-flex shrink-0 items-center justify-center rounded-full text-meta font-semibold text-ink ring-2 ring-white"
       style={{ width: size, height: size, background: tint }}
     >
       {initials}
@@ -108,8 +108,8 @@ export function ViewerHeader({ fileName, revision }: { fileName: string; revisio
   return (
     <div className="flex h-14 items-center gap-3 border-b border-rule px-4">
       <PdfBadge />
-      <span className="truncate text-[15px] font-medium text-ink">{fileName}</span>
-      <span className="inline-flex shrink-0 items-center gap-1 text-[15px] text-muted">
+      <span className="truncate text-secondary font-medium text-ink">{fileName}</span>
+      <span className="inline-flex shrink-0 items-center gap-1 text-secondary text-muted">
         {revision}
         <ChevronDown size={16} strokeWidth={1.75} />
       </span>
@@ -164,17 +164,17 @@ export function IssueCard({ agent, date, title, summary, actions, evidence, clas
       <header className="flex items-center gap-3">
         <AgentAvatar agent={agent} size={36} />
         <div className="min-w-0">
-          <p className="text-[16px] leading-5 font-medium">{agent.name}</p>
-          <p className="mt-0.5 text-[14px] leading-5 text-muted">{date}</p>
+          <p className="text-body font-medium">{agent.name}</p>
+          <p className="mt-0.5 text-secondary leading-5 text-muted">{date}</p>
         </div>
       </header>
-      <h3 className="mt-4 text-[18px] leading-[26px] font-semibold text-balance">{keepWhole(title)}</h3>
+      <h3 className="mt-4 text-card-title font-semibold text-balance">{keepWhole(title)}</h3>
       <p className="label-caps mt-4">Summary</p>
-      <div className="mt-1.5 text-[15px] leading-[23px] sm:text-[16px] sm:leading-6">{summary}</div>
+      <div className="mt-1.5 text-secondary sm:text-body sm:leading-6">{summary}</div>
       <p className="label-caps mt-4">Recommended actions</p>
-      <div className="mt-1.5 text-[15px] leading-[23px] sm:text-[16px] sm:leading-6">{actions}</div>
+      <div className="mt-1.5 text-secondary sm:text-body sm:leading-6">{actions}</div>
       {evidence ? (
-        <div className="mt-4 flex items-center gap-2 rounded-control bg-surface-2 px-3 py-2 text-[14px] text-muted">
+        <div className="mt-4 flex items-center gap-2 rounded-control bg-surface-2 px-3 py-2 text-secondary text-muted">
           <span className="min-w-0 flex-1 truncate">{keepWhole(evidence)}</span>
           <span className="tabular-nums">1 of 2</span>
           <ChevronLeft size={16} strokeWidth={1.75} className="text-faint" />
@@ -185,7 +185,7 @@ export function IssueCard({ agent, date, title, summary, actions, evidence, clas
         <StaticIconButton icon={ThumbsUp} className="-ml-2" />
         <StaticIconButton icon={ThumbsDown} />
         <span className="flex-1" />
-        <span className="inline-flex h-10 items-center gap-2 rounded-control border border-rule-strong bg-surface px-4 text-[15px] font-medium text-ink">
+        <span className="inline-flex h-10 items-center gap-2 rounded-control border border-rule-strong bg-surface px-4 text-secondary font-medium text-ink">
           <MessageCircle size={18} strokeWidth={1.75} className="text-[#F97316]" />
           Triage
         </span>
@@ -221,11 +221,11 @@ export function Timeline({ steps, ticks = false }: { steps: TimelineStep[]; tick
               <Icon size={22} strokeWidth={1.6} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className={cn("flex items-center gap-2 text-[16px] leading-6 sm:text-[17px]", active ? "font-medium text-ink" : "text-muted")}>
+              <p className={cn("flex items-center gap-2 text-body", active ? "font-medium text-ink" : "text-muted")}>
                 <span className={cn(active && "drc-shimmer")}>{s.title}</span>
                 {ticks && s.state === "done" ? <Check size={16} strokeWidth={2.25} className="text-ok" aria-label="done" /> : null}
               </p>
-              <p className={cn("mt-0.5 text-[14px] leading-[21px] sm:text-[15px] sm:leading-[22px]", active ? "text-ink/80" : "text-[#6B7280]")}>{s.detail}</p>
+              <p className={cn("mt-0.5 text-secondary", active ? "text-ink/80" : "text-[#6B7280]")}>{s.detail}</p>
             </div>
           </li>
         );
@@ -238,7 +238,7 @@ export function Timeline({ steps, ticks = false }: { steps: TimelineStep[]; tick
 export function PromptBox({ text }: { text: string }) {
   return (
     <div className="rounded-card border border-rule bg-surface p-4 shadow-[0_1px_2px_rgb(17_24_39/0.04)] sm:p-5">
-      <p className="text-[17px] leading-[26px] text-ink sm:text-[19px] sm:leading-[28px]">{text}</p>
+      <p className="text-body text-ink sm:text-card-title sm:leading-[28px]">{text}</p>
       <div className="mt-3 flex items-center justify-end gap-3">
         <Info size={22} strokeWidth={1.5} className="text-faint" />
         <span className="flex size-10 items-center justify-center rounded-[10px] bg-accent text-white">

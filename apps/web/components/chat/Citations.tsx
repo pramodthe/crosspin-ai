@@ -75,7 +75,7 @@ export function CitationChips({ hits, projectId, className }: { hits: KnowledgeH
                     type="button"
                     disabled={!target}
                     onClick={() => open(hit)}
-                    className="inline-flex h-8 max-w-[240px] items-center gap-1.5 rounded-full border border-rule bg-surface pr-3 pl-2.5 text-[14px] font-medium text-accent transition-colors enabled:hover:border-accent/40 enabled:hover:bg-accent-soft disabled:cursor-default disabled:text-muted"
+                    className="inline-flex h-8 max-w-[240px] items-center gap-1.5 rounded-full border border-rule bg-surface pr-3 pl-2.5 text-secondary font-medium text-accent transition-colors enabled:hover:border-accent/40 enabled:hover:bg-accent-soft disabled:cursor-default disabled:text-muted"
                   >
                     <span className="flex shrink-0 text-muted">
                       <SourceIcon kind={hit.source_kind} size={15} />
@@ -89,7 +89,7 @@ export function CitationChips({ hits, projectId, className }: { hits: KnowledgeH
         </ul>
       ) : null}
       {company.length ? <CompanyCitationSections citations={company} max={3} className={other.length ? "mt-3" : undefined} /> : null}
-      {missing ? <p className="mt-1.5 text-[13px] leading-snug text-warn">That source is no longer in this project, so it could not be opened.</p> : null}
+      {missing ? <p className="mt-1.5 text-compact text-warn">That source is no longer in this project, so it could not be opened.</p> : null}
     </div>
   );
 }

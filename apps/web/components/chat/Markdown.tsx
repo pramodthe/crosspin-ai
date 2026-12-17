@@ -60,7 +60,7 @@ function parseBlocks(src: string): Block[] {
 export function Markdown({ text }: { text: string }) {
   const blocks = parseBlocks(text);
   return (
-    <div className="space-y-2.5 text-[16px] leading-relaxed text-ink">
+    <div className="space-y-2.5 text-body text-ink">
       {blocks.map((b, i) => {
         if (b.kind === "h") return <p key={i} className="font-semibold">{inline(b.text, `h${i}`)}</p>;
         if (b.kind === "p")

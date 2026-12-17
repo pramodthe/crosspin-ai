@@ -46,20 +46,20 @@ export function IssueRow({ finding, selected = false, onSelect, sheets, showAuth
       )}
     >
       {showAuthor ? <AuthorAvatar finding={finding} size={24} labelled /> : null}
-      <span className={cn("w-6 shrink-0 pt-px text-right text-[14px] leading-5 tabular-nums", selected ? "font-semibold text-accent" : "text-muted")}>{finding.number ?? "–"}</span>
+      <span className={cn("w-6 shrink-0 pt-px text-right text-secondary leading-5 tabular-nums", selected ? "font-semibold text-accent" : "text-muted")}>{finding.number ?? "–"}</span>
       <span className="min-w-0 flex-1">
-        <span className={cn("line-clamp-2 text-[15px] leading-[22px] [overflow-wrap:anywhere]", closed ? "text-muted" : "text-ink")}>{finding.title}</span>
+        <span className={cn("line-clamp-2 text-secondary [overflow-wrap:anywhere]", closed ? "text-muted" : "text-ink")}>{finding.title}</span>
         {meta.length || finding.assignee || finding.low_confidence ? (
-          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
+          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-compact text-muted">
             {meta.length ? <span className="tabular-nums">{meta.join(", ")}</span> : null}
             {finding.assignee ? (
-              <Chip className="h-5 px-2 text-[12px]">
+              <Chip className="h-5 px-2 text-meta">
                 <Icon.User size={12} />
                 <span className="max-w-[120px] truncate">{finding.assignee}</span>
               </Chip>
             ) : null}
             {finding.low_confidence ? (
-              <Chip tone="warn" className="h-5 px-2 text-[12px]">
+              <Chip tone="warn" className="h-5 px-2 text-meta">
                 Low confidence
               </Chip>
             ) : null}

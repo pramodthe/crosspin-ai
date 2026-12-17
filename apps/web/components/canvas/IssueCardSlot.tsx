@@ -17,7 +17,7 @@ import { ptToScreen, type ScreenView } from "@/lib/coords/screen";
 import type { MarkupBounds } from "./canvas-scene";
 import { placeCard, type CardInsets } from "./card-placement";
 
-export const ISSUE_CARD_WIDTH = 360;
+export const ISSUE_CARD_WIDTH = 336;
 /** Clear space between the markup and the card, in px. */
 const CARD_GAP_PX = 12;
 

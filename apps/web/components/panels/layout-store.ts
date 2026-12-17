@@ -16,12 +16,12 @@ export const RIGHT_VIEWS: RightView[] = ["review", "issues", "checklist", "inspe
 /** The one column shown on a narrow screen: the drawing or the panel. */
 export type Column = "canvas" | "panel";
 
-export const RIGHT_MIN = 360;
-export const RIGHT_MAX = 640;
-export const RIGHT_DEFAULT = 400;
-export const RAIL_WIDTH = 56;
+export const RIGHT_MIN = 300;
+export const RIGHT_MAX = 560;
+export const RIGHT_DEFAULT = 360;
+export const RAIL_WIDTH = 48;
 
-const KEY = "drc.layout.v3";
+const KEY = "drc.layout.v4";
 
 export interface LayoutState {
   rightOpen: boolean;

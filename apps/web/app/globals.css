@@ -1,28 +1,31 @@
 @import "tailwindcss";
 
 /*
- * Crosspin AI tokens (docs/ui-redesign-v3.md section 1; it replaces
- * the earlier briefs wherever they disagree).
+ * Crosspin AI tokens: one system for every page.
  *
- * The look follows the owner's five reference screens: white, airy, large
- * clear type, thin grey borders, outline icons, and one strong signal for AI
- * work: a violet-to-blue gradient frame (`.ai-border`) on every card an agent
- * wrote, with a soft violet and blue glow (`.ai-glow`) blurred behind the
- * panels that float.
+ * The look: white, quiet and compact, like a design tool. The drawing is the
+ * page; panels dock beside it and tools float over it. Thin grey borders,
+ * outline icons, and one signal for AI work: a fine violet-to-blue gradient
+ * frame (`.ai-border`) on a card an agent wrote.
  *
- * Colour roles: `ink` text on white; `accent` blue for the primary action,
- * links, focus and the send button; `ok` green for approve / run review;
- * `markup` red for clean outlines on drawings. The four agents keep their
- * identity colours, used for avatars only.
+ * Colour roles (each colour means one thing, everywhere):
+ *   ink / muted / faint   text
+ *   accent (blue)         the primary action, links, selection, focus
+ *   markup (red)          issues: outlines on drawings, pins, open-issue counts
+ *   ok (green)            passed, resolved, done; never an action
+ *   warn (amber)          waiting for a person; never an action
+ *   AI gradient           the frame of AI-written cards, nothing else
+ *   agent colours         avatars only
  *
- * Type: Inter for everything. 12 meta, 14 secondary, 16 body, 18 card titles,
- * 22 panel titles, 32 page titles, 56-64 landing headline (700, -0.02em).
- * Uppercase 12 px section labels inside cards use `.label-caps`.
+ * Type: Inter. Inside the app four sizes: 12 meta, 14 text, 16 titles, 24
+ * page titles (`text-meta`, `text-secondary`/`text-body`, `text-card-title`/
+ * `text-panel-title`, `text-page-title`). Pages outside the app (landing,
+ * pricing, log in) carry `.scale-marketing`, which gives the same utilities
+ * a roomier scale: 16 body, 18 card titles, 22 panel titles, 32 page titles.
+ * Uppercase 11 px section labels inside cards use `.label-caps`.
  *
- * Radii: 10 controls, 14 cards, 16 floating panels, full for pills and avatars.
- *
- * Every token name from the earlier briefs still works; some now share a value
- * (`paper` and `surface` are both white).
+ * Controls: 32 px default (28 small, 36 large), inputs 36. Radii: 8 controls,
+ * 10 cards, 12 floating panels, full for pills and avatars.
  */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
@@ -33,8 +36,8 @@
   --surface: #ffffff; /* panels, cards, the header */
   --surface-2: #f7f8fa; /* subtle fill: inputs, hover, the takeaways box */
   --sunken: #f1f3f6;
-  --canvas: #f4f5f7; /* the workspace behind the sheet */
-  --dot: #dadde3; /* dot grid on the canvas */
+  --canvas: #eff1f4; /* the workspace behind the sheet */
+  --dot: #d3d7de; /* dot grid on the canvas */
   --ink: #111827; /* text: 17.7:1 on white */
   --muted: #4b5563; /* secondary text: 7.6:1 on white */
   --faint: #9ca3af; /* placeholders, disabled, decoration; never body text */
@@ -44,7 +47,7 @@
   --accent-hover: #1d4ed8;
   --accent-ink: #ffffff;
   --accent-soft: #eff4ff;
-  --ok: #16a34a; /* approve, Run review */
+  --ok: #16a34a; /* passed, resolved, done; never an action */
   --ok-hover: #15803d;
   --ok-ink: #ffffff;
   --ok-soft: #e8f7ee;
@@ -75,10 +78,41 @@
   --agent-architecture-text: #0e7490;
   --agent-company-text: #15803d;
   --agent-cross-text: #be185d;
-  --shadow-float: 0 1px 2px rgb(17 24 39 / 0.05), 0 8px 24px rgb(17 24 39 / 0.07);
-  --shadow-pop: 0 2px 6px rgb(17 24 39 / 0.05), 0 20px 48px -8px rgb(17 24 39 / 0.14);
+  --shadow-float: 0 1px 2px rgb(17 24 39 / 0.06), 0 4px 12px rgb(17 24 39 / 0.06);
+  --shadow-pop: 0 2px 6px rgb(17 24 39 / 0.06), 0 12px 32px -8px rgb(17 24 39 / 0.16);
   --shadow-sheet: 0 1px 2px rgb(17 24 39 / 0.06), 0 12px 32px rgb(17 24 39 / 0.07);
   color-scheme: light;
+}
+
+/* The type scale inside the app; `.scale-marketing` is the roomier one for pages outside it. */
+:root {
+  --fs-meta: 12px;
+  --lh-meta: 16px;
+  --fs-compact: 12px;
+  --lh-compact: 16px;
+  --fs-secondary: 14px;
+  --lh-secondary: 20px;
+  --fs-body: 14px;
+  --lh-body: 20px;
+  --fs-card-title: 16px;
+  --lh-card-title: 24px;
+  --fs-panel-title: 16px;
+  --lh-panel-title: 24px;
+  --fs-page-title: 24px;
+  --lh-page-title: 32px;
+}
+
+.scale-marketing {
+  --fs-compact: 13px;
+  --lh-compact: 18px;
+  --fs-body: 16px;
+  --lh-body: 24px;
+  --fs-card-title: 18px;
+  --lh-card-title: 26px;
+  --fs-panel-title: 22px;
+  --lh-panel-title: 28px;
+  --fs-page-title: 32px;
+  --lh-page-title: 38px;
 }
 
 :root[data-theme="dark"] {
@@ -170,9 +204,9 @@
   --shadow-pop: var(--shadow-pop);
   --shadow-sheet: var(--shadow-sheet);
   /* Radii by role (`rounded-control`, `rounded-card`, `rounded-float`). */
-  --radius-control: 10px;
-  --radius-card: 14px;
-  --radius-float: 16px;
+  --radius-control: 8px;
+  --radius-card: 10px;
+  --radius-float: 12px;
   /* One family for everything. `font-display` and `font-title` are kept for older code. */
   --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-display: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -182,18 +216,20 @@
    * The type scale as utilities: `text-meta`, `text-secondary`, `text-body`,
    * `text-card-title`, `text-panel-title`, `text-page-title`, `text-hero`.
    */
-  --text-meta: 12px;
-  --text-meta--line-height: 16px;
-  --text-secondary: 14px;
-  --text-secondary--line-height: 20px;
-  --text-body: 16px;
-  --text-body--line-height: 24px;
-  --text-card-title: 18px;
-  --text-card-title--line-height: 26px;
-  --text-panel-title: 22px;
-  --text-panel-title--line-height: 28px;
-  --text-page-title: 32px;
-  --text-page-title--line-height: 38px;
+  --text-meta: var(--fs-meta);
+  --text-meta--line-height: var(--lh-meta);
+  --text-compact: var(--fs-compact);
+  --text-compact--line-height: var(--lh-compact);
+  --text-secondary: var(--fs-secondary);
+  --text-secondary--line-height: var(--lh-secondary);
+  --text-body: var(--fs-body);
+  --text-body--line-height: var(--lh-body);
+  --text-card-title: var(--fs-card-title);
+  --text-card-title--line-height: var(--lh-card-title);
+  --text-panel-title: var(--fs-panel-title);
+  --text-panel-title--line-height: var(--lh-panel-title);
+  --text-page-title: var(--fs-page-title);
+  --text-page-title--line-height: var(--lh-page-title);
   --text-page-title--letter-spacing: -0.02em;
   --text-hero: clamp(40px, 5.6vw, 64px);
   --text-hero--line-height: 1.04;
@@ -244,24 +280,23 @@ body {
   }
 
   /*
-   * The AI frame: a 2px violet-to-blue gradient border on a white card, radius
-   * 16, lifted. Use it for every card an agent wrote (issues, the agent work
-   * panel, lessons, notices). Radius and shadow can be overridden with
-   * utilities (`rounded-card`, `shadow-none`); keep the background on this
-   * element, since the frame is drawn by its two background layers.
+   * The AI frame: a fine violet-to-blue gradient border on a white card. Use
+   * it for a card an agent wrote (an issue, the agent work panel, a lesson, a
+   * notice). Radius and shadow can be overridden with utilities; keep the
+   * background on this element, since the frame is drawn by its two layers.
    */
   .ai-border {
-    border: 2px solid transparent;
-    border-radius: var(--radius-float);
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-card);
     background:
       linear-gradient(var(--surface), var(--surface)) padding-box,
       linear-gradient(160deg, var(--ai-from) 0%, color-mix(in srgb, var(--ai-from) 55%, var(--ai-to)) 45%, var(--ai-to) 100%) border-box;
-    box-shadow: var(--shadow-pop);
+    box-shadow: var(--shadow-float);
   }
 
-  /* A thinner frame for cards inside a framed panel (a note inside a checklist row). */
+  /* A lighter frame for cards inside a framed panel (a note inside a checklist row). */
   .ai-border-thin {
-    border: 1.5px solid transparent;
+    border: 1px solid transparent;
     border-radius: var(--radius-card);
     background:
       linear-gradient(var(--surface), var(--surface)) padding-box,
@@ -303,9 +338,9 @@ body {
 
   /* Uppercase section labels inside cards: "SUMMARY", "RECOMMENDED ACTIONS", "LESSONS LEARNED". */
   .label-caps {
-    font-size: 12px;
+    font-size: 11px;
     line-height: 16px;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
     color: var(--muted);

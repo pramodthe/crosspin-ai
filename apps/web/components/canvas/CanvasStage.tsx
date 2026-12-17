@@ -34,7 +34,7 @@ export interface CanvasStageProps {
 
 const CanvasWorkspace = dynamic(() => import("./CanvasWorkspace"), {
   ssr: false,
-  loading: () => <div className="dot-grid flex h-full items-center justify-center text-[13.5px] text-muted">Opening the canvas…</div>,
+  loading: () => <div className="dot-grid flex h-full items-center justify-center text-secondary text-muted">Opening the canvas…</div>,
 });
 
 export default function CanvasStage(props: CanvasStageProps) {

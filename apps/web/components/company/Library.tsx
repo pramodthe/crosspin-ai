@@ -145,8 +145,8 @@ export function DropZone({ workspaceId, group, compact }: { workspaceId: string;
           <Icon.CloudUpload size={small ? 22 : 26} />
         </span>
         <div className={cn("min-w-0", small ? "flex-1" : "mt-4")}>
-          <p className={cn("font-semibold text-ink", small ? "text-[17px] leading-6" : "text-[20px] leading-7")}>{over ? "Drop to add them" : copy.title}</p>
-          <p className={cn("mt-1 text-[15px] leading-relaxed text-muted", !small && "mx-auto max-w-[56ch]")}>{copy.body}</p>
+          <p className={cn("font-semibold text-ink", small ? "text-body" : "text-card-title")}>{over ? "Drop to add them" : copy.title}</p>
+          <p className={cn("mt-1 text-secondary text-muted", !small && "mx-auto max-w-[56ch]")}>{copy.body}</p>
         </div>
         <Button variant="secondary" size="md" className={cn("shrink-0", !small && "mt-5")} onClick={() => input.current?.click()}>
           <Icon.Upload size={18} />
@@ -170,7 +170,7 @@ export function DropZone({ workspaceId, group, compact }: { workspaceId: string;
       {rejected.length ? (
         <ul className="mt-3 space-y-1.5" aria-label="Files that cannot be added">
           {rejected.map((r) => (
-            <li key={r.name} className="flex gap-2 rounded-control bg-warn-soft px-3.5 py-2.5 text-[14px] leading-snug text-warn">
+            <li key={r.name} className="flex gap-2 rounded-control bg-warn-soft px-3.5 py-2.5 text-secondary text-warn">
               <Icon.Warning size={16} className="mt-0.5 shrink-0" />
               <span className="min-w-0">{r.reason}</span>
             </li>
@@ -182,7 +182,7 @@ export function DropZone({ workspaceId, group, compact }: { workspaceId: string;
         <div className="mt-4 rounded-float border border-rule bg-surface shadow-float">
           <div className="flex items-center justify-between gap-3 border-b border-rule px-5 py-3">
             <h3 className="label-caps">Ready to add</h3>
-            <span className="text-[14px] text-muted tabular-nums">
+            <span className="text-secondary text-muted tabular-nums">
               {staged.length} {staged.length === 1 ? "file" : "files"}
             </span>
           </div>
@@ -192,13 +192,13 @@ export function DropZone({ workspaceId, group, compact }: { workspaceId: string;
               return (
                 <li key={s.key} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-rule px-5 py-3 last:border-b-0">
                   <span className="flex min-w-0 flex-1 basis-[200px] items-center gap-2">
-                    <span className="min-w-0 truncate text-[15px] font-medium text-ink" title={s.file.name}>
+                    <span className="min-w-0 truncate text-secondary font-medium text-ink" title={s.file.name}>
                       {s.file.name}
                     </span>
                     <FileBadge fileName={s.file.name} />
                   </span>
                   {m && m.phase !== "waiting" && m.phase !== "failed" ? (
-                    <span className="flex items-center gap-2 text-[14px] text-muted">
+                    <span className="flex items-center gap-2 text-secondary text-muted">
                       <Spinner /> {m.phase === "uploading" ? "Uploading" : m.phase === "adding" ? "Adding" : "Added"}
                     </span>
                   ) : (
@@ -241,7 +241,7 @@ function StatusTrack({ doc }: { doc: CompanyLibraryDocument }) {
   const steps = statusSteps(documentGroup(doc));
   return (
     <div className="mt-2" aria-live="polite">
-      <p className="flex items-center gap-2 text-[14px] text-ink">
+      <p className="flex items-center gap-2 text-secondary text-ink">
         <Spinner className="text-accent" />
         <span className="font-medium">{s.label}</span>
         {s.detail ? <span className="text-muted">{s.detail}</span> : null}
@@ -255,7 +255,7 @@ function StatusTrack({ doc }: { doc: CompanyLibraryDocument }) {
                 style={{ width: i < s.step ? "100%" : i === s.step ? `${Math.max(18, Math.round((s.fraction ?? 0.35) * 100))}%` : "0%" }}
               />
             </span>
-            <span className={cn("hidden truncate text-[12px] sm:block", i <= s.step ? "text-muted" : "text-faint")}>{step.label}</span>
+            <span className={cn("hidden truncate text-meta sm:block", i <= s.step ? "text-muted" : "text-faint")}>{step.label}</span>
           </li>
         ))}
       </ol>
@@ -276,13 +276,13 @@ function DeleteDialog({ doc, open, onClose, workspaceId }: { doc: CompanyLibrary
   return (
     <Dialog open={open} title={`Delete ${doc.file_name}?`} description="The Company agent stops using it in every project." onClose={onClose} className="max-w-[500px]">
       <h3 className="label-caps">What goes</h3>
-      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-snug text-ink marker:text-faint">
+      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-secondary text-ink marker:text-faint">
         {goes.map((g) => (
           <li key={g}>{g}</li>
         ))}
       </ul>
       <h3 className="label-caps mt-4">What stays</h3>
-      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-snug text-muted marker:text-faint">
+      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-secondary text-muted marker:text-faint">
         {stays.map((g) => (
           <li key={g}>{g}</li>
         ))}
@@ -332,23 +332,23 @@ export function FileRow({ doc, workspaceId, facts, onRead, more }: FileRowProps)
         <div className="min-w-0 flex-1">
           <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             {onRead && ready ? (
-              <button type="button" onClick={onRead} className="min-w-0 truncate text-left text-[16px] leading-6 font-semibold text-ink hover:text-accent hover:underline" title={`Read ${doc.file_name}`}>
+              <button type="button" onClick={onRead} className="min-w-0 truncate text-left text-body font-semibold text-ink hover:text-accent hover:underline" title={`Read ${doc.file_name}`}>
                 {doc.file_name}
               </button>
             ) : (
-              <span className="min-w-0 truncate text-[16px] leading-6 font-semibold text-ink" title={doc.file_name}>
+              <span className="min-w-0 truncate text-body font-semibold text-ink" title={doc.file_name}>
                 {doc.file_name}
               </span>
             )}
             <FileBadge fileName={doc.file_name} />
             {doc.project_id ? (
-              <span className="inline-flex h-6 max-w-[220px] items-center rounded-full bg-sunken px-2.5 text-[13px] font-medium text-muted">
+              <span className="inline-flex h-6 max-w-[220px] items-center rounded-full bg-sunken px-2.5 text-compact font-medium text-muted">
                 <span className="truncate">Only in {doc.project_name ?? "one project"}</span>
               </span>
             ) : null}
             {ready && isTruncated(doc) ? (
               <Tooltip label="A limit stopped the reading early (400 pages, 20,000 rows or the model budget). The rest of the file is not used.">
-                <span tabIndex={0} className="inline-flex h-6 items-center gap-1 rounded-full bg-warn-soft px-2.5 text-[13px] font-medium text-warn">
+                <span tabIndex={0} className="inline-flex h-6 items-center gap-1 rounded-full bg-warn-soft px-2.5 text-compact font-medium text-warn">
                   <Icon.Info size={13} />
                   Read in part
                 </span>
@@ -360,7 +360,7 @@ export function FileRow({ doc, workspaceId, facts, onRead, more }: FileRowProps)
             <StatusTrack doc={retry.isPending ? { ...doc, status: "queued", progress: null } : doc} />
           ) : failed ? (
             <div className="mt-1.5">
-              <p className="text-[15px] leading-snug text-danger">
+              <p className="text-secondary text-danger">
                 <span className="font-medium">Failed.</span> {doc.error || "The file could not be read."}
               </p>
               <Button size="sm" variant="secondary" className="mt-2.5" busy={retry.isPending} onClick={() => retry.mutate()}>
@@ -369,7 +369,7 @@ export function FileRow({ doc, workspaceId, facts, onRead, more }: FileRowProps)
               </Button>
             </div>
           ) : (
-            <p className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[15px] leading-6">
+            <p className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-secondary">
               {facts.map((c, i) => (
                 <span key={c} className={i === 0 ? "font-medium text-ink" : "text-muted"}>
                   {c}
@@ -382,7 +382,7 @@ export function FileRow({ doc, workspaceId, facts, onRead, more }: FileRowProps)
             </p>
           )}
           {ready && more ? (
-            <button type="button" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((v) => !v)} className="mt-2 -ml-2 inline-flex h-8 items-center gap-1 rounded-control px-2 text-[14px] font-medium text-accent transition-colors hover:bg-accent-soft">
+            <button type="button" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((v) => !v)} className="mt-2 -ml-2 inline-flex h-8 items-center gap-1 rounded-control px-2 text-secondary font-medium text-accent transition-colors hover:bg-accent-soft">
               <Icon.ChevronRight size={16} className={cn("transition-transform", open && "rotate-90")} />
               {open ? "Hide" : more.label}
             </button>

@@ -28,18 +28,18 @@ function PlanCard({ plan }: { plan: Plan }) {
       className={cn("flex flex-col p-7 sm:p-8", plan.featured ? "ai-border lg:-my-5 lg:py-[52px]" : "rounded-float border border-rule bg-white shadow-float")}
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 id={`plan-${plan.id}`} className="text-[20px] leading-7 font-semibold text-ink">
+        <h2 id={`plan-${plan.id}`} className="text-card-title font-semibold text-ink">
           {plan.name}
         </h2>
         {plan.featured ? (
-          <span className="-my-1 inline-flex h-7 items-center rounded-full bg-ai-soft px-3 text-[13px] font-medium text-agent-coordinator-text">Recommended</span>
+          <span className="-my-1 inline-flex h-7 items-center rounded-full bg-ai-soft px-3 text-compact font-medium text-agent-coordinator-text">Recommended</span>
         ) : null}
       </div>
-      <p className="mt-1.5 text-[15px] leading-[22px] text-muted lg:min-h-[44px]">{plan.audience}</p>
+      <p className="mt-1.5 text-secondary text-muted lg:min-h-[44px]">{plan.audience}</p>
 
       <p className="mt-7 flex items-baseline gap-2">
         <span className="text-[48px] leading-none font-bold tracking-[-0.02em] text-ink tabular-nums">{formatPrice(plan.monthlyAud)}</span>
-        <span className="text-[15px] text-muted">{plan.monthlyAud === 0 ? plan.per : `${PRICING_CURRENCY} ${plan.per}`}</span>
+        <span className="text-secondary text-muted">{plan.monthlyAud === 0 ? plan.per : `${PRICING_CURRENCY} ${plan.per}`}</span>
       </p>
 
       <div className="mt-7">
@@ -57,7 +57,7 @@ function PlanCard({ plan }: { plan: Plan }) {
       <p className="label-caps mt-8">Included</p>
       <ul className="mt-3 space-y-3">
         {plan.includes.map((item) => (
-          <li key={item} className="flex gap-3 text-[16px] leading-6 text-ink">
+          <li key={item} className="flex gap-3 text-body text-ink">
             <Check size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
             <span>{item}</span>
           </li>
@@ -69,14 +69,14 @@ function PlanCard({ plan }: { plan: Plan }) {
 
 export default function PricingPage() {
   return (
-    <div data-theme="light" className="min-h-dvh overflow-x-clip bg-white text-ink [color-scheme:light]">
+    <div data-theme="light" className="scale-marketing min-h-dvh overflow-x-clip bg-white text-ink [color-scheme:light]">
       <MarketingNav />
       <main>
         <section aria-labelledby="pricing-title" className="px-4 pt-14 pb-12 text-center sm:px-8 sm:pt-20 sm:pb-16">
           <h1 id="pricing-title" className="mx-auto max-w-[18ch] text-[40px] leading-[1.08] font-bold tracking-[-0.02em] text-balance text-ink sm:text-[52px]">
             Plans for drafters and practices
           </h1>
-          <p className="mx-auto mt-5 max-w-[36rem] text-[18px] leading-[1.6] text-pretty text-muted sm:text-[20px]">
+          <p className="mx-auto mt-5 max-w-[36rem] text-card-title text-pretty text-muted">
             Start with a free trial on a real project. Every plan has all four review agents.
           </p>
         </section>
@@ -91,21 +91,21 @@ export default function PricingPage() {
         </div>
 
         <section aria-labelledby="faq-title" className="mx-auto max-w-[760px] px-4 pt-24 pb-16 sm:px-8 sm:pt-32">
-          <h2 id="faq-title" className="text-[28px] leading-[1.15] font-semibold tracking-[-0.02em] text-ink sm:text-[32px]">
+          <h2 id="faq-title" className="text-[28px] leading-[1.15] font-semibold tracking-[-0.02em] text-ink sm:text-page-title">
             Questions
           </h2>
           <div className="mt-6 divide-y divide-rule border-y border-rule">
             {PRICING_FAQ.map((q) => (
               <details key={q.question} className="group">
-                <summary className="flex cursor-pointer list-none items-center gap-4 rounded-control py-5 text-[17px] leading-6 font-medium text-ink [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center gap-4 rounded-control py-5 text-body font-medium text-ink [&::-webkit-details-marker]:hidden">
                   <span className="flex-1">{q.question}</span>
                   <ChevronDown size={20} strokeWidth={1.75} className="shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
                 </summary>
-                <p className="-mt-1 pb-5 text-[16px] leading-[1.6] text-muted">{q.answer}</p>
+                <p className="-mt-1 pb-5 text-body text-muted">{q.answer}</p>
               </details>
             ))}
           </div>
-          <p className="mt-8 text-[14px] leading-[22px] text-muted">
+          <p className="mt-8 text-secondary text-muted">
             {PRICING_IS_DRAFT ? "Draft pricing. " : null}
             Prices are in Australian dollars ({PRICING_CURRENCY}), excluding GST, and may change before launch. Nobody is charged in this version.
           </p>

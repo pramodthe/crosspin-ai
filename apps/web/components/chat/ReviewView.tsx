@@ -117,7 +117,7 @@ export function ReviewView({ project }: { project: ProjectDetail }) {
           const el = e.currentTarget;
           stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
         }}
-        className="scroll-thin min-h-0 flex-1 overflow-y-auto px-5 py-5"
+        className="scroll-thin min-h-0 flex-1 overflow-y-auto px-4 py-4"
         aria-live="polite"
         aria-busy={chat.running}
       >
@@ -125,14 +125,14 @@ export function ReviewView({ project }: { project: ProjectDetail }) {
           {empty ? (
             noSheets ? (
               <div>
-                <p className="text-[18px] leading-7 font-semibold text-ink">Upload a drawing set to begin</p>
-                <p className="mt-2 text-[16px] leading-relaxed text-muted">Use Upload PDF in the sheet menu at the top, or drop a PDF on the drawing. Once the sheets are read, ask the agents here to review them.</p>
+                <p className="text-secondary font-semibold text-ink">Upload a drawing set to begin</p>
+                <p className="mt-1 text-secondary text-muted">Use Upload PDF in the sheet menu at the top, or drop a PDF on the drawing. Once the sheets are read, ask the agents here to review them.</p>
               </div>
             ) : (
               <div>
-                <p className="text-[18px] leading-7 font-semibold text-ink">Ask the agents to review this set</p>
-                <p className="mt-2 text-[16px] leading-relaxed text-muted">The Coordinator answers here and works on the drawing as it does. Each reviewer marks up what it finds under its own name.</p>
-                <div className="mt-5">
+                <p className="text-secondary font-semibold text-ink">Ask the agents to review this set</p>
+                <p className="mt-1 text-secondary text-muted">The Coordinator answers here and works on the drawing as it does. Each reviewer marks up what it finds under its own name.</p>
+                <div className="mt-3">
                   <Suggestions project={project} send={send} disabled={chat.running} collapsible={false} />
                 </div>
               </div>
@@ -143,7 +143,7 @@ export function ReviewView({ project }: { project: ProjectDetail }) {
               const first = group[0];
               const tight = prev && isLine(first) && isLine(prev[prev.length - 1]);
               return (
-                <div key={first.id} className={cn("empty:hidden", i === 0 ? null : tight ? "mt-2" : "mt-6")}>
+                <div key={first.id} className={cn("empty:hidden", i === 0 ? null : tight ? "mt-1.5" : "mt-4")}>
                   {first.kind === "agentWork" ? (
                     <WorkGroup items={group as AgentWorkItem[]} live={(w) => chat.running && w.turnId === chat.runId} issuesById={issuesById} latest={i === lastWork} />
                   ) : isStep(first) ? (
@@ -158,10 +158,10 @@ export function ReviewView({ project }: { project: ProjectDetail }) {
         </div>
       </div>
 
-      <div className="shrink-0 px-4 pt-3 pb-4">
+      <div className="shrink-0 border-t border-rule px-3 pt-2.5 pb-3">
         {!empty ? <Suggestions project={project} send={send} disabled={chat.running} collapsible /> : null}
         <Composer running={chat.running} onSend={send} onStop={stop} />
-        <StandingNotice className="mt-2.5 px-1" />
+        <StandingNotice className="mt-2 px-0.5" />
       </div>
     </div>
   );

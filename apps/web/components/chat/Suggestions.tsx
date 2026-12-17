@@ -112,25 +112,25 @@ export function Suggestions({ project, send, disabled, collapsible }: { project:
         disabled={(disabled && !!p.send) || busy !== null}
         onClick={() => void run(p)}
         className={cn(
-          "inline-flex h-9 max-w-full min-w-0 items-center gap-1.5 rounded-full border px-3.5 text-[14px] whitespace-nowrap transition-colors duration-100 disabled:cursor-not-allowed disabled:opacity-50",
+          "inline-flex h-7 max-w-full min-w-0 items-center gap-1.5 rounded-full border px-2.5 text-meta whitespace-nowrap transition-colors duration-100 disabled:cursor-not-allowed disabled:opacity-50",
           done ? "border-rule bg-surface-2 text-muted hover:text-ink" : "border-rule bg-surface text-ink hover:border-accent/40 hover:bg-accent-soft active:bg-accent-soft",
         )}
       >
-        {busy === p.label ? <Spinner className="size-3.5" /> : done ? <Icon.Check size={15} className="shrink-0 text-ok" strokeWidth={2.25} /> : p.action ? <Icon.Upload size={15} className="shrink-0 text-muted" /> : <Icon.Spark size={15} className="shrink-0 text-accent" />}
+        {busy === p.label ? <Spinner className="size-3.5" /> : done ? <Icon.Check size={13} className="shrink-0 text-muted" strokeWidth={2.25} /> : p.action ? <Icon.Upload size={13} className="shrink-0 text-muted" /> : <Icon.Spark size={13} className="shrink-0 text-accent" />}
         <span className="truncate">{p.label}</span>
       </button>
     );
   };
-  const chips = <div className="flex flex-wrap gap-2">{prompts.map(chip)}</div>;
+  const chips = <div className="flex flex-wrap gap-1.5">{prompts.map(chip)}</div>;
 
   if (!collapsible) return chips;
   // Folded: one line with the next step of the demo. Unfolded: every step.
   const next = prompts.find((p) => !used.includes(p.label)) ?? null;
   return (
     <div className="mb-2">
-      <div className="flex h-9 min-w-0 items-center gap-2">
-        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="-ml-1 inline-flex h-9 shrink-0 items-center gap-1 rounded-control px-1.5 text-[14px] font-medium text-muted transition-colors hover:bg-sunken hover:text-ink">
-          <Icon.ChevronRight size={16} className={cn("transition-transform", open && "rotate-90")} />
+      <div className="flex h-7 min-w-0 items-center gap-2">
+        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="-ml-1 inline-flex h-7 shrink-0 items-center gap-1 rounded-control px-1.5 text-meta font-medium text-muted transition-colors hover:bg-sunken hover:text-ink">
+          <Icon.ChevronRight size={14} className={cn("transition-transform", open && "rotate-90")} />
           {demo ? "Demo steps" : "Suggestions"}
         </button>
         {!open && next ? chip(next) : null}

@@ -42,7 +42,7 @@ function useReviewFromLink(onCanvas: boolean, ready: boolean) {
   }, [onCanvas, sendChat, ready]);
 }
 
-const SEGMENT = "inline-flex h-10 items-center bg-ok text-ok-ink transition-colors hover:bg-ok-hover disabled:cursor-not-allowed disabled:opacity-50";
+const SEGMENT = "inline-flex h-8 items-center bg-accent text-accent-ink transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50";
 
 export function RunReviewButton({ projectId, onCanvas }: { projectId: string; onCanvas: boolean }) {
   const router = useRouter();
@@ -60,7 +60,7 @@ export function RunReviewButton({ projectId, onCanvas }: { projectId: string; on
 
   if (running && onCanvas) {
     return (
-      <Button variant="secondary" size="md" onClick={() => useSession.getState().stopChat?.()}>
+      <Button variant="secondary" size="sm" onClick={() => useSession.getState().stopChat?.()}>
         <Icon.Stop size={14} />
         Stop
       </Button>
@@ -80,9 +80,9 @@ export function RunReviewButton({ projectId, onCanvas }: { projectId: string; on
         disabled={blocked}
         title={sheets === 0 ? "Upload a drawing set first" : included.length === 0 ? "Include at least one reviewer" : undefined}
         aria-label="Run review"
-        className={cn(SEGMENT, "gap-2 pr-3 pl-3 text-[15px] font-semibold sm:pr-4")}
+        className={cn(SEGMENT, "gap-1.5 pr-3 pl-2.5 text-secondary font-medium")}
       >
-        <Icon.Review size={18} />
+        <Icon.Review size={16} />
         <span className="hidden sm:inline">Run review</span>
       </button>
       <Popover
@@ -90,27 +90,27 @@ export function RunReviewButton({ projectId, onCanvas }: { projectId: string; on
         label="Choose reviewers"
         className="w-[min(360px,calc(100vw-16px))]"
         trigger={(props) => (
-          <button {...props} type="button" aria-label="Choose who reviews" className={cn(SEGMENT, "border-l border-white/25 px-2")}>
-            <Icon.ChevronDown size={18} />
+          <button {...props} type="button" aria-label="Choose who reviews" className={cn(SEGMENT, "border-l border-white/25 px-1.5")}>
+            <Icon.ChevronDown size={16} />
           </button>
         )}
       >
         {(close) => (
           <div>
-            <div className="px-4 pt-4 pb-2">
-              <h2 className="text-[18px] leading-6 font-semibold">Who reviews</h2>
-              <p className="mt-1 text-[14px] leading-snug text-muted">Each reviewer marks up what it finds under its own name.</p>
+            <div className="px-3 pt-3 pb-1.5">
+              <h2 className="text-secondary font-semibold">Who reviews</h2>
+              <p className="mt-0.5 text-meta text-muted">Each reviewer marks up what it finds under its own name.</p>
             </div>
             <ul className="px-2">
               {reviewers.map((a) => {
                 const on = !excluded.includes(a.id);
                 return (
                   <li key={a.id}>
-                    <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-control px-2 py-2 transition-colors hover:bg-surface-2">
-                      <AgentAvatar id={a.id} name={a.name} colour={a.colour} size={32} muted={!on} labelled={false} />
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control px-2 py-1.5 transition-colors hover:bg-surface-2">
+                      <AgentAvatar id={a.id} name={a.name} colour={a.colour} size={24} muted={!on} labelled={false} />
                       <span className="min-w-0 flex-1">
-                        <span className={cn("block text-[15px] leading-5 font-medium", on ? "text-ink" : "text-muted")}>{a.name}</span>
-                        <span className="block text-[13px] leading-5 text-muted">{reviewerLine(a)}</span>
+                        <span className={cn("block text-secondary leading-5 font-medium", on ? "text-ink" : "text-muted")}>{a.name}</span>
+                        <span className="block text-compact text-muted">{reviewerLine(a)}</span>
                       </span>
                       <Switch checked={on} onChange={() => toggle(a.id)} label={`Include the ${a.name}`} />
                     </label>
@@ -118,8 +118,8 @@ export function RunReviewButton({ projectId, onCanvas }: { projectId: string; on
                 );
               })}
             </ul>
-            <div className="mt-2 border-t border-rule px-4 pt-3 pb-4">
-              <p className="text-[14px] leading-snug text-muted">
+            <div className="mt-1.5 border-t border-rule px-3 pt-2.5 pb-3">
+              <p className="text-meta text-muted">
                 {sheets === 0
                   ? "Upload a drawing set first."
                   : included.length === 0
@@ -127,16 +127,16 @@ export function RunReviewButton({ projectId, onCanvas }: { projectId: string; on
                     : `Checks ${sheets} ${sheets === 1 ? "sheet" : "sheets"} against ${rules} ${rules === 1 ? "rule" : "rules"}${onCanvas ? "" : " on the canvas"}. Agents find and flag; a person decides.`}
               </p>
               <Button
-                variant="success"
-                size="md"
-                className="mt-3 w-full"
+                variant="primary"
+                size="sm"
+                className="mt-2.5 w-full"
                 disabled={blocked}
                 onClick={() => {
                   close();
                   run();
                 }}
               >
-                <Icon.Review size={18} />
+                <Icon.Review size={16} />
                 {onCanvas ? "Run review" : "Run review on the canvas"}
               </Button>
             </div>

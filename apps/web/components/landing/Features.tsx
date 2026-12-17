@@ -55,10 +55,10 @@ export function Features() {
         <section key={f.id} aria-labelledby={`${f.id}-title`} className="py-14 sm:py-20 lg:py-24">
           <div className="grid items-center gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
             <div className="max-w-[460px]">
-              <h2 id={`${f.id}-title`} className="text-[28px] leading-[1.15] font-semibold tracking-[-0.02em] text-balance text-ink sm:text-[32px]">
+              <h2 id={`${f.id}-title`} className="text-[28px] leading-[1.15] font-semibold tracking-[-0.02em] text-balance text-ink sm:text-page-title">
                 {f.title}
               </h2>
-              <p className="mt-4 text-[17px] leading-[1.6] text-muted sm:text-[18px]">{keepWhole(f.body)}</p>
+              <p className="mt-4 text-body text-muted sm:text-card-title">{keepWhole(f.body)}</p>
             </div>
             <div className="min-w-0">{f.picture}</div>
           </div>
@@ -80,14 +80,14 @@ export function DoesNotDo() {
     <section aria-labelledby="not-title" className="py-16 sm:py-24">
       <div className="grid gap-8 rounded-[20px] border border-rule px-6 py-8 sm:px-10 sm:py-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div>
-          <h2 id="not-title" className="text-[24px] leading-[1.2] font-semibold tracking-[-0.01em] text-ink">
+          <h2 id="not-title" className="text-panel-title font-semibold tracking-[-0.01em] text-ink">
             What it does not do
           </h2>
-          <p className="mt-2 max-w-[36ch] text-[16px] leading-[1.6] text-muted">It is a second pair of eyes before you issue, not a replacement for yours.</p>
+          <p className="mt-2 max-w-[36ch] text-body text-muted">It is a second pair of eyes before you issue, not a replacement for yours.</p>
         </div>
         <ul className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
           {DOES_NOT.map((t) => (
-            <li key={t} className="flex gap-3 text-[16px] leading-[1.55] text-ink">
+            <li key={t} className="flex gap-3 text-body text-ink">
               <Minus size={18} strokeWidth={1.75} className="mt-[3px] shrink-0 text-faint" aria-hidden="true" />
               <span>{t}</span>
             </li>

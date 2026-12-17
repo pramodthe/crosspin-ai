@@ -68,16 +68,16 @@ export function NoticeCard({ notice, projectId, authorName, authorColour }: { no
 
   return (
     <section aria-label={`Notice to ${DISCIPLINE_TO[notice.to_discipline]}`} className="ai-border overflow-hidden rounded-card shadow-none">
-      <header className="flex items-center gap-3 px-5 pt-4 pb-3">
-        <AgentAvatar id={NOTICE_AUTHOR} name={authorName} colour={authorColour} size={32} labelled={false} />
+      <header className="flex items-center gap-3 px-3.5 pt-3 pb-2">
+        <AgentAvatar id={NOTICE_AUTHOR} name={authorName} colour={authorColour} size={24} labelled={false} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[16px] leading-6 font-semibold text-ink">{authorName ?? "Cross-discipline check"}</p>
-          <p className="text-[14px] leading-5 text-muted">Drafted a notice to {DISCIPLINE_TO[notice.to_discipline]}</p>
+          <p className="truncate text-body font-semibold text-ink">{authorName ?? "Cross-discipline check"}</p>
+          <p className="text-secondary leading-5 text-muted">Drafted a notice to {DISCIPLINE_TO[notice.to_discipline]}</p>
         </div>
         <Chip tone={status === "approved" ? "ok" : status === "discarded" ? "neutral" : "warn"}>{status === "approved" ? "Approved" : status === "discarded" ? "Discarded" : "Draft"}</Chip>
       </header>
 
-      <div className="space-y-3 border-t border-rule px-5 py-4">
+      <div className="space-y-3 border-t border-rule px-3.5 py-3">
         {status === "draft" ? (
           <>
             <div>
@@ -86,22 +86,22 @@ export function NoticeCard({ notice, projectId, authorName, authorColour }: { no
             </div>
             <div>
               <Label htmlFor={`notice-body-${notice.id}`}>Message</Label>
-              <Textarea id={`notice-body-${notice.id}`} rows={9} value={body} onChange={(e) => setBody(e.target.value)} className="scroll-thin text-[15px] leading-relaxed" />
+              <Textarea id={`notice-body-${notice.id}`} rows={9} value={body} onChange={(e) => setBody(e.target.value)} className="scroll-thin text-secondary" />
             </div>
           </>
         ) : (
           <div className={status === "discarded" ? "opacity-60" : undefined}>
-            <p className="text-[16px] font-semibold [overflow-wrap:anywhere]">{notice.subject}</p>
-            <p className="scroll-thin mt-1.5 max-h-48 overflow-y-auto text-[15px] leading-relaxed whitespace-pre-wrap text-muted">{notice.body}</p>
+            <p className="text-body font-semibold [overflow-wrap:anywhere]">{notice.subject}</p>
+            <p className="scroll-thin mt-1.5 max-h-48 overflow-y-auto text-secondary whitespace-pre-wrap text-muted">{notice.body}</p>
           </div>
         )}
-        <p className="text-[14px] leading-snug text-muted">
+        <p className="text-secondary text-muted">
           Covers {n} {n === 1 ? "issue" : "issues"}. This app never sends messages; you send it yourself.
         </p>
         <ErrorText>{patch.error ? errorMessage(patch.error) : null}</ErrorText>
       </div>
 
-      <footer className="flex min-h-14 flex-wrap items-center gap-2 border-t border-rule px-5 py-3">
+      <footer className="flex min-h-14 flex-wrap items-center gap-2 border-t border-rule px-3.5 py-3">
         {status === "draft" ? (
           <>
             <Button size="sm" variant="primary" busy={patch.isPending && patch.variables === "approved"} onClick={() => patch.mutate("approved")}>
@@ -128,11 +128,11 @@ export function NoticeCard({ notice, projectId, authorName, authorColour }: { no
               <Icon.Mail size={16} />
               Open in email
             </a>
-            {copied === "ok" ? <span className="text-[14px] text-ok">Copied</span> : null}
-            {copied === "failed" ? <span className="text-[14px] text-danger">Copy failed. Select the text and copy it.</span> : null}
+            {copied === "ok" ? <span className="text-secondary text-ok">Copied</span> : null}
+            {copied === "failed" ? <span className="text-secondary text-danger">Copy failed. Select the text and copy it.</span> : null}
           </>
         ) : (
-          <span className="text-[14px] text-muted">Discarded. The related issues record this.</span>
+          <span className="text-secondary text-muted">Discarded. The related issues record this.</span>
         )}
       </footer>
     </section>

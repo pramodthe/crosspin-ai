@@ -43,7 +43,7 @@ import { NameDialog } from "./name-dialog";
 const CanvasStage = dynamic(() => import("@/components/canvas/CanvasStage"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full items-center justify-center gap-2 bg-canvas text-[15px] text-muted">
+    <div className="flex h-full items-center justify-center gap-2 bg-canvas text-secondary text-muted">
       <Spinner /> Loading the drawing
     </div>
   ),
@@ -125,11 +125,11 @@ function Shell({ project }: { project: ProjectDetail }) {
       <ProjectBar project={project} onUpload={upload.pick} onChangeName={() => setNameOpen(true)} />
       {upload.element}
 
-      {/* Clipped, so the glow behind the panel never makes the page itself scroll. */}
+      {/* The drawing fills everything under the bar; the panel docks beside it. */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <main
           aria-label="Drawing"
-          className={cn("relative z-[1] min-h-0 min-w-0 flex-1 lg:py-3 lg:pr-2 lg:pl-3", column === "canvas" ? "flex" : "hidden lg:flex")}
+          className={cn("relative z-[1] min-h-0 min-w-0 flex-1", column === "canvas" ? "flex" : "hidden lg:flex")}
           onDragEnter={(e) => {
             if (!hasFiles(e)) return;
             e.preventDefault();
@@ -148,17 +148,19 @@ function Shell({ project }: { project: ProjectDetail }) {
             upload.choose(e.dataTransfer.files?.[0] ?? null);
           }}
         >
-          {/* The viewer card: the tool row, then the drawing. */}
-          <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface lg:rounded-float lg:border lg:border-rule lg:shadow-float">
-            <ViewerToolbar project={project} />
+          {/* The canvas, edge to edge, with the tools floating over its top left corner. */}
+          <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
             <div className="relative min-h-0 flex-1">
               <CanvasStage project={project} issueCard={issueCard} chrome="external" />
+              <div className="pointer-events-none absolute top-3 left-3 z-10 flex max-w-[calc(100%-24px)]">
+                <ViewerToolbar project={project} />
+              </div>
             </div>
             {dragging > 0 ? (
               <div className="pointer-events-none absolute inset-3 z-30 flex flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed border-accent bg-accent-soft/90 text-center">
                 <Icon.Upload size={28} className="text-accent" />
-                <p className="px-4 text-[18px] font-semibold text-ink">Drop the PDF to upload it</p>
-                <p className="text-[15px] text-muted">Each page becomes a sheet at true scale.</p>
+                <p className="px-4 text-card-title font-semibold text-ink">Drop the PDF to upload it</p>
+                <p className="text-secondary text-muted">Each page becomes a sheet at true scale.</p>
               </div>
             ) : null}
           </div>
@@ -173,7 +175,7 @@ function Shell({ project }: { project: ProjectDetail }) {
             type="button"
             aria-pressed={column === c.column}
             onClick={() => setColumn(c.column)}
-            className={cn("flex flex-col items-center justify-center gap-1 text-[13px] font-medium transition-colors", column === c.column ? "text-accent" : "text-muted hover:text-ink")}
+            className={cn("flex flex-col items-center justify-center gap-1 text-compact font-medium transition-colors", column === c.column ? "text-accent" : "text-muted hover:text-ink")}
           >
             {c.icon}
             {c.label}
@@ -227,7 +229,7 @@ export function Workspace({ projectId }: { projectId: string }) {
 
   if (project.isPending) {
     return (
-      <div className="flex h-dvh items-center justify-center gap-2 bg-canvas text-[15px] text-muted">
+      <div className="flex h-dvh items-center justify-center gap-2 bg-canvas text-secondary text-muted">
         <Spinner /> Opening the project
       </div>
     );
@@ -236,8 +238,8 @@ export function Workspace({ projectId }: { projectId: string }) {
     const notFound = project.error instanceof ApiError && project.error.status === 404;
     return (
       <div className="flex h-dvh flex-col items-center justify-center gap-3 bg-paper px-6 text-center">
-        <h1 className="text-[32px] leading-tight font-semibold tracking-[-0.02em]">{notFound ? "This project was not found" : "The project could not be loaded"}</h1>
-        <p className="max-w-[46ch] text-[16px] leading-relaxed text-muted">
+        <h1 className="text-page-title font-semibold tracking-[-0.02em]">{notFound ? "This project was not found" : "The project could not be loaded"}</h1>
+        <p className="max-w-[46ch] text-body text-muted">
           {notFound
             ? "Check the link. Project links cannot be guessed, so a typo leads nowhere."
             : `${project.error instanceof Error ? project.error.message : "Unknown error"}. Check that the API is running, then try again.`}

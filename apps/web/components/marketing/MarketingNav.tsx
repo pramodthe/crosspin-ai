@@ -21,7 +21,7 @@ const LINKS: { label: string; href: string; external?: boolean }[] = [
   { label: "Docs", href: `${API_BASE}/docs`, external: true },
 ];
 
-const NAV_LINK = "rounded-control px-3 py-2 text-[15px] font-medium text-muted transition-colors hover:text-ink";
+const NAV_LINK = "rounded-control px-3 py-2 text-secondary font-medium text-muted transition-colors hover:text-ink";
 
 function NavLink({ link, className }: { link: (typeof LINKS)[number]; className?: string }) {
   return link.external ? (
@@ -55,7 +55,7 @@ export function MarketingNav() {
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-2 px-4 sm:h-[72px] sm:px-8">
         <Link href="/" className="mr-auto flex items-center gap-2.5 rounded-control" aria-label="Crosspin AI, home">
           <BrandMark size={28} />
-          <span className="hidden text-[17px] font-semibold tracking-[-0.01em] whitespace-nowrap text-ink min-[400px]:inline">Crosspin AI</span>
+          <span className="hidden text-body font-semibold tracking-[-0.01em] whitespace-nowrap text-ink min-[400px]:inline">Crosspin AI</span>
         </Link>
 
         <nav aria-label="Main" className="mr-4 hidden items-center gap-1 md:flex">
@@ -83,12 +83,12 @@ export function MarketingNav() {
           <ul>
             {LINKS.map((l) => (
               <li key={l.label}>
-                <NavLink link={l} className="block rounded-control px-2 py-3 text-[16px] font-medium text-ink hover:bg-surface-2" />
+                <NavLink link={l} className="block rounded-control px-2 py-3 text-body font-medium text-ink hover:bg-surface-2" />
               </li>
             ))}
             {signedIn ? null : (
               <li>
-                <Link href="/login" className="block rounded-control px-2 py-3 text-[16px] font-medium text-ink hover:bg-surface-2">
+                <Link href="/login" className="block rounded-control px-2 py-3 text-body font-medium text-ink hover:bg-surface-2">
                   Log in
                 </Link>
               </li>
