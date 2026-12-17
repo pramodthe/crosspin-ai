@@ -21,22 +21,53 @@ _SCALE = re.compile(r"\b1\s*:\s*(\d{1,5}(?:\.\d+)?)\b")
 _NOT_SET = re.compile(
     r"\b(N\.?T\.?S\.?|NOT\s+TO\s+SCALE|AS\s+SHOWN|AS\s+INDICATED|VARIES)\b", re.IGNORECASE
 )
+# An imperial scale, e.g. 1/4" = 1'-0" or 1" = 20'-0": paper inches = ground feet-inches.
+_IMPERIAL = re.compile(
+    r"""(\d+(?:-\d+/\d+|/\d+)?)\s*(?:"|”)\s*=\s*(\d+)\s*(?:'|’)\s*"""
+    r"""(?:-\s*(\d+(?:/\d+)?)\s*(?:"|”)?)?"""
+)
+
+
+def _inches(feet: str, inches: str | None) -> float:
+    """Return a length of feet and inches in inches: ("1", "6") -> 18.0."""
+    whole = float(inches or 0) if not inches or "/" not in inches else _fraction(inches)
+    return int(feet) * 12 + whole
+
+
+def _fraction(text: str) -> float:
+    """Return a fraction or mixed number in inches: "1/4" -> 0.25, "1-1/2" -> 1.5."""
+    if "-" in text:
+        whole, frac = text.split("-", 1)
+        return float(whole) + _fraction(frac)
+    if "/" in text:
+        num, den = text.split("/", 1)
+        return float(num) / float(den) if float(den) else 0.0
+    return float(text)
 
 
 def parse_scale(text: str | None) -> float | None:
-    """Return the scale denominator written in a text, or None when there is none.
+    r"""Return the scale denominator written in a text, or None when there is none.
 
-    Takes the first "1:n" form, so "1:100 @ A1, 1:200 @ A3" gives 100 (sheets
-    are read at their full size). "NTS", "AS SHOWN" and empty text give None.
+    Takes the first metric "1:n" form, so "1:100 @ A1, 1:200 @ A3" gives 100
+    (sheets are read at their full size). An imperial form is converted to the
+    same ratio: 1/4" = 1'-0" gives 48, 1/16" = 1'-0" gives 192, 1" = 20'-0"
+    gives 240. "NTS", "AS SHOWN" and empty text give None.
 
     Args:
-        text: Text from a title block or a view title, e.g. "1:100 @ A1".
+        text: Text from a title block, a view title or a scale statement,
+            e.g. "1:100 @ A1" or '1/4" = 1\'-0"'.
 
     Returns:
         The denominator, e.g. 100.0; None when the text gives no usable scale.
     """
     if not text:
         return None
+    imp = _IMPERIAL.search(text)
+    if imp:
+        paper = _fraction(imp.group(1))
+        ground = _inches(imp.group(2), imp.group(3))
+        if paper > 0 and ground > 0:
+            return round(ground / paper, 4)
     if _NOT_SET.search(text) and not _SCALE.search(text):
         return None
     m = _SCALE.search(text)
@@ -119,7 +150,8 @@ def mm_length_to_pt(length_mm: float, scale: float) -> float:
 
 NOT_DRAWN_TO_SCALE = re.compile(
     r"\b(RENDERS?|RENDERINGS?|PERSPECTIVES?|AXONOMETRICS?|ISOMETRICS?|3D VIEWS?|PHOTOS?|"
-    r"PAL+ET+E?S?|DRAWING (LIST|SCHEDULE|REGISTER|INDEX)|COVER( SHEET)?|TITLE SHEET)\b"
+    r"PAL+ET+E?S?|DRAWING (LIST|SCHEDULE|REGISTER|INDEX)|COVER( SHEET| PAGE)?|TITLE SHEET|"
+    r"(?:GENERAL|PROJECT|SHEET) NOTES|PROJECT INFORMATION|LEGEND|INDEX|SCHEDULES?)\b"
 )
 """Titles of sheets that are not drawn to scale: renders, palettes, drawing lists."""
 

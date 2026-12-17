@@ -23,7 +23,7 @@ from reader.references import find_references
 from reader.scale import is_not_to_scale, not_drawn_to_scale, parse_scale
 from reader.schedules import canonical_header, find_schedules, schedules_from_tables
 from reader.tags import find_tags
-from reader.titleblock import REQUIRED_FIELDS, TitleBlock, read_title_block
+from reader.titleblock import REQUIRED_FIELDS, FieldValue, TitleBlock, read_title_block
 
 SCALE_MISMATCH_TOLERANCE = 0.02  # R3.4: 2 percent
 MAX_SNAP_SEGMENTS = 60000
@@ -118,6 +118,28 @@ def _notes(ctx: PageContext) -> list[ElementDraft]:
         for t in block:
             t.used = "note"
     return out
+
+
+_SCALE_STATEMENT = re.compile(r"^SCALE\s*[:=]?\s*(.+)$", re.IGNORECASE)
+
+
+def _scale_statement(ctx: PageContext) -> tuple[str, Box] | None:
+    r"""Return the text and box of a "SCALE: ..." line printed on the sheet, if any.
+
+    Takes the first free text line that starts with SCALE and whose rest is a
+    scale this reader understands, e.g. 'SCALE: 1/4" = 1\'-0"' or
+    "SCALE: 1:100". "NOT TO SCALE" does not start with SCALE, so it is not one.
+    """
+    for t in ctx.texts:
+        if t.used is not None or not t.horizontal:
+            continue
+        m = _SCALE_STATEMENT.match(t.text.strip())
+        if not m:
+            continue
+        rest = m.group(1).strip()
+        if parse_scale(rest) is not None:
+            return rest, t.bbox
+    return None
 
 
 def _view_scale(ctx: PageContext) -> float | None:
@@ -324,6 +346,32 @@ def read_page(
     # 5. scale and views
     scale_text = title.value("scale")
     scale = parse_scale(scale_text)
+    if scale is None and not is_not_to_scale(scale_text):
+        # A sheet may state its scale outside the title block, e.g. a
+        # "SCALE: 1/4" = 1'-0"" line under the drawing. That is the sheet's
+        # own scale, so it counts as the scale field of the title block.
+        statement = _scale_statement(ctx)
+        if statement is not None:
+            scale_text, box = statement
+            scale = parse_scale(scale_text)
+            title.fields["scale"] = FieldValue(
+                "scale", scale_text, box, 0.85, box, source="statement"
+            )
+            reading.elements.append(
+                ElementDraft(
+                    type="title_field",
+                    bbox=box,
+                    text=scale_text,
+                    attributes={
+                        "field": "scale",
+                        "value": scale_text,
+                        "missing": False,
+                        "label_bbox_pt": [round(v, 2) for v in box],
+                        "source": "statement",
+                    },
+                    confidence=0.85,
+                )
+            )
     if scale is None and not is_not_to_scale(scale_text):
         scale = _view_scale(ctx)
     reading.scale_denominator = scale

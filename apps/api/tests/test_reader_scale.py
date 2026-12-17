@@ -62,3 +62,27 @@ def test_not_to_scale_words():
     assert is_not_to_scale("NTS")
     assert is_not_to_scale("As shown")
     assert not is_not_to_scale("1:100")
+
+
+def test_imperial_scales_are_converted_to_ratios():
+    from reader.scale import parse_scale
+
+    assert parse_scale('1/4" = 1\'-0"') == 48
+    assert parse_scale('SCALE: 1/16" =1\'-0"') == 192
+    assert parse_scale('1-1/2" =1\'-0"') == 8
+    assert parse_scale('3/8" = 1\'-0"') == 32
+    assert parse_scale('1" = 20\'-0"') == 240
+    assert parse_scale('1/2" = 1\'-6"') == 36
+    assert parse_scale("NOT TO SCALE") is None
+
+
+def test_notes_and_information_sheets_need_no_scale():
+    from reader.scale import not_drawn_to_scale
+
+    assert not_drawn_to_scale("PROJECT NOTES")
+    assert not_drawn_to_scale("PROJECT INFORMATION")
+    assert not_drawn_to_scale("COVER PAGE")
+    assert not_drawn_to_scale("SCHEDULES")
+    assert not_drawn_to_scale("RENDERS SECONDARY SCHOOL")
+    assert not not_drawn_to_scale("SITE PLAN")
+    assert not not_drawn_to_scale("GROUND FLOOR PLAN")

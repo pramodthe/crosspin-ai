@@ -8,6 +8,7 @@ process-wide lock. The geometry stages that follow run outside the lock.
 from __future__ import annotations
 
 import threading
+from dataclasses import replace
 
 import pymupdf
 
@@ -25,6 +26,29 @@ def _bezier_chords(p0, p1, p2, p3, pieces: int = 4) -> list[Seg]:
         y = u**3 * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t**3 * p3.y
         pts.append((x, y))
     return [(a[0], a[1], b[0], b[1]) for a, b in zip(pts, pts[1:], strict=False)]
+
+
+def _rect(m: pymupdf.Matrix, box: Box) -> Box:
+    """Return a box moved into the displayed page's space by a rotation matrix."""
+    r = pymupdf.Rect(*box) * m
+    return (float(r.x0), float(r.y0), float(r.x1), float(r.y1))
+
+
+def _point(m: pymupdf.Matrix, x: float, y: float) -> tuple[float, float]:
+    """Return a point moved into the displayed page's space by a rotation matrix."""
+    return (float(x * m.a + y * m.c + m.e), float(x * m.b + y * m.d + m.f))
+
+
+def _direction(m: pymupdf.Matrix, dx: float, dy: float) -> tuple[float, float]:
+    """Return a writing direction turned by a rotation matrix."""
+    return (round(dx * m.a + dy * m.c, 4), round(dx * m.b + dy * m.d, 4))
+
+
+def _seg(m: pymupdf.Matrix, s: Seg) -> Seg:
+    """Return a segment moved into the displayed page's space by a rotation matrix."""
+    ax, ay = _point(m, s[0], s[1])
+    bx, by = _point(m, s[2], s[3])
+    return (ax, ay, bx, by)
 
 
 class PyMuPdfDocument:
@@ -45,9 +69,15 @@ class PyMuPdfDocument:
             return float(rect.width), float(rect.height)
 
     def text_items(self, page: int) -> list[TextItem]:
-        """Return the text lines of a page with size, direction and layer."""
+        """Return the text lines of a page with size, direction and layer.
+
+        A page with a /Rotate entry is shown turned: its boxes and writing
+        directions are turned the same way, into the page's displayed space
+        (the space `page_size` and `render_region` use).
+        """
         with _LOCK:
             p = self._doc[page]
+            m = p.rotation_matrix if p.rotation else None
             layer_at: dict[tuple[float, float], str] = {}
             for span in p.get_texttrace():
                 layer = span.get("layer") or ""
@@ -80,12 +110,23 @@ class PyMuPdfDocument:
                         layer=layer,
                     )
                 )
+        if m is not None:
+            items = [
+                replace(item, bbox=_rect(m, item.bbox), direction=_direction(m, *item.direction))
+                for item in items
+            ]
         return items
 
     def paths(self, page: int) -> list[PathItem]:
-        """Return the vector paths of a page, curves approximated by chords."""
+        """Return the vector paths of a page, curves approximated by chords.
+
+        On a page with a /Rotate entry, segments and boxes are turned into the
+        displayed space, like `text_items`.
+        """
         with _LOCK:
-            drawings = self._doc[page].get_drawings()
+            p = self._doc[page]
+            m = p.rotation_matrix if p.rotation else None
+            drawings = p.get_drawings()
         out: list[PathItem] = []
         for d in drawings:
             segs: list[Seg] = []
@@ -133,6 +174,9 @@ class PyMuPdfDocument:
                 )
             )
             dashes = (d.get("dashes") or "").replace(" ", "")
+            if m is not None:
+                segs = [_seg(m, sg) for sg in segs]
+                bbox = _rect(m, bbox)
             out.append(
                 PathItem(
                     segments=segs,
@@ -160,8 +204,10 @@ class PyMuPdfDocument:
     def tables(self, page: int) -> list[TableItem]:
         """Return tables PyMuPDF's own finder sees (often none on CAD exports)."""
         with _LOCK:
+            p = self._doc[page]
+            m = p.rotation_matrix if p.rotation else None
             try:
-                found = self._doc[page].find_tables()
+                found = p.find_tables()
             except Exception:  # noqa: BLE001 - the secondary path must never break ingest
                 return []
             out = []
@@ -173,8 +219,10 @@ class PyMuPdfDocument:
                         if cell is None:
                             continue
                         text = rows[r][c] if r < len(rows) and c < len(rows[r]) else ""
-                        cells.append((r, c, tuple(cell), text or ""))
-                out.append(TableItem(bbox=tuple(t.bbox), cells=cells))
+                        box = _rect(m, tuple(cell)) if m is not None else tuple(cell)
+                        cells.append((r, c, box, text or ""))
+                bbox = _rect(m, tuple(t.bbox)) if m is not None else tuple(t.bbox)
+                out.append(TableItem(bbox=bbox, cells=cells))
             return out
 
     def render_region(self, page: int, bbox: Box, dpi: int) -> bytes:

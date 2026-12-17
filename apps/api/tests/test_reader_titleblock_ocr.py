@@ -123,3 +123,79 @@ def test_number_merged_with_the_project_number_is_recovered():
 def test_a_paper_size_is_never_taken_as_the_sheet_number():
     fields = read(ROW + [item(2065, 1635, "Half Scale @ A3", 8.5), item(2128, 1614, "240815", 20)])
     assert fields.get("sheet_number") in (None, "")
+
+
+def test_stacked_fields_in_one_ruled_box_each_take_their_own_value():
+    """A vertical title block: labels above values, no rule between fields."""
+    items = [
+        item(1115, 539, "REVISION", 4.7), item(1133, 551, "VERSION 0.01", 4.7),
+        item(1133, 557, "02-15-2015", 4.7),
+        item(1115, 665, "DATE", 4.7), item(1115, 678, "02-15-15", 6.2),
+        item(1115, 700, "SHEET TITLE", 4.7), item(1117, 713, "SITE PLAN", 6.2),
+        item(1115, 741, "SHEET NO.", 4.7), item(1116, 754, "A1.0", 25.1),
+    ]
+    # one ruled box around all of them (like the farmhouse set's title block)
+    from reader.backend import PathItem
+
+    rect = PathItem(
+        segments=[(1109, 500, 1199, 500), (1199, 500, 1199, 781), (1199, 781, 1109, 781),
+                  (1109, 781, 1109, 500)],
+        bbox=(1109, 500, 1199, 781), closed=True,
+    )
+    ctx = build_context(items, [rect], W, H, None)
+    fields = {k: f.value for k, f in read_title_block(ctx).fields.items()}
+    assert fields["sheet_number"] == "A1.0"
+    assert fields["title"] == "SITE PLAN"
+    assert fields["date"] == "02-15-15"
+    assert fields["revision"] == "VERSION 0.01"
+
+
+def test_a_scale_statement_outside_the_title_block_is_the_sheets_scale(tmp_path):
+    import pymupdf
+
+    from reader.extract import read_page
+    from reader.pymupdf_backend import PyMuPdfBackend
+
+    doc = pymupdf.open()
+    page = doc.new_page(width=1224, height=792)
+    for y, (label, value) in enumerate(
+        [("DATE", "02-15-15"), ("SHEET TITLE", "SITE PLAN"), ("SHEET NO.", "A1.0")]
+    ):
+        page.insert_text((1115, 665 + y * 38), label, fontsize=5)
+        page.insert_text((1115, 680 + y * 38), value, fontsize=7)
+    page.insert_text((40, 760), 'SCALE: 1/16" =1\'-0"', fontsize=8)
+    path = tmp_path / "sheet.pdf"
+    doc.save(path)
+    reading = read_page(PyMuPdfBackend().open(path.read_bytes()), 0, "architectural")
+    assert reading.scale_denominator == 192
+    assert reading.title.value("scale") == '1/16" =1\'-0"'
+    assert "scale_not_set" not in [w["code"] for w in reading.warnings]
+
+
+def test_a_turned_page_reads_its_title_block_in_the_displayed_page(tmp_path):
+    """A /Rotate page: its text is stored sideways; boxes are turned to match the page."""
+    import pymupdf
+
+    from reader.extract import read_page
+    from reader.pymupdf_backend import PyMuPdfBackend
+
+    doc = pymupdf.open()
+    page = doc.new_page(width=595, height=842)  # portrait media box, shown landscape
+    for i, (label, value) in enumerate(
+        [("DATE", "12-03-26"), ("SHEET TITLE", "SITE PLAN"), ("SHEET NO.", "A-101")]
+    ):
+        y = 40 + i * 70
+        page.insert_text((70, y), label, fontsize=7, rotate=270)
+        page.insert_text((52, y), value, fontsize=9, rotate=270)
+    page.set_rotation(270)
+    path = tmp_path / "turned.pdf"
+    doc.save(path)
+    backend = PyMuPdfBackend().open(path.read_bytes())
+    assert backend.page_size(0) == (842.0, 595.0)
+    sheet = next(t for t in backend.text_items(0) if t.text == "A-101")
+    assert sheet.direction == (1.0, 0.0)
+    assert 0 <= sheet.bbox[0] < sheet.bbox[2] <= 842 and 0 <= sheet.bbox[1] < sheet.bbox[3] <= 595
+    reading = read_page(backend, 0, "architectural")
+    assert reading.title.value("sheet_number") == "A-101"
+    assert reading.title.value("title") == "SITE PLAN"
+    assert reading.title.value("date") == "12-03-26"

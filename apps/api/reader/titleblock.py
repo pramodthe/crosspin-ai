@@ -171,18 +171,50 @@ def _value_texts(ctx: PageContext, lab: Label, cell: Box | None, label_ids: set[
     # the "1:100" printed underneath it.
     skip = label_ids | {t.i for t in ctx.texts if match_label(t)} | {lab.text.i}
     if cell is not None:
-        out = []
+        right: list[Text] = []
+        below: list[Text] = []
         for t in ctx.texts:
             if t.i in skip:
                 continue
             cx, cy = t.centre
-            if cell[0] <= cx <= cell[2] and cell[1] <= cy <= cell[3]:
-                below = cy >= ly0 - 2 and t.bbox[0] >= lx0 - 30
-                right = t.bbox[0] >= lx1 - 2 and abs(cy - lab.text.centre[1]) < max(
-                    t.size, lab.text.size
-                )
-                if below or right:
+            if not (cell[0] <= cx <= cell[2] and cell[1] <= cy <= cell[3]):
+                continue
+            if t.bbox[0] >= lx1 - 2 and abs(cy - lab.text.centre[1]) < max(t.size, lab.text.size):
+                right.append(t)
+            elif cy >= ly0 - 2 and t.bbox[0] >= lx0 - 30:
+                below.append(t)
+        below.sort(key=lambda t: (t.bbox[1], t.bbox[0]))
+        out = list(right)
+        if below:
+            # A ruled box can hold several fields stacked, each label above its
+            # value with no rule between them: the value is the line right
+            # below the label, not everything below it in the box. A title or
+            # a project name may run on: further lines of the same size in the
+            # same column belong to it until the next label or a line of
+            # another size (a date, a sheet number).
+            first = below[0]
+            out.append(first)
+            if lab.field in ("title", "project"):
+                prev = first
+                for t in below[1:]:
+                    gap = t.bbox[1] - prev.bbox[3]
+                    same_column = abs(t.bbox[0] - first.bbox[0]) <= 20
+                    ratio = t.size / prev.size if prev.size else 1.0
+                    same_size = 0.5 <= ratio <= 2.0
+                    blocked = any(
+                        match_label(x) is not None
+                        and prev.bbox[3] - 1 <= x.bbox[1] <= t.bbox[1] + 1
+                        for x in ctx.texts
+                    )
+                    if not (
+                        same_column
+                        and same_size
+                        and not blocked
+                        and -1 <= gap <= max(prev.size, t.size) * 1.6
+                    ):
+                        break
                     out.append(t)
+                    prev = t
         return sorted(out, key=lambda t: (round(t.bbox[1]), t.bbox[0]))
     # no ruled cell: nearest text to the right on the same line, else just below
     best = None
